@@ -71,7 +71,7 @@
         background:rgba(var(--fm-tint-rgb),.05); border:1px solid rgba(var(--fm-tint-rgb),.10);
     }
     .bp-stats .stat b { font-family:var(--display); font-weight:800; font-size:20px; line-height:1; }
-    .bp-stats .stat span { color:var(--muted); font-size:9px; font-weight:700;
+    .bp-stats .stat span { color:var(--muted); font-size:13px; font-weight:700;
         text-transform:uppercase; letter-spacing:.07em; text-align:center; }
     .bp-stats .stat.key { grid-column:span 2;
         background:rgba(var(--fm-accent-rgb),.12); border-color:rgba(var(--fm-accent-rgb),.32); }
@@ -117,15 +117,15 @@
     /* Ruoli Mantra del giocatore all'asta: chip accanto al nome, cosi' sai
        subito se copre lo slot che ti manca davvero. */
     .bp-mroles { display:flex; gap:4px; flex-wrap:wrap; margin-top:4px; }
-    .bp-mrole { font-size:10px; font-weight:900; letter-spacing:.06em; text-transform:uppercase;
+    .bp-mrole { font-size:13px; font-weight:900; letter-spacing:.06em; text-transform:uppercase;
                 padding:2px 6px; border-radius:5px; background:rgba(var(--fm-accent-rgb),.16);
                 color:var(--fm-sky-200); border:1px solid rgba(var(--fm-accent-rgb),.3); }
-    .pl-role .pl-n { font-size:12px; font-weight:700; color:var(--muted); }
+    .pl-role .pl-n { font-size:13px; font-weight:700; color:var(--muted); }
     .pl-max { flex:1.4; display:flex; flex-direction:column; align-items:center; justify-content:center;
         border-radius:10px; background:rgba(var(--fm-accent-rgb),.10); border:1px solid rgba(var(--fm-accent-rgb),.25); }
-    .pl-max .pl-lbl { font-size:9px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:800; }
+    .pl-max .pl-lbl { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:800; }
     .pl-max .pl-v { font-family:var(--display); font-weight:900; font-size:18px; color:var(--accent,var(--fm-sky)); }
-    .pl-max .pl-v small { font-size:10px; color:var(--muted); }
+    .pl-max .pl-v small { font-size:13px; color:var(--muted); }
     /* Watch star + objective highlight */
     .watch-star { position:absolute; top:8px; right:10px; background:none; border:none; cursor:pointer;
         font-size:24px; line-height:1; color:var(--muted); transition:transform .1s ease; }
@@ -137,7 +137,7 @@
         border-bottom:1px solid rgba(var(--fm-tint-rgb),.05); }
     .wi-name, .wr-name { flex:1; min-width:0; font-weight:600; font-size:14px; white-space:nowrap;
         overflow:hidden; text-overflow:ellipsis; }
-    .wi-name small, .wr-name small { display:block; font-size:11px; color:var(--muted); }
+    .wi-name small, .wr-name small { display:block; font-size:13px; color:var(--muted); }
     .wi-max { width:66px; padding:6px 8px; font-size:13px; text-align:right; border-radius:8px;
         background:rgba(var(--fm-tint-rgb),.05); border:1px solid rgba(var(--fm-tint-rgb),.12); color:var(--ink); }
     .wi-del { background:none; border:none; color:var(--muted); cursor:pointer; font-size:15px; padding:4px 6px; }
@@ -145,18 +145,18 @@
         border-radius:8px; padding:6px 10px; font-weight:800; cursor:pointer; font-size:13px; }
     #watch-results:not(:empty) { margin-bottom:8px; padding-bottom:6px; border-bottom:1px dashed rgba(var(--fm-tint-rgb),.12); }
     .p-best-info { text-align: left; }
-    .p-best-label { font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .p-best-label { font-size: 13px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
     .p-best-name { font-family: var(--display); font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.03em; color: var(--fm-strong); margin-top: 2px; }
     .p-best-badge {
         display: inline-block; margin-top: 5px;
         background: rgba(var(--fm-accent-rgb),.20); color: var(--gold); border-radius: 7px;
-        padding: 3px 10px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em;
+        padding: 3px 10px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em;
     }
 
     /* WebSocket indicator */
     .ws-indicator {
         display: inline-flex; align-items: center; gap: 5px;
-        padding: 4px 10px; border-radius: 6px; font-size: 10px;
+        padding: 4px 10px; border-radius: 6px; font-size: 13px;
         font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
         border: 1px solid; transition: background .3s, border-color .3s, color .3s;
     }
@@ -191,7 +191,7 @@
         display: flex; align-items: center; justify-content: center; gap: 8px;
         padding: 10px 14px; border-radius: 12px;
         background: rgba(var(--fm-tint-rgb),.04); border: 1px solid rgba(var(--fm-tint-rgb),.08);
-        font-size: 11px; color: var(--muted); text-align: center;
+        font-size: 13px; color: var(--muted); text-align: center;
     }
 
     /* Credits strip */
@@ -200,7 +200,7 @@
         padding: 10px 16px; border-radius: 10px;
         background: rgba(var(--fm-accent-rgb),.07); border: 1px solid rgba(var(--fm-accent-rgb),.20);
     }
-    .p-credits-label { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .p-credits-label { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
     .p-credits-value { font-family: var(--display); font-size: 22px; font-weight: 900; color: var(--gold); letter-spacing: 0.02em; }
 
     /* Your own noted ceiling (watchlist "obiettivi"), compared live against
@@ -208,7 +208,7 @@
        "am I still under my own number" glance the best auction cheat-sheet
        tools give you, built on the watchlist data already collected. */
     .target-chip {
-        margin-top: 8px; font-size: 11px; font-weight: 800; letter-spacing: 0.06em;
+        margin-top: 8px; font-size: 13px; font-weight: 800; letter-spacing: 0.06em;
         text-transform: uppercase; padding: 4px 10px; border-radius: 8px;
         display: inline-flex; align-items: center; gap: 5px;
     }
@@ -321,7 +321,7 @@
         .p-tabs button:active { transform: scale(0.96); }
         .p-tabs button .n {
             display: inline-block; min-width: 20px; margin-left: 4px; padding: 1px 6px;
-            border-radius: 999px; background: rgba(var(--fm-tint-rgb),.08); font-size: 11.5px;
+            border-radius: 999px; background: rgba(var(--fm-tint-rgb),.08); font-size: 13px;
         }
         .p-tabs button.is-on { background: var(--accent, var(--fm-sky)); color: var(--fm-on-accent); }
         .p-tabs button.is-on .n { background: rgba(var(--fm-deep-rgb),.18); }
@@ -361,7 +361,7 @@
         .p-best { padding: 10px 14px; gap: 12px; justify-content: flex-start; }
         .p-best-logo, .p-best-placeholder { width: 42px; height: 42px; font-size: 20px; }
         .p-best-name { font-size: 19px; }
-        #min-inc-row { font-size: 10.5px !important; }
+        #min-inc-row { font-size: 13px !important; }
 
         .toast { bottom: calc(170px + env(safe-area-inset-bottom)); }
 
@@ -390,8 +390,8 @@
         #bid-panel .bidbtn:not(:disabled):active {
             transform: scale(0.95);
         }
-        #bid-panel .bidbtn small { font-size: 9px; }
-        #bid-panel #hint { font-size: 10.5px; letter-spacing: .08em !important; }
+        #bid-panel .bidbtn small { font-size: 13px; }
+        #bid-panel #hint { font-size: 13px; letter-spacing: .08em !important; }
         #bid-panel #hint:empty { display: none; }
         #bid-panel .react-bar { order: 5; flex-wrap: nowrap; justify-content: space-between; gap: 4px; margin: 0; }
         #bid-panel .react-bar button {
@@ -407,7 +407,7 @@
             flex: 1 1 auto; min-width: 0; font-weight: 800; font-size: 14px;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
-        .bid-mini .bm-price { font-size: 11px; color: var(--muted); font-weight: 800; }
+        .bid-mini .bm-price { font-size: 13px; color: var(--muted); font-weight: 800; }
         .bid-mini .bm-price b { font-family: var(--display); font-size: 18px; color: var(--fm-strong); }
         .bid-mini .bm-timer {
             min-width: 50px; text-align: right; font-weight: 900; font-size: 16px;
@@ -459,7 +459,7 @@
                 {% endif %}
                 <div>
                     <div style="font-family:var(--display);font-weight:900;font-size:16px;text-transform:uppercase;letter-spacing:0.04em;line-height:1">{{ participant.display_name }}</div>
-                    <span class="role-chip" style="margin-top:5px;padding:3px 9px;font-size:10px;letter-spacing:0.16em">
+                    <span class="role-chip" style="margin-top:5px;padding:3px 9px;font-size:13px;letter-spacing:0.16em">
                         <span class="role-ico"><svg class="ic"><use href="#i-users"/></svg></span> Partecipante
                     </span>
                 </div>
@@ -469,7 +469,7 @@
                     <span class="ws-dot"></span>
                     <span id="ws-label">Offline</span>
                 </span>
-                <span id="status-pill" class="status-pill s-{{ auction.status }}" style="font-size:10px;padding:5px 10px">…</span>
+                <span id="status-pill" class="status-pill s-{{ auction.status }}" style="font-size:13px;padding:5px 10px">…</span>
             </div>
         </div>
         {# Phone only: the page in sections. The rilancio bar stays under the thumb in all of them. #}
@@ -572,7 +572,7 @@
                 <div id="price" class="price" style="font-size:clamp(42px,11vw,60px)">
                     <span id="price-val">{{ auction.current_price|floatformat:0 }}</span>
                 </div>
-                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.2em;color:var(--muted);margin-top:4px">FM</div>
+                <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.2em;color:var(--muted);margin-top:4px">FM</div>
                 <div id="target-chip" class="target-chip" style="display:none"></div>
             </div>
         </div>
@@ -593,7 +593,7 @@
         </div>
 
         <!-- Min increment info -->
-        <div id="min-inc-row" style="text-align:center;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.2em;color:var(--muted)">
+        <div id="min-inc-row" style="text-align:center;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.2em;color:var(--muted)">
             Rilancio minimo: <span style="color:var(--gold)">{{ auction.min_increment|floatformat:0 }} FM</span>
         </div>
 
@@ -606,7 +606,7 @@
                 <span class="bm-timer" id="bm-timer">--:--</span>
             </div>
             <div id="buttons" class="bidgrid"></div>
-            <p id="hint" class="muted" style="text-align:center;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;margin:0"></p>
+            <p id="hint" class="muted" style="text-align:center;font-size:13px;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;margin:0"></p>
 
             <!-- Reazioni live -->
             <div class="react-bar" id="react-bar">
@@ -664,10 +664,10 @@
                             font-family:var(--display);font-weight:800;font-size:13px;
                             text-transform:uppercase;letter-spacing:0.12em;color:var(--accent, var(--fm-sky))">
                 <span><svg class="ic"><use href="#i-target"/></svg> I miei obiettivi · <span id="watch-count">{{ watches|length }}</span></span>
-                <span style="font-size:12px;color:var(--muted)">▼</span>
+                <span style="font-size:13px;color:var(--muted)">▼</span>
             </summary>
             <div style="padding:4px 12px 12px">
-                <p style="font-size:11px;color:var(--muted);margin:4px 2px 10px;line-height:1.4">
+                <p style="font-size:13px;color:var(--muted);margin:4px 2px 10px;line-height:1.4">
                     Segna i giocatori che vuoi e un <b>prezzo massimo</b> mentale: nota privata, non influenza le offerte.
                 </p>
                 <div style="display:flex;gap:6px;margin-bottom:8px">
@@ -701,27 +701,27 @@
                             font-family:var(--display);font-weight:800;font-size:13px;
                             text-transform:uppercase;letter-spacing:0.12em;color:var(--gold)">
                 <span><svg class="ic"><use href="#i-users"/></svg> La mia rosa{% if participant.roster.all %} · {{ participant.roster.all|length }}{% endif %}</span>
-                <span style="font-size:12px;color:var(--muted)">▼</span>
+                <span style="font-size:13px;color:var(--muted)">▼</span>
             </summary>
             <div style="padding:4px 12px 12px">
-                <p style="font-size:11px;color:var(--muted);margin:4px 2px 10px;line-height:1.4">
+                <p style="font-size:13px;color:var(--muted);margin:4px 2px 10px;line-height:1.4">
                     Svincolando un giocatore liberi lo slot. Rimborso:
                     <b style="color:var(--gold)">{{ auction.get_release_refund_mode_display }}</b>.
                 </p>
                 {% regroup participant.roster.all by get_role_display as roster_groups %}
                 {% for group in roster_groups %}
-                <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);
+                <div style="font-size:13px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);
                             font-weight:800;margin:10px 2px 4px">{{ group.grouper }}</div>
                 {% for pl in group.list %}
                 <div style="display:flex;align-items:center;gap:8px;padding:7px 2px;
                             border-bottom:1px solid rgba(var(--fm-tint-rgb),.05)">
                     <div style="flex:1;min-width:0">
                         <div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ pl.name }}</div>
-                        <div style="font-size:11px;color:var(--muted)">
+                        <div style="font-size:13px;color:var(--muted)">
                             {{ pl.team }} · acq. {{ pl.cost|floatformat:0 }} · quot. {{ pl.initial_price|floatformat:0 }} FM
                         </div>
                     </div>
-                    <button type="button" class="btn-bad" style="padding:7px 12px;font-size:12px;white-space:nowrap"
+                    <button type="button" class="btn-bad" style="padding:7px 12px;font-size:13px;white-space:nowrap"
                             onclick="releaseMyPlayer({{ pl.id }}, '{{ pl.name|escapejs }}')">Svincola</button>
                 </div>
                 {% endfor %}
@@ -756,8 +756,8 @@
     .sealed-head { display:flex; align-items:center; justify-content:center; gap:8px;
         font-family:var(--display); font-weight:800; font-size:16px; letter-spacing:0.04em;
         text-transform:uppercase; color:var(--gold) }
-    .sealed-sub { text-align:center; color:var(--muted); font-size:12px; margin:6px 0 10px }
-    .sealed-floor { text-align:center; font-size:12px; font-weight:800; letter-spacing:0.12em;
+    .sealed-sub { text-align:center; color:var(--muted); font-size:13px; margin:6px 0 10px }
+    .sealed-floor { text-align:center; font-size:13px; font-weight:800; letter-spacing:0.12em;
         text-transform:uppercase; color:var(--muted); margin-bottom:10px }
     .sealed-floor b { color:var(--gold) }
     .sealed-form { display:flex; gap:8px }
@@ -765,7 +765,7 @@
         font-weight:800; padding:12px; border-radius:12px }
     .sealed-form button { flex:0 0 auto; padding:12px 18px }
     .sealed-mine { text-align:center; font-size:13px; font-weight:800; margin:10px 0 0 }
-    .sealed-note { text-align:center; font-size:12px; color:var(--muted); margin:10px 0 0 }
+    .sealed-note { text-align:center; font-size:13px; color:var(--muted); margin:10px 0 0 }
     .sealed-row { display:flex; justify-content:space-between; gap:10px; padding:7px 2px;
         border-bottom:1px solid rgba(var(--fm-tint-rgb),0.07); font-size:14px }
     .sealed-row:last-child { border-bottom:0 }

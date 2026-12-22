@@ -106,13 +106,13 @@ class MatchdayPagesTests(TestCase):
 
     def test_home_shows_match_and_table(self):
         r = self._app("app_home")
-        self.assertContains(r, 'class="fc-sides"')
+        self.assertContains(r, 'class="fc-vs"')
         self.assertContains(r, r.context["match"]["opponent"].display_name)
-        self.assertContains(r, "Classifica lampo")
+        self.assertContains(r, "Classifica")
 
     def test_live_shows_the_official_result(self):
         r = self._app("app_live", giornata=1)
-        self.assertContains(r, 'class="fc-sides"')
+        self.assertContains(r, 'class="fc-vs"')
         self.assertContains(r, "Sconfitta")
 
     def test_same_table_in_app_and_console(self):

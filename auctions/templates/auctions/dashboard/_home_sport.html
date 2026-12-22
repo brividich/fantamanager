@@ -8,12 +8,11 @@
             <div class="fm-sport-badge-row fm-onerow">
                 <span class="fm-badge-pill pill-accent"><svg class="ic">
                         <use href="#i-trophy" />
-                    </svg> Hub Multi-Tenant</span>
+                    </svg> Le tue leghe</span>
                 <span class="fm-badge-pill pill-subtle">{{ leagues|length }} Leghe Configurate</span>
             </div>
-            <h1 class="fm-sport-title">Federazione Leghe Sportive</h1>
-            <p class="fm-sport-desc">Da dove vuoi partire? Seleziona la competizione per accedere al centro di
-                controllo, conduzione aste live, mercato e rose.</p>
+            <h1 class="fm-sport-title">Le tue leghe</h1>
+            <p class="fm-sport-desc">Apri una lega per gestire giornate, rose, mercato e aste.</p>
         </div>
         <div class="fm-sport-header-actions fm-onerow">
             <a class="fm-btn fm-btn-primary fm-glow-btn fm-btn-sm" href="{% url 'admin_setup' %}">
@@ -125,89 +124,16 @@
 
     {% else %}
     <!-- ═══════════════════════════════════ SINGLE LEAGUE GESTIONALE SPORTIVO ═══════════════════════════════════ -->
-    <!-- 1. COMPACT LEAGUE OPERATIONAL BAR -->
-    <div class="fm-sport-header-bar">
-        <div class="fm-sport-header-info">
-            <div class="fm-sport-badge-row fm-onerow">
-                <span class="fm-badge-pill pill-subtle">{{ current_league.get_game_mode_display }}</span>
-                <span class="fm-badge-pill pill-subtle">Budget {{ current_league.budget|floatformat:0 }} FM</span>
-                <span class="fm-badge-pill pill-subtle">{{ current_league.slots_label }}</span>
-                {% if current_league.owner %}<span class="fm-badge-pill pill-subtle" title="Admin della lega">Admin: {{ current_league.owner.username }}</span>{% endif %}
-                <a class="fm-badge-pill pill-accent" href="{% url 'dashboard_hub' %}"
-                    title="Visualizza tutte le leghe">Cambia lega</a>
-            </div>
-            <h1 class="fm-sport-title">Console Gestionale · {{ current_league.name }}</h1>
-            <p class="fm-sport-desc">Centro di controllo completo: gestione rose per reparto, crediti, iscritti e
-                sessioni d'asta.</p>
-        </div>
-        <div class="fm-sport-header-actions fm-onerow">
-            <a class="fm-btn fm-btn-primary fm-glow-btn fm-btn-sm" href="{% url 'admin_auction_wizard' %}">
-                <svg class="ic">
-                    <use href="#i-plus" />
-                </svg> Nuova Asta
-            </a>
-            <a class="fm-btn fm-btn-ghost fm-btn-sm"
-                href="{% url 'admin_market_dashboard' %}?league={{ current_league.id }}">
-                <svg class="ic">
-                    <use href="#i-swap" />
-                </svg> Mercato
-            </a>
-            <a class="fm-btn fm-btn-ghost fm-btn-sm" href="{% url 'admin_footballers' %}?league={{ current_league.id }}">
-                <svg class="ic">
-                    <use href="#i-users" />
-                </svg> Listone FVM
-            </a>
-            <button type="button" class="fm-btn fm-btn-ghost fm-btn-sm" onclick="openAddTeamModal()">
-                <svg class="ic">
-                    <use href="#i-shield" />
-                </svg> + Nuova Squadra
-            </button>
-        </div>
+
+    <div class="fm-league-tabs-bar fm-onerow" role="tablist" aria-label="Sezioni della lega">
+        <button type="button" class="fm-league-tab-btn is-active" id="tabbtn-panoramica" onclick="switchLeagueTab('panoramica')">La settimana</button>
+        <button type="button" class="fm-league-tab-btn" id="tabbtn-rose" onclick="switchLeagueTab('rose')">Rose <span class="tab-badge">{{ participants|length }}</span></button>
+        <button type="button" class="fm-league-tab-btn" id="tabbtn-iscritti" onclick="switchLeagueTab('iscritti')">Iscritti e manager</button>
+        <button type="button" class="fm-league-tab-btn" id="tabbtn-aste" onclick="switchLeagueTab('aste')">Aste <span class="tab-badge">{{ auctions|length }}</span></button>
+        <button type="button" class="fm-league-tab-btn" id="tabbtn-regole" onclick="switchLeagueTab('regole')">Regolamento e moduli</button>
     </div>
 
-    {# «Prepara la lega»: la stessa card della Regia dell'app e di «Lega pronta». #}
-    {% include "auctions/_league_setup_card.html" %}
-
-    <!-- 2. HYBRID FANTACALCIO TABS BAR -->
-    <div class="fm-league-tabs-bar">
-        <button type="button" class="fm-league-tab-btn is-active" id="tabbtn-panoramica"
-            onclick="switchLeagueTab('panoramica')">
-            <svg class="ic">
-                <use href="#i-table" />
-            </svg> Panoramica
-        </button>
-        <button type="button" class="fm-league-tab-btn" id="tabbtn-rose" onclick="switchLeagueTab('rose')">
-            <svg class="ic">
-                <use href="#i-shield" />
-            </svg> Rose & Squadre
-            <span class="tab-badge">{{ participants|length }}</span>
-        </button>
-        <button type="button" class="fm-league-tab-btn" id="tabbtn-iscritti" onclick="switchLeagueTab('iscritti')">
-            <svg class="ic">
-                <use href="#i-users" />
-            </svg> Iscritti & Manager
-            <span class="tab-badge">{{ participants|length }}</span>
-        </button>
-        <button type="button" class="fm-league-tab-btn" id="tabbtn-aste" onclick="switchLeagueTab('aste')">
-            <svg class="ic">
-                <use href="#i-gavel" />
-            </svg> Mercato & Aste
-            <span class="tab-badge">{{ auctions|length }}</span>
-        </button>
-        <a class="fm-league-tab-btn" href="{% url 'admin_competitions' %}?league={{ current_league.id }}" style="text-decoration:none">
-            <svg class="ic">
-                <use href="#i-trophy" />
-            </svg> Competizioni & Calendari
-            {% if competitions %}<span class="tab-badge">{{ competitions|length }}</span>{% endif %}
-        </a>
-        <button type="button" class="fm-league-tab-btn" id="tabbtn-regole" onclick="switchLeagueTab('regole')">
-            <svg class="ic">
-                <use href="#i-gear" />
-            </svg> Regolamento & Moduli
-        </button>
-    </div>
-
-    <!-- ═══════════════════════════════════════════════════════ TAB 1: PANORAMICA -->
+    <!-- ═══════════════════════════════════════════════════════ LA SETTIMANA -->
     <div class="fm-league-tab-pane is-active" id="pane-panoramica">
         {% if active_auction %}
         <!-- LIVE AUCTION ALERT BANNER -->
@@ -239,368 +165,31 @@
         </div>
         {% endif %}
 
-        <!-- SPORTS TELEMETRY HUD -->
-        <div class="fm-telemetry-hud">
-            <div class="hud-tile" style="cursor:pointer" onclick="switchLeagueTab('rose')">
-                <div class="hud-tile-top">
-                    <span class="hud-k">Rose & Calciatori</span>
-                    <span class="hud-badge cyan">{{ roster_fill_pct }}% Slot</span>
-                </div>
-                <div class="hud-val">
-                    {{ assigned_count }} <small>/ {{ total_roster_slots }}</small>
-                </div>
-                <div class="hud-bar-wrap">
-                    <div class="hud-bar-fill" style="width:{{ roster_fill_pct }}%"></div>
-                </div>
-                <div class="hud-sub-row">
-                    <span>{{ free_count }} svincolati liberi</span>
-                    <span class="hud-roles-mini">P:<b>{{ role_assigned.P|default:0 }}</b> D:<b>{{ role_assigned.D|default:0 }}</b> C:<b>{{ role_assigned.C|default:0 }}</b> A:<b>{{ role_assigned.A|default:0 }}</b></span>
-                </div>
+        <details class="howto noprint">
+            <summary>Cosa fare in questa pagina <span class="chev">▼</span></summary>
+            <div class="howto-body">
+                La settimana della lega: a che punto è la giornata e cosa aspetta te.
+                <ol>
+                    <li>Guarda i tre passi in alto: quello <b>giallo</b> è quello di adesso. {% if wk.step == "formazioni" %}Ora le squadre schierano: quando si gioca premi <b>Blocca le formazioni</b> (alla scadenza si bloccano da sole).{% elif wk.step == "voti" %}Ora mancano i voti: premi <b>Porta i voti</b>.{% else %}I risultati ci sono: controllali con <b>Vedi i risultati</b>.{% endif %}</li>
+                    <li>In <b>Le partite</b>, in giallo, chi non ha la formazione a posto.</li>
+                    <li><b>Da sistemare</b> elenca il resto: scambi, mercati, squadre senza accesso. Ogni voce ha il suo link.</li>
+                    <li>Le schede qui sopra portano alle rose, agli iscritti, alle aste e al regolamento.</li>
+                </ol>
             </div>
+        </details>
+        {% include "auctions/_week.html" with wk_league=current_league %}
 
-            <div class="hud-tile">
-                <div class="hud-tile-top">
-                    <span class="hud-k">Monte Crediti & Spesa</span>
-                    <span class="hud-badge emerald">{{ spent_pct }}% Speso</span>
-                </div>
-                <div class="hud-val">
-                    {{ total_spent_credits|floatformat:0 }} <small>FM</small>
-                </div>
-                <div class="hud-bar-wrap">
-                    <div class="hud-bar-fill emerald" style="width:{{ spent_pct }}%"></div>
-                </div>
-                <div class="hud-sub-row">
-                    <span>Residui: <b>{{ remaining_league_credits|floatformat:0 }} FM</b></span>
-                    <span>Media acquisto: <b>~{{ avg_spent|floatformat:1 }} FM</b></span>
-                </div>
-            </div>
-
-            <div class="hud-tile" style="cursor:pointer" onclick="switchLeagueTab('iscritti')">
-                <div class="hud-tile-top">
-                    <span class="hud-k">Squadre & Club</span>
-                    <span class="hud-badge blue">{{ participants|length }} Iscritti</span>
-                </div>
-                <div class="hud-val">
-                    {{ participants|length }} <small>Club</small>
-                </div>
-                <div class="hud-foot-txt">
-                    <span>{{ slots_per_team }} slot rosa per squadra</span>
-                    <span class="hud-status-ok">● Token & QR attivi</span>
-                </div>
-            </div>
-
-            <div class="hud-tile" style="cursor:pointer" onclick="switchLeagueTab('aste')">
-                <div class="hud-tile-top">
-                    <span class="hud-k">Aste & Sessioni</span>
-                    <span class="hud-badge amber">Competizione</span>
-                </div>
-                <div class="hud-val">
-                    {{ auctions|length }} <small>Aste</small> · {{ market_sessions|length }} <small>Buste</small>
-                </div>
-                <div class="hud-foot-txt">
-                    <span>Mercato di riparazione & live</span>
-                    <span>Regia sincronizzata</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- 2-COLUMN GRID -->
-        <div class="fm-sport-main-grid">
-            <div class="fm-sport-col-left">
-                <!-- CLASSIFICA SQUADRE & BILANCIO -->
-                <div class="fm-sport-card">
-                    <div class="sport-card-head">
-                        <div>
-                            <h2 class="sport-card-title">Classifica Squadre & Bilancio Rose</h2>
-                            <div class="sport-card-sub">Stato crediti, rosa e spesa di ogni club. Clicca su un club per
-                                aprire la sua rosa.</div>
-                        </div>
-                        <button type="button" class="fm-btn fm-btn-ghost fm-btn-sm" onclick="switchLeagueTab('rose')">
-                            <svg class="ic">
-                                <use href="#i-shield" />
-                            </svg> Tutte le Rose &rarr;
-                        </button>
-                    </div>
-
-                    {% if participants %}
-                    <div class="sport-table-wrap">
-                        <table class="sport-table sport-standings">
-                            <thead>
-                                <tr>
-                                    <th style="width:36px;text-align:center">#</th>
-                                    <th>Club & Allenatore</th>
-                                    <th style="text-align:right;width:130px">Crediti Residui</th>
-                                    <th style="text-align:right;width:90px">Spesi</th>
-                                    <th style="width:160px">Avanzamento Rosa</th>
-                                    <th style="text-align:center;width:100px">Azioni</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for p in participants %}
-                                <tr style="cursor:pointer" onclick="openTeamRosterTab({{ p.id }})">
-                                    <td class="col-rank">{{ forloop.counter }}</td>
-                                    <td>
-                                        <div class="sport-team-cell">
-                                            <span class="sport-team-avatar">
-                                                {% if p.logo %}<img src="{{ p.logo.url }}" alt="{{ p.display_name }}">{% else %}{{ p.display_name|slice:":2"|upper }}{% endif %}
-                                            </span>
-                                            <div class="sport-team-names">
-                                                <span class="t-name">{{ p.display_name }}</span>
-                                                <span class="t-owner">{{ p.user.username|default:"Nessun account collegato" }}</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td style="text-align:right">
-                                        <span
-                                            class="sport-cred {% if p.remaining_credits < 20 %}is-danger{% elif p.remaining_credits < 60 %}is-warn{% else %}is-good{% endif %}">
-                                            {{ p.remaining_credits|floatformat:0 }} <small>FM</small>
-                                        </span>
-                                    </td>
-                                    <td style="text-align:right;color:var(--fm-text-muted);font-weight:600">
-                                        {{ p.spent_credits|floatformat:0 }} FM
-                                    </td>
-                                    <td>
-                                        <div class="sport-roster-meter">
-                                            <div class="meter-bar">
-                                                <div class="meter-fill" style="width:{{ p.roster_pct }}%"></div>
-                                            </div>
-                                            <span class="meter-text">{{ p.roster_n }}{% if p.slots_total %}/{{ p.slots_total }}{% endif %}</span>
-                                        </div>
-                                    </td>
-                                    <td style="text-align:center" onclick="event.stopPropagation()">
-                                        <button type="button" class="fm-btn fm-btn-primary fm-btn-xs"
-                                            onclick="openTeamRosterTab({{ p.id }})">
-                                            Apri Rosa &rarr;
-                                        </button>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                    {% else %}
-                    <div class="fm-sport-empty">
-                        <span>Nessuna squadra iscritta.</span>
-                        <button type="button" class="fm-btn fm-btn-primary fm-btn-xs" onclick="openAddTeamModal()">+
-                            Iscrivi Prima Squadra</button>
-                    </div>
-                    {% endif %}
-                </div>
-
-                <!-- SESSIONI D'ASTA -->
-                <div class="fm-sport-card">
-                    <div class="sport-card-head">
-                        <div>
-                            <h2 class="sport-card-title">Sessioni d'Asta</h2>
-                            <div class="sport-card-sub">Sessioni live e programmate per questa lega.</div>
-                        </div>
-                        {% if auctions %}
-                        <a class="fm-btn fm-btn-secondary fm-btn-sm" href="{% url 'admin_auction_wizard' %}">
-                            <svg class="ic">
-                                <use href="#i-plus" />
-                            </svg> Nuova Asta
-                        </a>
-                        {% endif %}
-                    </div>
-                    {% if auctions %}
-                    <div class="sport-auctions-list">
-                        {% for a in auctions %}
-                        <div
-                            class="sport-auction-row {% if a.status == 'live' %}is-live{% elif a.status == 'paused' %}is-paused{% endif %}">
-                            <div class="row-status">
-                                <span class="status-pill s-{{ a.status }}"><span class="dot"></span> {{ a.get_status_display }}</span>
-                            </div>
-                            <div class="row-info">
-                                <strong>{{ a.title }}</strong>
-                                <span>{{ a.get_flow_mode_display }} · Timer {{ a.duration_seconds }}s · Base {{ a.starting_price|floatformat:0 }} FM</span>
-                            </div>
-                            <div class="row-actions">
-                                <a class="fm-btn fm-btn-primary fm-btn-xs" href="{% url 'regia_auction' a.id %}">
-                                    <svg class="ic">
-                                        <use href="#i-gavel" />
-                                    </svg> Regia
-                                </a>
-                                <a class="fm-btn fm-btn-ghost fm-btn-xs"
-                                    href="{% url 'screen' a.id %}?t={{ a.public_token }}" target="_blank"
-                                    title="Maxischermo HDMI TV">
-                                    <svg class="ic">
-                                        <use href="#i-tv" />
-                                    </svg>
-                                </a>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                    {% else %}
-                    <div class="fm-sport-empty">
-                        <span>Nessuna sessione configurata.</span>
-                        <a class="fm-btn fm-btn-primary fm-btn-xs" href="{% url 'admin_auction_wizard' %}">+ Avvia Nuova
-                            Asta</a>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="fm-sport-col-right">
-                <!-- CENTRO OPERATIVO -->
-                <div class="fm-sport-card">
-                    <div class="sport-card-head">
-                        <div>
-                            <h2 class="sport-card-title">Centro Operativo</h2>
-                            <div class="sport-card-sub">Strumenti rapidi di gestione fantacalcistica.</div>
-                        </div>
-                    </div>
-
-                    <div class="sport-tools-grid">
-                        <button type="button" class="sport-tool-tile is-btn" onclick="openAddTeamModal()">
-                            <div class="tool-icon icon-cyan"><svg class="ic">
-                                    <use href="#i-plus" />
-                                </svg></div>
-                            <div class="tool-content">
-                                <div class="tool-title">Nuova Squadra</div>
-                                <div class="tool-desc">Iscrivi un nuovo club alla lega</div>
-                            </div>
-                        </button>
-
-                        <button type="button" class="sport-tool-tile is-btn" onclick="switchLeagueTab('rose')">
-                            <div class="tool-icon icon-emerald"><svg class="ic">
-                                    <use href="#i-shield" />
-                                </svg></div>
-                            <div class="tool-content">
-                                <div class="tool-title">Rose Complete</div>
-                                <div class="tool-desc">Calciatori divisi per P, D, C, A</div>
-                            </div>
-                        </button>
-
-                        <button type="button" class="sport-tool-tile is-btn" onclick="switchLeagueTab('iscritti')">
-                            <div class="tool-icon icon-blue"><svg class="ic">
-                                    <use href="#i-users" />
-                                </svg></div>
-                            <div class="tool-content">
-                                <div class="tool-title">Iscritti & Inviti</div>
-                                <div class="tool-desc">Credenziali, PIN e link WhatsApp</div>
-                            </div>
-                        </button>
-
-                        <a class="sport-tool-tile"
-                            href="{% url 'admin_competitions' %}?league={{ current_league.id }}">
-                            <div class="tool-icon icon-amber"><svg class="ic">
-                                    <use href="#i-trophy" />
-                                </svg></div>
-                            <div class="tool-content">
-                                <div class="tool-title">Competizioni & Calendari</div>
-                                <div class="tool-desc">1vs1, Coppa Battle Royale, Gran Premio, Tabelloni</div>
-                            </div>
-                        </a>
-
-                        <a class="sport-tool-tile"
-                            href="{% url 'admin_giornate' %}?league={{ current_league.id }}">
-                            <div class="tool-icon icon-cyan"><svg class="ic">
-                                    <use href="#i-pulse" />
-                                </svg></div>
-                            <div class="tool-content">
-                                <div class="tool-title">Giornate e voti</div>
-                                <div class="tool-desc">Formazioni di ogni giornata, voti, calcolo partite e punteggi</div>
-                            </div>
-                        </a>
-
-                        <a class="sport-tool-tile"
-                            href="{% url 'admin_market_dashboard' %}?league={{ current_league.id }}">
-                            <div class="tool-icon icon-amber"><svg class="ic">
-                                    <use href="#i-swap" />
-                                </svg></div>
-                            <div class="tool-content">
-                                <div class="tool-title">Mercato</div>
-                                <div class="tool-desc">Buste, scambi e asta di riparazione</div>
-                            </div>
-                        </a>
-
-                        <a class="sport-tool-tile" href="{% url 'admin_footballers' %}?league={{ current_league.id }}">
-                            <div class="tool-icon icon-blue"><svg class="ic">
-                                    <use href="#i-users" />
-                                </svg></div>
-                            <div class="tool-content">
-                                <div class="tool-title">Listone & FVM</div>
-                                <div class="tool-desc">Quotazioni, ruoli Classic e Mantra</div>
-                            </div>
-                        </a>
-
-                        <a class="sport-tool-tile" href="{% url 'admin_fantapazz' %}?league={{ current_league.id }}">
-                            <div class="tool-icon icon-emerald"><svg class="ic">
-                                    <use href="#i-import" />
-                                </svg></div>
-                            <div class="tool-content">
-                                <div class="tool-title">Importa Rose</div>
-                                <div class="tool-desc">Rose da file Excel o Fantapazz</div>
-                            </div>
-                        </a>
-
-                        <a class="sport-tool-tile" href="{% url 'admin_export' %}?league={{ current_league.id }}">
-                            <div class="tool-icon icon-purple"><svg class="ic">
-                                    <use href="#i-export" />
-                                </svg></div>
-                            <div class="tool-content">
-                                <div class="tool-title">Esportazioni</div>
-                                <div class="tool-desc">Report XLSX, CSV e file leghe</div>
-                            </div>
-                        </a>
-
-                        <a class="sport-tool-tile" href="{% url 'app_regia' %}?league={{ current_league.id }}">
-                            <div class="tool-icon icon-emerald"><svg class="ic">
-                                    <use href="#i-shirt" />
-                                </svg></div>
-                            <div class="tool-content">
-                                <div class="tool-title">Vista App</div>
-                                <div class="tool-desc">La lega dal telefono</div>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- ULTIME ASSEGNAZIONI -->
-                <div class="fm-sport-card">
-                    <div class="sport-card-head">
-                        <div>
-                            <h2 class="sport-card-title">Ultime Assegnazioni</h2>
-                            <div class="sport-card-sub">Calciatori battuti all'asta di recente.</div>
-                        </div>
-                        <span class="sport-card-tag">Asta</span>
-                    </div>
-
-                    {% if recent_assignments %}
-                    <div class="sport-deals-feed">
-                        {% for deal in recent_assignments %}
-                        <div class="deal-row">
-                            <div class="deal-role role-{{ deal.player.role|default:deal.player_role|default:'A' }}">
-                                {{ deal.player.role|default:deal.player_role|default:"?" }}
-                            </div>
-                            <div class="deal-player">
-                                <span class="deal-name">{{ deal.player.name|default:deal.player_name }}</span>
-                                <span class="deal-winner">
-                                    <svg class="ic">
-                                        <use href="#i-shield" />
-                                    </svg> {{ deal.winner.display_name|default:deal.winner_name|default:"Svincolato" }}
-                                </span>
-                            </div>
-                            <div class="deal-price">
-                                <b>{{ deal.amount|floatformat:0 }}</b> <small>FM</small>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                    {% else %}
-                    <div class="fm-sport-empty">
-                        <span>Nessun calciatore assegnato finora.</span>
-                        <small style="color:var(--fm-text-muted)">I colpi battuti all'asta compariranno qui in tempo
-                            reale.</small>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
+        {% if recent_assignments %}
+        <h2 class="fc-h" style="margin-top:26px">Ultime assegnazioni <small>dall'asta</small></h2>
+        <ul class="wk-deals">
+            {% for deal in recent_assignments %}
+            <li><span class="ro">{{ deal.player.role|default:deal.player_role|default:"?" }}</span><b>{{ deal.player.name|default:deal.player_name }}</b><span>{{ deal.winner.display_name|default:deal.winner_name|default:"Svincolato" }}</span><strong>{{ deal.amount|floatformat:0 }}</strong></li>
+            {% endfor %}
+        </ul>
+        {% endif %}
     </div>
 
-    <!-- ═══════════════════════════════════════════════════════ TAB 2: ROSE & SQUADRE -->
+    <!-- ROSE -->
     <div class="fm-league-tab-pane" id="pane-rose">
         {% include "auctions/_rose_manage.html" %}
     </div>
@@ -614,7 +203,7 @@
                     <span style="font-size:26px">🎉</span>
                     <div>
                         <div style="font-weight:700;color:var(--fm-strong);font-size:14px">Nuove Credenziali Generate per <b>«{{ account_secret.team }}»</b></div>
-                        <div style="font-size:12px;color:var(--fm-text-secondary);margin-top:2px">
+                        <div style="font-size:13px;color:var(--fm-text-secondary);margin-top:2px">
                             Username: <code style="background:var(--fm-well);padding:2px 7px;border-radius:4px;color:var(--fm-sky-400);font-weight:700">{{ account_secret.username }}</code>
                             &nbsp;·&nbsp;
                             Password: <code style="background:var(--fm-well);padding:2px 7px;border-radius:4px;color:var(--fm-green-400);font-weight:700">{{ account_secret.password }}</code>
@@ -641,7 +230,7 @@
             <div>
                 <h2 style="font-family:var(--fm-display);font-size:20px;font-weight:800;color:var(--fm-strong);margin:0">Iscritti &
                     Manager della Lega</h2>
-                <div style="font-size:12.5px;color:var(--fm-text-secondary);margin-top:2px">
+                <div style="font-size:13px;color:var(--fm-text-secondary);margin-top:2px">
                     Gestione anagrafica allenatori, cambio email, reset password, ruoli di lega, PIN personali e QR code.
                 </div>
             </div>
@@ -665,27 +254,27 @@
                 <div style="position:relative">
                     <input type="text" id="iscritti-search-input" oninput="filterIscritti()"
                         placeholder="Cerca manager, squadra, PIN..."
-                        style="background:var(--fm-well);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);padding:7px 12px 7px 30px;border-radius:6px;font-size:12.5px;width:240px">
-                    <span style="position:absolute;left:9px;top:7px;opacity:0.5;font-size:12px">🔍</span>
+                        style="background:var(--fm-well);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);padding:7px 12px 7px 30px;border-radius:6px;font-size:13px;width:240px">
+                    <span style="position:absolute;left:9px;top:7px;opacity:0.5;font-size:13px">🔍</span>
                 </div>
                 <!-- Filter Pills -->
                 <div style="display:flex;gap:4px;background:var(--fm-well);padding:3px;border-radius:7px;border:1px solid rgba(var(--fm-tint-rgb),0.06)">
-                    <button type="button" class="iscritti-filter-chip active" onclick="setIscrittiFilter('all', this)" style="padding:4px 10px;border-radius:5px;font-size:12px;font-weight:700;border:none;background:var(--fm-accent,var(--fm-primary-light));color:#fff;cursor:pointer">
+                    <button type="button" class="iscritti-filter-chip active" onclick="setIscrittiFilter('all', this)" style="padding:4px 10px;border-radius:5px;font-size:13px;font-weight:700;border:none;background:var(--fm-accent,var(--fm-primary-light));color:#fff;cursor:pointer">
                         Tutti (<span id="chip-count-all">{{ participants|length }}</span>)
                     </button>
-                    <button type="button" class="iscritti-filter-chip" onclick="setIscrittiFilter('has-account', this)" style="padding:4px 10px;border-radius:5px;font-size:12px;font-weight:700;border:none;background:transparent;color:var(--fm-text-secondary);cursor:pointer">
+                    <button type="button" class="iscritti-filter-chip" onclick="setIscrittiFilter('has-account', this)" style="padding:4px 10px;border-radius:5px;font-size:13px;font-weight:700;border:none;background:transparent;color:var(--fm-text-secondary);cursor:pointer">
                         Con Account
                     </button>
-                    <button type="button" class="iscritti-filter-chip" onclick="setIscrittiFilter('no-account', this)" style="padding:4px 10px;border-radius:5px;font-size:12px;font-weight:700;border:none;background:transparent;color:var(--fm-text-secondary);cursor:pointer">
+                    <button type="button" class="iscritti-filter-chip" onclick="setIscrittiFilter('no-account', this)" style="padding:4px 10px;border-radius:5px;font-size:13px;font-weight:700;border:none;background:transparent;color:var(--fm-text-secondary);cursor:pointer">
                         Senza Account
                     </button>
-                    <button type="button" class="iscritti-filter-chip" onclick="setIscrittiFilter('staff', this)" style="padding:4px 10px;border-radius:5px;font-size:12px;font-weight:700;border:none;background:transparent;color:var(--fm-text-secondary);cursor:pointer">
+                    <button type="button" class="iscritti-filter-chip" onclick="setIscrittiFilter('staff', this)" style="padding:4px 10px;border-radius:5px;font-size:13px;font-weight:700;border:none;background:transparent;color:var(--fm-text-secondary);cursor:pointer">
                         Staff / Admin
                     </button>
                 </div>
             </div>
             <div style="display:flex;align-items:center;gap:12px">
-                <span id="iscritti-filter-counter" style="font-size:12px;color:var(--fm-text-secondary)">
+                <span id="iscritti-filter-counter" style="font-size:13px;color:var(--fm-text-secondary)">
                     Mostrati <b>{{ participants|length }}</b> su <b>{{ participants|length }}</b>
                 </span>
                 {# Niente riepilogo di tutte le credenziali in un solo testo: ogni squadra riceve solo il suo link. #}
@@ -725,14 +314,14 @@
                                         {% if p.user %}{{ p.user.username|slice:":2"|upper }}{% else %}?{% endif %}
                                     </span>
                                     <div class="sport-team-names">
-                                        <span class="t-name">{% if p.user %}<b>{{ p.user.username }}</b>{% if not p.user.is_active %} <span style="color:var(--fm-red-400);font-size:10px">(Disattivato)</span>{% endif %}{% else %}<span style="color:var(--fm-text-muted)">In attesa di registrazione</span>{% endif %}</span>
+                                        <span class="t-name">{% if p.user %}<b>{{ p.user.username }}</b>{% if not p.user.is_active %} <span style="color:var(--fm-red-400);font-size:13px">(Disattivato)</span>{% endif %}{% else %}<span style="color:var(--fm-text-muted)">In attesa di registrazione</span>{% endif %}</span>
                                         <span class="t-owner">{{ p.user.email|default:"Nessuna email registrata" }}</span>
                                     </div>
                                 </div>
                             </td>
                             <td>
                                 <div style="display:flex;align-items:center;gap:8px">
-                                    <span class="sport-team-avatar" style="width:24px;height:24px;font-size:10px">
+                                    <span class="sport-team-avatar" style="width:24px;height:24px;font-size:13px">
                                         {% if p.logo %}<img src="{{ p.logo.url }}" alt="{{ p.display_name }}">{% else %}{{ p.display_name|slice:":2"|upper }}{% endif %}
                                     </span>
                                     <span style="font-weight:700;color:var(--fm-strong)">{{ p.display_name }}</span>
@@ -807,7 +396,7 @@
             <div>
                 <h2 style="font-family:var(--fm-display);font-size:20px;font-weight:800;color:var(--fm-strong);margin:0">Mercato &
                     Conduzione Aste</h2>
-                <div style="font-size:12.5px;color:var(--fm-text-secondary);margin-top:2px">
+                <div style="font-size:13px;color:var(--fm-text-secondary);margin-top:2px">
                     Sessioni live a chiamata libera, ordine alfabetico, rilanci a busta chiusa e mercato di riparazione.
                 </div>
             </div>
@@ -887,12 +476,12 @@
             <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:16px;padding:16px">
                 <div
                     style="background:rgba(var(--fm-navy-rgb),.6);padding:14px;border-radius:var(--fm-radius-sm);border:1px solid var(--fm-border)">
-                    <div style="font-size:11px;font-weight:700;color:var(--fm-text-muted);text-transform:uppercase">
+                    <div style="font-size:13px;font-weight:700;color:var(--fm-text-muted);text-transform:uppercase">
                         Modalità di Gioco</div>
                     <div style="font-family:var(--fm-display);font-size:18px;font-weight:800;color:var(--fm-strong);margin-top:4px">
                         {{ current_league.get_game_mode_display }}
                     </div>
-                    <div style="font-size:12px;color:var(--fm-text-secondary);margin-top:4px">
+                    <div style="font-size:13px;color:var(--fm-text-secondary);margin-top:4px">
                         {% if current_league.is_mantra %}Ruoli multipli Mantra (Dc, M, C, W, Pc...) con portieri e
                         movimento.{% else %}Ruoli classici (P, D, C, A) con quote e FVM dedicati.{% endif %}
                     </div>
@@ -900,25 +489,25 @@
 
                 <div
                     style="background:rgba(var(--fm-navy-rgb),.6);padding:14px;border-radius:var(--fm-radius-sm);border:1px solid var(--fm-border)">
-                    <div style="font-size:11px;font-weight:700;color:var(--fm-text-muted);text-transform:uppercase">
+                    <div style="font-size:13px;font-weight:700;color:var(--fm-text-muted);text-transform:uppercase">
                         Budget Iniziale per Club</div>
                     <div
                         style="font-family:var(--fm-display);font-size:18px;font-weight:800;color:var(--fm-success);margin-top:4px">
                         {{ current_league.budget|floatformat:0 }} FM
                     </div>
-                    <div style="font-size:12px;color:var(--fm-text-secondary);margin-top:4px">
+                    <div style="font-size:13px;color:var(--fm-text-secondary);margin-top:4px">
                         Monte crediti assegnato a ogni presidente al momento dell'iscrizione.
                     </div>
                 </div>
 
                 <div
                     style="background:rgba(var(--fm-navy-rgb),.6);padding:14px;border-radius:var(--fm-radius-sm);border:1px solid var(--fm-border)">
-                    <div style="font-size:11px;font-weight:700;color:var(--fm-text-muted);text-transform:uppercase">
+                    <div style="font-size:13px;font-weight:700;color:var(--fm-text-muted);text-transform:uppercase">
                         Composizione Slot Rosa</div>
                     <div style="font-family:var(--fm-display);font-size:18px;font-weight:800;color:var(--fm-strong);margin-top:4px">
                         {{ current_league.slots_label }}
                     </div>
-                    <div style="font-size:12px;color:var(--fm-text-secondary);margin-top:4px">
+                    <div style="font-size:13px;color:var(--fm-text-secondary);margin-top:4px">
                         Totale: <b>{{ current_league.total_slots }} calciatori</b> per rosa.
                     </div>
                 </div>
@@ -1025,7 +614,7 @@
                 <div
                     style="background:rgba(var(--fm-deep-rgb),.75);padding:14px;border-radius:var(--fm-radius-sm);border:1px solid var(--fm-border);display:flex;align-items:center;justify-content:space-between">
                     <div>
-                        <div style="font-size:11px;color:var(--fm-text-muted);font-weight:700;text-transform:uppercase">
+                        <div style="font-size:13px;color:var(--fm-text-muted);font-weight:700;text-transform:uppercase">
                             Codice PIN Personale</div>
                         <div id="pin-modal-code"
                             style="font-family:var(--fm-display);font-size:24px;font-weight:800;color:var(--fm-primary-light);letter-spacing:.08em;margin-top:2px">
@@ -1152,26 +741,26 @@
                     {% if can_manage_accounts %}
                     <div style="border-top:1px solid rgba(var(--fm-tint-rgb),0.08);margin-top:14px;padding-top:14px">
                         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-                            <span style="font-weight:700;font-size:12.5px;color:var(--fm-blue-300);display:flex;align-items:center;gap:6px">
+                            <span style="font-weight:700;font-size:13px;color:var(--fm-blue-300);display:flex;align-items:center;gap:6px">
                                 <span>👤</span> Crea subito account di accesso (opzionale)
                             </span>
-                            <span style="font-size:11px;color:var(--fm-text-muted)">Alternativo alla lista sopra</span>
+                            <span style="font-size:13px;color:var(--fm-text-muted)">Alternativo alla lista sopra</span>
                         </div>
-                        <div style="font-size:11.5px;color:var(--fm-text-secondary);margin-bottom:10px">
+                        <div style="font-size:13px;color:var(--fm-text-secondary);margin-bottom:10px">
                             Se compili i campi qui sotto, il sistema crea un nuovo account e lo assegna direttamente a questa squadra.
                         </div>
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
                             <div class="fm-form-group" style="margin:0">
-                                <label class="fm-form-label" style="font-size:11px">Nuovo Username</label>
+                                <label class="fm-form-label" style="font-size:13px">Nuovo Username</label>
                                 <input type="text" name="new_user_username" class="fm-form-input" placeholder="es. marco_coach">
                             </div>
                             <div class="fm-form-group" style="margin:0">
-                                <label class="fm-form-label" style="font-size:11px">Email Manager</label>
+                                <label class="fm-form-label" style="font-size:13px">Email Manager</label>
                                 <input type="email" name="new_user_email" class="fm-form-input" placeholder="es. marco@email.com">
                             </div>
                         </div>
                         <div class="fm-form-group" style="margin:0">
-                            <label class="fm-form-label" style="font-size:11px">Password iniziale (se vuoto viene autogenerata)</label>
+                            <label class="fm-form-label" style="font-size:13px">Password iniziale (se vuoto viene autogenerata)</label>
                             <input type="password" name="new_user_password" class="fm-form-input" placeholder="Minimo 8 caratteri o generata">
                         </div>
                     </div>
@@ -1198,7 +787,7 @@
                 <div style="background:#fff;padding:12px;border-radius:12px;display:inline-block">
                     <img id="qr-modal-image" src="" alt="QR Code" style="width:200px;height:200px;display:block">
                 </div>
-                <div style="font-size:12px;color:var(--fm-text-secondary);margin-top:8px">
+                <div style="font-size:13px;color:var(--fm-text-secondary);margin-top:8px">
                     Inquadra con la fotocamera dello smartphone per entrare direttamente nella sessione d'asta.
                 </div>
             </div>

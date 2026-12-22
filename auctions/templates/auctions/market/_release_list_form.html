@@ -18,7 +18,7 @@ Parametri:
     {% if rl_team %}<input type="hidden" name="participant_id" value="{{ rl_team.id }}">
     <input type="hidden" name="next" value="{{ rl_next }}{{ rl_next_q }}">{% endif %}
     <div style="font-size:13px;font-weight:800;margin-bottom:6px">Chi lasceresti andare{% if rl_team %} · {{ rl_team.display_name }}{% endif %}</div>
-    <div style="font-size:12px;opacity:.75;line-height:1.45;margin-bottom:10px">
+    <div style="font-size:13px;opacity:.75;line-height:1.45;margin-bottom:10px">
         {% if not rl.required %}Facoltativa: chi esce si sceglie dopo lo spoglio, per ogni giocatore vinto. Spunta chi {% if rl_team %}la squadra lascerebbe{% else %}lasceresti{% endif %}
         andare e alla conferma lo {% if rl_team %}ritrova{% else %}ritrovi{% endif %} già proposto (si può cambiare); scaduto il tempo per confermare esce chi è in lista.
         {% elif rl_team %}Ogni giocatore vinto entra al posto di un pari ruolo della rosa. Spunta chi la squadra lascerebbe andare:
@@ -30,13 +30,13 @@ Parametri:
     </div>
     {% for r in rl.roles %}{% if r.players %}
     <div style="margin-bottom:8px">
-        <div style="font-size:11.5px;font-weight:800;margin-bottom:4px;{% if r.short and not rl_team %}color:var(--fm-yellow-500){% else %}opacity:.75{% endif %}">
+        <div style="font-size:13px;font-weight:800;margin-bottom:4px;{% if r.short and not rl_team %}color:var(--fm-yellow-500){% else %}opacity:.75{% endif %}">
             <span class="role-badge role-{{ r.role }}">{{ r.role }}</span>
             in lista {{ r.have }}{% if not rl_team and r.need %} · servono {{ r.need }}{% if r.short %} · ne manca{{ r.missing|pluralize:"no" }} {{ r.missing }}{% endif %}{% endif %}
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px">
             {% for pl in r.players %}
-            <label style="display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:8px;border:1px solid rgba(127,127,127,.35);font-size:12.5px;cursor:pointer">
+            <label style="display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:8px;border:1px solid rgba(127,127,127,.35);font-size:13px;cursor:pointer">
                 <input type="checkbox" name="player_id" value="{{ pl.id }}"{% if pl.id in rl.listed %} checked{% endif %}> {{ pl.name }}
             </label>
             {% endfor %}

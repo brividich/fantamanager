@@ -100,8 +100,8 @@ class SingleLeagueViewTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "Serie A Fantacalcio 2026")
         self.assertContains(resp, "FC Galacticos")
-        self.assertContains(resp, "Rose & Squadre")
-        self.assertContains(resp, "Iscritti & Manager")
+        self.assertContains(resp, "Le rose, posto per posto")
+        self.assertContains(resp, "Iscritti e manager")
 
     def test_roster_by_role_is_displayed(self):
         """Players are organized by role (P, D, C, A) with their purchase price."""

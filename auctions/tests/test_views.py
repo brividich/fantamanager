@@ -637,7 +637,7 @@ class SetupWizardTests(TestCase):
         """
         resp = self.client.get("/admin-auction/")
         body = resp.content.decode()
-        self.assertIn("Da dove vuoi partire?", body)
+        self.assertIn("Le tue leghe", body)
         for absent in ("rb-activate", "Gestione squadre", "Classifica squadre",
                        "Attività live", "Cosa fare in questa pagina", "Registro offerte"):
             self.assertNotIn(absent, body)
@@ -1530,7 +1530,7 @@ class AppShellTests(TestCase):
     def test_home_shows_roster_and_standings(self):
         self._login()
         resp = self.client.get("/app/")
-        self.assertContains(resp, "Classifica lampo")
+        self.assertContains(resp, "Classifica")
         self.assertContains(resp, "Rivale")          # other league team in standings
         self.assertContains(resp, "Mister")          # my own team highlighted in standings
 
@@ -1753,7 +1753,7 @@ class ConsoleLandingTests(TestCase):
         r = self.client.get("/admin-auction/?home=1")
         self.assertEqual(r.status_code, 200)
         self.assertIsNone(r.context["selected"])          # the dashboard, not the regia
-        self.assertContains(r, "Console Gestionale")
+        self.assertContains(r, "La settimana")
 
 
 

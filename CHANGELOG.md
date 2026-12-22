@@ -19,8 +19,16 @@ Docker Image» pubblica `ghcr.io/brividich/fantamanager:X.Y.Z` (e `:X.Y`,
 Prima versione numerata (prima l'etichetta era 1.2.0, senza rilasci).
 
 ### Aspetto
-- App e console hanno la veste di un quotidiano sportivo, su telefono e computer: carta
-  rosa e inchiostro (in negativo nel tema scuro), filetti al posto dei riquadri.
+- App e console rifatte come un album di figurine: rosa, svincolati e listone
+  sono figurine con la maglia, i posti liberi si vedono vuoti; carattere più
+  grande in tutte le pagine.
+- Ogni squadra ha i suoi colori: li sceglie chi la allena in Profilo (o l'admin
+  dalla Scheda della squadra) e la testata dell'app li indossa.
+- App: quattro voci in basso (Partita, Squadra, Mercato, Lega) con le pagine
+  di ognuna in alto; la Partita mostra la formazione in campo.
+- Console: menu a sinistra con i numeretti di quello che aspetta, e «La
+  settimana» come prima pagina (giornata, partite, rose, da sistemare), la
+  stessa nella Regia dell'app.
 - Home con la prossima sfida e la classifica, Live a tabellino con le due
   squadre affiancate sul computer, Lega con la classifica vera (punti e ultime
   partite) e i premi di giornata.

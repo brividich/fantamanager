@@ -7,9 +7,9 @@
     .tr-row:last-child { margin-bottom: 0; }
     .tr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
     .tr-head b { color: var(--ink); }
-    .tr-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 12.5px; }
+    .tr-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 13px; }
     .tr-side { background: var(--fm-well); border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-width: 0; }
-    .tr-side h4 { margin: 0 0 8px; font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
+    .tr-side h4 { margin: 0 0 8px; font-size: 13px; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
     .tr-pl { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
     .tr-cr { font-weight: 800; color: var(--accent); font-size: 14px; }
     .tr-actions { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; margin-top: 4px; }
@@ -18,7 +18,7 @@
     .tr-btn.ok { background: linear-gradient(135deg, var(--fm-green-500), #16a34a); }
     .tr-btn.no { background: linear-gradient(135deg, var(--fm-red-500), #dc2626); }
     .tr-btn:hover { filter: brightness(1.1); }
-    .tr-status { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 4px 8px; border-radius: 6px; background: var(--panel-2); }
+    .tr-status { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 4px 8px; border-radius: 6px; background: var(--panel-2); }
     .tr-status.completed { color: var(--fm-green-500); background: rgba(34,197,94,0.15); }
     .tr-status.rejected, .tr-status.vetoed, .tr-status.failed { color: var(--fm-red-500); background: rgba(239,68,68,0.15); }
     .pick-list { max-height: 240px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--fm-well); }
@@ -27,9 +27,9 @@
     .tr-form .pick:last-child { border-bottom: none; }
     .tr-form .pick:active { background: rgba(var(--fm-tint-rgb),0.06); }
     .pick input { width: 18px; height: 18px; margin: 0; flex-shrink: 0; accent-color: var(--accent); }
-    .pick .cost { margin-left: auto; color: var(--accent); font-weight: 800; font-size: 12px; white-space: nowrap; }
+    .pick .cost { margin-left: auto; color: var(--accent); font-weight: 800; font-size: 13px; white-space: nowrap; }
     .tr-form { display: flex; flex-direction: column; gap: 12px; padding: 12px 14px; }
-    .tr-form label { font-size: 12px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 6px; }
+    .tr-form label { font-size: 13px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 6px; }
     .tr-input { width: 100%; padding: 10px 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink); font-family: var(--sans); font-size: 14px; font-weight: 700; box-sizing: border-box; }
     .tr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 560px) {
@@ -38,7 +38,7 @@
     }
     .sc-grid { display: flex; flex-direction: column; gap: 14px; }
     .sc-col > * + * { margin-top: 12px; }
-    .sc-empty { padding: 18px 14px; font-size: 12.5px; color: var(--muted); }
+    .sc-empty { padding: 18px 14px; font-size: 13px; color: var(--muted); }
     @media (min-width: 1000px) {
         .sc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 18px; }
         .sc-col { min-height: 0; overflow-y: auto; padding-right: 4px; }
@@ -49,7 +49,7 @@
 
 <div class="tab-head">
     <h1>Scambi</h1>
-    <p><a href="{% url 'app_mercato' %}" style="color:var(--accent);text-decoration:none">‹ Mercato</a> · Proponi scambi di calciatori e crediti alle altre squadre</p>
+    <p><a href="{% url 'app_mercato' %}">Torna al Mercato</a> Proponi scambi di calciatori e crediti alle altre squadre</p>
 </div>
 
 <details class="howto noprint">
@@ -108,14 +108,14 @@
 <div class="a-card"><div class="sc-empty" style="text-align:center;padding:26px 14px;">
     <div style="font-size:24px;margin-bottom:6px;">🤝</div>
     <b>Nessuna trattativa attiva al momento.</b>
-    <div class="muted" style="margin-top:4px;font-size:12px;">Seleziona "Nuovo Scambio" per proporre un'offerta a un'altra squadra.</div>
+    <div class="muted" style="margin-top:4px;font-size:13px;">Seleziona "Nuovo Scambio" per proporre un'offerta a un'altra squadra.</div>
 </div></div>
 {% endif %}
 
 {% if history %}
 <div class="a-card" data-asec="storico">
     <div class="a-label" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span><svg class="ic"><use href="#i-list"/></svg> Storico trattative</span>
-        <a href="{% url 'app_report_trades' %}" target="_blank" rel="noopener" class="role-chip" style="text-decoration:none;font-size:11px;padding:4px 10px;white-space:nowrap" title="Tutti gli scambi della lega con gli orari, da stampare o scaricare"><svg class="ic" style="width:12px;height:12px"><use href="#i-print"/></svg> Report</a></div>
+        <a href="{% url 'app_report_trades' %}" target="_blank" rel="noopener" class="role-chip" style="text-decoration:none;font-size:13px;padding:4px 10px;white-space:nowrap" title="Tutti gli scambi della lega con gli orari, da stampare o scaricare"><svg class="ic" style="width:12px;height:12px"><use href="#i-print"/></svg> Report</a></div>
     {% for r in history %}{% include "auctions/_trade_row.html" with r=r %}{% endfor %}
 </div>
 {% endif %}
@@ -197,7 +197,7 @@
             <label for="message">Messaggio (opzionale)</label>
             <input type="text" maxlength="200" name="message" id="message" class="tr-input" placeholder="Es. ti serve un difensore?">
         </div>
-        <div class="muted" style="font-size:11.5px">
+        <div class="muted" style="font-size:13px">
             {% if trades_same_roles %}Regola di lega: stesso numero di giocatori e stessi ruoli da entrambe le parti. {% endif %}Rose e crediti vengono ricontrollati quando lo scambio viene eseguito.
             {% if trades_need_approval %}Dopo l'accettazione serve la ratifica dell'admin.{% endif %}
         </div>

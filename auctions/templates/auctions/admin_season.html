@@ -6,16 +6,16 @@
     .ss-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
     .ss-step { padding: 14px 16px; }
     .ss-step h3 { margin: 0 0 4px; font-size: 15px; display: flex; gap: 8px; align-items: center; }
-    .ss-step p { margin: 0 0 10px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .ss-step p { margin: 0 0 10px; font-size: 13px; color: var(--muted); line-height: 1.45; }
     .ss-num { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-              background: var(--accent); color: var(--fm-on-accent); font-size: 12px; font-weight: 900; }
-    .ss-btn { height: 32px; padding: 0 14px; border-radius: 8px; font-weight: 800; font-size: 12.5px; cursor: pointer;
+              background: var(--accent); color: var(--fm-on-accent); font-size: 13px; font-weight: 900; }
+    .ss-btn { height: 32px; padding: 0 14px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer;
               border: 1px solid var(--accent); background: var(--accent); color: var(--fm-on-accent); }
     .ss-btn.ghost { background: transparent; color: inherit; border-color: var(--line); }
     .ss-btn:disabled { opacity: .45; cursor: not-allowed; }
     .ss-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; }
-    .ss-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    .ss-table th { text-align: left; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 6px; }
+    .ss-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .ss-table th { text-align: left; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 6px; }
     .ss-table td { padding: 5px 6px; border-top: 1px solid var(--line); }
     .ss-in { width: 54px; height: 28px; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--fm-well); color: inherit; box-sizing: border-box; }
     .ss-wide { width: 100%; height: 30px; }
@@ -24,10 +24,10 @@
     .ss-bar i { display: block; height: 100%; background: var(--accent); }
     .ss-bar i.hot { background: var(--fm-yellow-500); }
     .ss-decrees { display: grid; gap: 8px; margin-bottom: 10px; }
-    .ss-decree { padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line); font-size: 12.5px; }
+    .ss-decree { padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line); font-size: 13px; }
     .ss-decree.on { border-color: var(--accent-line); background: var(--accent-soft); }
-    .ss-decree .muted { margin: 3px 0 6px; font-size: 11.5px; }
-    .ss-set { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 8px 12px; align-items: center; font-size: 12.5px; }
+    .ss-decree .muted { margin: 3px 0 6px; font-size: 13px; }
+    .ss-set { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 8px 12px; align-items: center; font-size: 13px; }
     @media (max-width: 1100px) { .ss-steps, .ss-grid { grid-template-columns: minmax(0, 1fr); } }
 </style>
 
@@ -133,7 +133,7 @@
             <tbody>
             {% for c in caps %}
             <tr>
-                <td><b>{{ c.team.display_name }}</b><div class="muted" style="font-size:11px">{{ c.team.remaining_credits|floatformat:0 }} FM di budget</div></td>
+                <td><b>{{ c.team.display_name }}</b><div class="muted" style="font-size:13px">{{ c.team.remaining_credits|floatformat:0 }} FM di budget</div></td>
                 <td>{% if c.final_pos %}{{ c.final_pos }}°{% else %}<input class="ss-in" form="f-prev" name="prev_{{ c.team.id }}" inputmode="numeric" placeholder="—">{% endif %}</td>
                 <td>{% if c.mid_pos %}{{ c.mid_pos }}°{% else %}<input class="ss-in" form="f-mid" name="mid_{{ c.team.id }}" inputmode="numeric" placeholder="—">{% endif %}</td>
                 <td><input class="ss-in" form="f-new" name="final_{{ c.team.id }}" inputmode="numeric" placeholder="{% if c.end_pos %}{{ c.end_pos }}{% else %}—{% endif %}"></td>
@@ -143,14 +143,14 @@
                 <td class="ss-num-col"><b>{{ c.status.left|floatformat:0 }}</b>
                     <div class="ss-bar"><i class="{% if c.status.left < 200 %}hot{% endif %}" style="width:{% widthratio c.status.spent c.status.cap 100 %}%"></i></div></td>
                 {% else %}
-                <td colspan="3" class="muted" style="font-size:11.5px">{% if current_league.salary_cap_enabled %}fase non ancora aperta{% else %}tetto non attivo{% endif %}</td>
+                <td colspan="3" class="muted" style="font-size:13px">{% if current_league.salary_cap_enabled %}fase non ancora aperta{% else %}tetto non attivo{% endif %}</td>
                 {% endif %}
             </tr>
             {% endfor %}
             </tbody>
         </table>
         </div>
-        <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap;font-size:12px">
+        <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap;font-size:13px">
             <button type="submit" form="f-prev" class="ss-btn ghost">Salva classifica anno precedente</button>
             <span class="muted">Serve solo alla prima stagione gestita qui. Le posizioni «Fine» e «Metà» si usano solo se non c'è una fonte automatica.</span>
             {% if not phases and current_league.salary_cap_enabled %}
@@ -161,7 +161,7 @@
             {% endif %}
         </div>
         {% if phases %}
-        <form method="post" action="{% url 'admin_season_action' %}" style="display:flex;gap:6px;align-items:center;margin-top:12px;font-size:12px;flex-wrap:wrap">
+        <form method="post" action="{% url 'admin_season_action' %}" style="display:flex;gap:6px;align-items:center;margin-top:12px;font-size:13px;flex-wrap:wrap">
             {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="adjust">
             Rettifica tetto (es. multa modulo asta −200):
             <select name="participant_id" class="ss-in" style="width:auto">{% for t in teams %}<option value="{{ t.id }}">{{ t.display_name }}</option>{% endfor %}</select>
@@ -190,12 +190,12 @@
             {% endfor %}
         </div>
         {% for d in decrees %}
-        <div style="font-size:12.5px;padding:6px 0;border-bottom:1px solid var(--line)">
+        <div style="font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)">
             <b>Stagione {{ d.season }} · {{ d.get_kind_display }}</b>
             <div class="muted">{% for row in d.details %}{{ row.position }}° {{ row.name }} +{{ row.credited|default:row.credits }}{% if row.euro %} (+{{ row.euro }}€){% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</div>
         </div>
         {% empty %}
-        <div class="muted" style="font-size:12.5px">Nessun decreto assegnato.</div>
+        <div class="muted" style="font-size:13px">Nessun decreto assegnato.</div>
         {% endfor %}
 
         {% if current_league.standings_url %}

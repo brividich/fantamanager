@@ -72,14 +72,12 @@ class DashboardSportTests(TestCase):
     def test_dashboard_canonical_url(self):
         resp = self.client.get(reverse("dashboard"))
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "Gestionale Sportivo")
-        self.assertContains(resp, "Console Gestionale")
+        self.assertContains(resp, "La settimana")
 
     def test_dashboard_hub_url(self):
         resp = self.client.get(reverse("dashboard_hub"))
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "Federazione Leghe Sportive")
-        self.assertContains(resp, "Hub Multi-Tenant")
+        self.assertContains(resp, "Le tue leghe")
         # Multi-tenant hub should show the league card
         self.assertContains(resp, "Serie A Fantacalcio")
 
@@ -88,9 +86,9 @@ class DashboardSportTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "Serie A Fantacalcio")
         # Check telemetry HUD cards
-        self.assertContains(resp, "Rose & Calciatori")
-        self.assertContains(resp, "Monte Crediti & Spesa")
-        self.assertContains(resp, "Squadre & Club")
+        self.assertContains(resp, "Le rose, posto per posto")
+        self.assertContains(resp, "Da sistemare")
+        self.assertContains(resp, "Crediti")
         # Check standings and recent deals
         self.assertContains(resp, "FC Real Colchoneros")
         self.assertContains(resp, "Lautaro Martinez")
@@ -99,12 +97,12 @@ class DashboardSportTests(TestCase):
     def test_legacy_admin_auction_home_compatibility(self):
         resp = self.client.get(f"{reverse('admin_dashboard')}?home=1")
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "Gestionale Sportivo")
+        self.assertContains(resp, "La settimana")
 
     def test_recent_assignments_feed(self):
         resp = self.client.get(reverse("dashboard_league", args=[self.league_a.id]))
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "Ultime Assegnazioni")
+        self.assertContains(resp, "Ultime assegnazioni")
         self.assertContains(resp, "Lautaro Martinez")
         self.assertContains(resp, "45")
 

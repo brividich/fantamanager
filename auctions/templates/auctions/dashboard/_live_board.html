@@ -103,7 +103,7 @@
 <!-- Chiamata a turno (regolamento 5.02): chi deve chiamare il prossimo giocatore. -->
 {% if selected.flow_mode == "call" %}
 <div id="turn-card" data-msec="asta" class="fm-card" style="margin-bottom:16px;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-    <span style="font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">Chiamata a turno</span>
+    <span style="font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">Chiamata a turno</span>
     <span id="turn-text" style="font-size:16px;font-weight:800">—</span>
     <span style="margin-left:auto;display:flex;gap:8px">
         <button type="button" class="fm-btn" id="turn-skip" onclick="turnAction('skip')" style="display:none">Passa il turno</button>
@@ -122,7 +122,7 @@
     </svg>
     <div style="flex:1 1 auto">
         <div style="font-weight:700" id="sealed-banner-title">Asta alle buste</div>
-        <div class="muted" style="font-size:12.5px" id="sealed-banner-sub"></div>
+        <div class="muted" style="font-size:13px" id="sealed-banner-sub"></div>
     </div>
     <button type="button" class="fm-btn fm-btn-primary" onclick="resolveSealed()">
         <svg class="ic">
@@ -147,7 +147,7 @@
     </svg>
     <div style="flex:1 1 auto">
         <div style="font-weight:700">Giocatore aggiudicato</div>
-        <div class="muted" style="font-size:12.5px">L'asta resta ferma finché non dai l'ok per passare al prossimo
+        <div class="muted" style="font-size:13px">L'asta resta ferma finché non dai l'ok per passare al prossimo
             giocatore.</div>
     </div>
     <button type="button" class="fm-btn fm-btn-primary" onclick="confirmAdvance()">

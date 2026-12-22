@@ -75,7 +75,7 @@
                 <svg class="ic">
                     <use href="#i-arrow-left" />
                 </svg> Precedente</button>
-            <span class="muted" style="font-size:11.5px;text-align:center">{{ free_count }} svincolati</span>
+            <span class="muted" style="font-size:13px;text-align:center">{{ free_count }} svincolati</span>
             <button class="fm-btn fm-btn-secondary fm-btn-sm" onclick="storicoStep('next')"
                 title="Lotto successivo nello storico">
                 Successivo <svg class="ic">
@@ -87,7 +87,7 @@
             <span></span>
             <button class="fm-btn fm-btn-ghost fm-btn-sm" onclick="storicoStep('next_role')">Ruolo succ. ⏭</button>
         </div>
-        <p class="muted" style="font-size:11px;margin:8px 0 0;line-height:1.5">
+        <p class="muted" style="font-size:13px;margin:8px 0 0;line-height:1.5">
             I tasti scorrono lo <b>storico</b> dei chiamati (sola lettura). Per mettere un
             giocatore sul piatto usa <b>Chiama</b>.</p>
 
@@ -112,10 +112,10 @@
                         <td style="width:30px">
                             <span class="role-badge role-{{ it.player.role }}">{{ it.player.role }}</span>
                             {% if it.order >= 10000000 %}<span class="role-badge"
-                                style="background:var(--fm-amber-500);color:#fff;margin-left:4px;font-size:10px"
+                                style="background:var(--fm-amber-500);color:#fff;margin-left:4px;font-size:13px"
                                 title="Giro di recupero">REC</span>{% endif %}
                         </td>
-                        <td style="font-weight:600">{{ it.player.name }}<div class="muted" style="font-size:11px">{{ it.player.team }}</div>
+                        <td style="font-weight:600">{{ it.player.name }}<div class="muted" style="font-size:13px">{{ it.player.team }}</div>
                         </td>
                         <td style="text-align:right;font-weight:700;white-space:nowrap">
                             <span>{{ it.player.initial_price|floatformat:0 }} FM</span>
@@ -158,7 +158,7 @@
         </div>
         <div style="margin-top: 6px;">
             <button type="button" class="fm-btn fm-btn-danger fm-btn-sm"
-                style="width:100%;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px"
+                style="width:100%;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px"
                 onclick="undoLastAward()"
                 title="Annulla l'ultima aggiudicazione: restituisce i crediti all'acquirente e rimette il calciatore sul piatto">
                 <span>↩</span> Annulla / Correggi ultimo lotto

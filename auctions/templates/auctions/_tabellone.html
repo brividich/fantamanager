@@ -11,8 +11,8 @@ Contesto: tab (il dizionario di tabellone), tab_can_manage, tab_league.
 <!-- tabellone:start -->
 <style>
     .tb { container-type: inline-size; }
-    .tb-sum { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    .tb-sum th { text-align: right; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--fm-text-muted);
+    .tb-sum { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .tb-sum th { text-align: right; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--fm-text-muted);
         padding: 6px 8px; white-space: nowrap; }
     .tb-sum th:first-child, .tb-sum td:first-child { text-align: left; }
     .tb-sum td { padding: 7px 8px; border-top: 1px solid var(--fm-border); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -21,7 +21,7 @@ Contesto: tab (il dizionario di tabellone), tab_can_manage, tab_league.
     .tb-sum .neg { color: var(--fm-red-400); }
     .tb-meta { display: flex; gap: 6px; margin: 10px 0 14px; }
     .tb-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px;
-        border: 1px solid var(--fm-border); background: var(--fm-card); font-size: 12px; color: var(--fm-text-muted); white-space: nowrap; }
+        border: 1px solid var(--fm-border); background: var(--fm-card); font-size: 13px; color: var(--fm-text-muted); white-space: nowrap; }
     .tb-chip b { color: var(--fm-strong); }
     .tb-chip.on b { color: var(--fm-green-500); }
     .tb-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 12px; margin-top: 14px; }
@@ -29,11 +29,11 @@ Contesto: tab (il dizionario di tabellone), tab_can_manage, tab_league.
     .tb-card h3 { margin: 0 0 10px; font-size: 15px; color: var(--fm-strong); display: flex; justify-content: space-between; gap: 8px; }
     .tb-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
     .tb-kpi { padding: 8px 10px; border-radius: 10px; background: var(--fm-well); }
-    .tb-kpi span { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--fm-text-muted); }
+    .tb-kpi span { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--fm-text-muted); }
     .tb-kpi b { font-family: var(--fm-display); font-size: 19px; font-weight: 800; color: var(--fm-strong); font-variant-numeric: tabular-nums; }
     .tb-kpi b.neg { color: var(--fm-red-400); }
-    .tb-kpi small { display: block; font-size: 11px; color: var(--fm-text-muted); }
-    .tb-lines { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
+    .tb-kpi small { display: block; font-size: 13px; color: var(--fm-text-muted); }
+    .tb-lines { list-style: none; margin: 0; padding: 0; font-size: 13px; }
     .tb-lines li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-top: 1px solid var(--fm-border); }
     .tb-lines li span:first-child { color: var(--fm-text-secondary); min-width: 0; }
     .tb-lines li span:first-child small { color: var(--fm-text-muted); }
@@ -41,15 +41,15 @@ Contesto: tab (il dizionario di tabellone), tab_can_manage, tab_league.
     .tb-lines li.tot span { color: var(--fm-strong); font-weight: 800; }
     .tb-pos { color: var(--fm-green-500) !important; }
     .tb-neg { color: var(--fm-red-400) !important; }
-    .tb-card details { margin-top: 10px; font-size: 12.5px; }
+    .tb-card details { margin-top: 10px; font-size: 13px; }
     .tb-card summary { cursor: pointer; font-weight: 700; color: var(--fm-text-secondary); }
     .tb-moves { list-style: none; margin: 8px 0 0; padding: 0; max-height: 260px; overflow: auto; }
     .tb-moves li { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 8px; padding: 4px 0; border-top: 1px solid var(--fm-border); }
-    .tb-moves time { color: var(--fm-text-muted); font-size: 11.5px; }
+    .tb-moves time { color: var(--fm-text-muted); font-size: 13px; }
     .tb-moves b { font-variant-numeric: tabular-nums; }
     .tb-credits { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
     .tb-credits select, .tb-credits input { height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--fm-border);
-        background: var(--fm-input-bg); color: var(--fm-text); font-size: 12.5px; }
+        background: var(--fm-input-bg); color: var(--fm-text); font-size: 13px; }
     .tb-credits select { width: auto; flex: 0 0 auto; }
     .tb-credits input[name=amount] { width: 80px; flex: 0 0 80px; }
     .tb-credits input[name=note] { flex: 1 1 140px; min-width: 0; }
@@ -58,7 +58,7 @@ Contesto: tab (il dizionario di tabellone), tab_can_manage, tab_league.
         .tb-sum .tb-mid { display: none; }
         .tb-sum .tb-only-narrow { display: inline; }
         .tb-sum td, .tb-sum th { padding: 6px 4px; white-space: normal; }
-        .tb-sum td:first-child { font-size: 12px; }
+        .tb-sum td:first-child { font-size: 13px; }
         .table-scroll .tb-sum { min-width: 0; }
     }
 </style>

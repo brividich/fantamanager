@@ -12,7 +12,7 @@ filtri, righe e testi si cambiano qui, valgono per entrambe.
 Dati da views/footballers.py:footballers_context (fb_*, lst_*); i link restano
 relativi alla pagina che include il partial, la lega in ?league= compresa.
 {% endcomment %}
-{% load fm_privacy %}
+{% load fm_privacy fm_calcio %}
 <!-- footballers:start -->
 <style>
     /* Conteggi compatti: una riga di chip. */
@@ -20,45 +20,45 @@ relativi alla pagina che include il partial, la lega in ?league= compresa.
     .fb-stat { display:inline-flex; align-items:baseline; gap:6px; height:32px; padding:0 12px; line-height:32px;
         background:var(--fm-card); border:1px solid var(--fm-border); border-radius:16px; }
     .fb-stat .n { font-family:var(--fm-display); font-weight:800; font-size:15px; }
-    .fb-stat .k { font-size:12px; color:var(--fm-text-muted); }
+    .fb-stat .k { font-size:13px; color:var(--fm-text-muted); }
     .fb-sync { display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:9px 12px; margin-bottom:10px;
         border-radius:var(--fm-radius-md); border:1px solid var(--fm-border); background:rgba(var(--fm-tint-rgb),.03);
-        font-size:12.5px; color:var(--fm-text-secondary); }
+        font-size:13px; color:var(--fm-text-secondary); }
     .fb-sync .grow { flex:1 1 240px; }
     .fb-sync.is-error { border-color:rgba(255,61,80,.40); }
     .fb-filters { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
     .fb-filters input[type=search] { flex:1 1 220px; width:auto; min-width:0; }
     .fb-filters select { flex:0 1 auto; width:auto; max-width:100%; height:34px; padding-top:0; padding-bottom:0; font-size:13px; }
-    .fb-filters .fb-check { display:inline-flex; gap:6px; align-items:center; margin:0; font-size:12.5px;
+    .fb-filters .fb-check { display:inline-flex; gap:6px; align-items:center; margin:0; font-size:13px;
         font-weight:600; text-transform:none; letter-spacing:normal; color:var(--fm-text-secondary); }
     .fb-filters .fb-check input { width:auto; }
     .fb-list { display:flex; flex-direction:column; gap:6px; }
     .fb-row { display:grid; grid-template-columns:40px minmax(0,1fr) auto; gap:4px 12px; align-items:center;
         padding:9px 12px; border-radius:var(--fm-radius-sm); background:rgba(var(--fm-tint-rgb),.03); border:1px solid var(--fm-border); }
-    .fb-mroles { font-size:11px; font-weight:800; color:var(--fm-primary-light); }
-    .fb-edited { font-size:11px; color:var(--fm-text-muted); }
-    .fb-edit { font-size:12px; margin-top:2px; }
+    .fb-mroles { font-size:13px; font-weight:800; color:var(--fm-primary-light); }
+    .fb-edited { font-size:13px; color:var(--fm-text-muted); }
+    .fb-edit { font-size:13px; margin-top:2px; }
     .fb-edit > summary { cursor:pointer; color:var(--fm-primary-light); list-style:none; }
     .fb-edit > summary::-webkit-details-marker { display:none; }
     .fb-edit form { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
     .fb-edit select, .fb-edit input { width:auto; min-width:0; }
     .fb-edit input[name=mantra_roles] { flex:1 1 160px; }
     .fb-source { display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:11px 14px; margin-bottom:14px;
-        border-radius:var(--fm-radius-md); border:1px solid var(--fm-border); font-size:12.5px; color:var(--fm-text-secondary); }
+        border-radius:var(--fm-radius-md); border:1px solid var(--fm-border); font-size:13px; color:var(--fm-text-secondary); }
     .fb-source .grow { flex:1 1 240px; }
     .fb-photo { width:40px; height:40px; border-radius:50%; object-fit:cover; flex:0 0 40px;
         background:rgba(var(--fm-tint-rgb),.06); }
     .fb-main { min-width:0; }
     .fb-name { font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .fb-sub { font-size:12px; color:var(--fm-text-muted); display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+    .fb-sub { font-size:13px; color:var(--fm-text-muted); display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
     .fb-sub img { width:14px; height:14px; object-fit:contain; }
-    .fb-league { text-align:right; font-size:12px; min-width:0; max-width:280px; }
+    .fb-league { text-align:right; font-size:13px; min-width:0; max-width:280px; }
     @media (max-width:600px) { .fb-league { grid-column:2 / -1; text-align:left; max-width:none; } }
     .fb-league .owner { font-weight:700; color:var(--fm-text); }
     .fb-league .free { font-weight:700; color:var(--fm-success); }
     .fb-league .out { color:var(--fm-text-muted); }
     .fb-league .as { display:block; color:var(--fm-text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .fb-pager { display:flex; align-items:center; gap:8px; margin-top:12px; font-size:12.5px; color:var(--fm-text-muted); }
+    .fb-pager { display:flex; align-items:center; gap:8px; margin-top:12px; font-size:13px; color:var(--fm-text-muted); }
     .fb-pager .grow { flex:1 1 auto; }
     .fb-empty { padding:26px 10px; text-align:center; color:var(--fm-text-muted); font-size:13px; }
     .fb-tabs { gap:4px; margin:0 0 14px; padding:4px; border-radius:12px; background:rgba(var(--fm-tint-rgb),.03);
@@ -67,7 +67,7 @@ relativi alla pagina che include il partial, la lega in ?league= compresa.
         text-decoration:none; display:inline-flex; gap:6px; align-items:center; }
     .fb-tabs a:hover { color:var(--fm-text); }
     .fb-tabs a.on { background:var(--fm-card); color:var(--fm-text); }
-    .fb-tabs .n { font-size:11px; font-weight:800; color:var(--fm-text-muted); }
+    .fb-tabs .n { font-size:13px; font-weight:800; color:var(--fm-text-muted); }
 </style>
 
 {% if fb_has_league %}
@@ -115,7 +115,7 @@ relativi alla pagina che include il partial, la lega in ?league= compresa.
     <div class="fb-stat"><div class="n">{{ fb_total }}</div><div class="k">Calciatori in Serie A</div></div>
     <div class="fb-stat"><div class="n">{{ fb_clubs|length }}</div><div class="k">Club</div></div>
     {% if fb_has_league %}
-    <div class="fb-stat"><div class="n">{{ fb_linked }}<small style="font-size:12px;color:var(--fm-text-muted)">/{{ fb_listone }}</small></div>
+    <div class="fb-stat"><div class="n">{{ fb_linked }}<small style="font-size:13px;color:var(--fm-text-muted)">/{{ fb_listone }}</small></div>
         <div class="k">del listone collegati</div></div>
     {% endif %}
 </div>
@@ -211,45 +211,35 @@ relativi alla pagina che include il partial, la lega in ?league= compresa.
         {% endif %}
     </form>
 
-    <div class="fb-list">
+    <div class="fg-grid is-wide">
     {% for f in fb_rows %}
-        <div class="fb-row">
-            {% if f.photo_url %}<img class="fb-photo" src="{{ f.photo_url|local_img }}" alt="" loading="lazy" referrerpolicy="no-referrer">
-            {% else %}<span class="fb-photo"></span>{% endif %}
-            <div class="fb-main">
-                <div class="fb-name">{% if f.role %}<span class="role-badge role-{{ f.role }}">{{ f.role }}</span> {% endif %}{{ f.name }}{% if f.roles_display %} <span class="fb-mroles">{{ f.roles_display }}</span>{% endif %}{% if f.role_edited %} <span class="fb-edited" title="Ruolo corretto a mano: gli aggiornamenti da API-Football non lo cambiano">✎</span>{% endif %}</div>
-                <div class="fb-sub">
-                    {% if f.club_logo %}<img src="{{ f.club_logo|local_img }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
-                    <span>{{ f.club_name|default:"—" }}</span>
-                    {% if f.number %}<span>· n. {{ f.number }}</span>{% endif %}
-                    {% if f.age %}<span>· {{ f.age }} anni</span>{% endif %}
-                </div>
-                {% if fb_can_edit %}
-                <details class="fb-edit">
-                    <summary>Ruoli</summary>
-                    <form method="post" action="{% url 'admin_footballer_edit' f.id %}">
-                        {% csrf_token %}
-                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                        <select name="role" aria-label="Ruolo">
-                            {% for code, label in fb_roles %}<option value="{{ code }}" {% if f.role == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
-                        </select>
-                        <input name="mantra_roles" value="{{ f.mantra_roles }}" placeholder="Ruoli Mantra (es. Dd;E)" aria-label="Ruoli Mantra">
-                        <button type="submit" class="fm-btn fm-btn-secondary fm-btn-sm">Salva</button>
-                        {% if f.position and f.position != f.role %}<span class="fb-edited">API-Football: {{ f.get_position_display }}</span>{% endif %}
-                    </form>
-                </details>
-                {% endif %}
-            </div>
-            {% if fb_has_league %}
-            <div class="fb-league">
-                {% with lp=f.league_player %}
-                {% if lp is None or not lp.owner_id and not lp.in_listone %}<span class="out">Non nel listone</span>
-                {% elif lp.owner_id %}<span class="owner">{{ lp.owner.display_name }}</span><span class="as">{{ lp.role }} · {{ lp.name }} · {{ lp.cost|floatformat:0 }} FM</span>
-                {% else %}<span class="free">Svincolato</span><span class="as">{{ lp.role }} · {{ lp.name }} · {{ lp.initial_price|floatformat:0 }} FM</span>{% endif %}
-                {% endwith %}
-            </div>
+        <article class="fg">
+            <span class="fg-ro">{{ f.role|default:"" }}{% if f.roles_display %} <small>{{ f.roles_display }}</small>{% endif %}{% if f.role_edited %} <small title="Ruolo corretto a mano: gli aggiornamenti da API-Football non lo cambiano">✎</small>{% endif %}</span>
+            {% if f.number %}<span class="fg-qt" title="Numero di maglia">{{ f.number }}</span>{% endif %}
+            <span class="fg-pic">{% if f.photo_url %}<img class="fc-face" src="{{ f.photo_url|local_img }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% else %}{% maglia f.club_name %}{% endif %}</span>
+            <b class="fg-nm">{{ f.name }}</b>
+            <span class="fg-cl">{{ f.club_name|default:"—" }}{% if f.age %}, {{ f.age }} anni{% endif %}</span>
+            {% if fb_has_league %}{% with lp=f.league_player %}
+            {% if lp is None or not lp.owner_id and not lp.in_listone %}<span class="fg-ft"><span>Non nel listone</span></span>
+            {% elif lp.owner_id %}<span class="fg-ft" title="{{ lp.role }} · {{ lp.name }}"><span>{{ lp.owner.display_name }}</span><span>{{ lp.cost|floatformat:0 }} FM</span></span>
+            {% else %}<span class="fg-ft is-free" title="{{ lp.role }} · {{ lp.name }}"><span>Svincolato</span><span>{{ lp.initial_price|floatformat:0 }} FM</span></span>{% endif %}
+            {% endwith %}{% endif %}
+            {% if fb_can_edit %}
+            <details class="fb-edit">
+                <summary>Ruoli</summary>
+                <form method="post" action="{% url 'admin_footballer_edit' f.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <select name="role" aria-label="Ruolo">
+                        {% for code, label in fb_roles %}<option value="{{ code }}" {% if f.role == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                    <input name="mantra_roles" value="{{ f.mantra_roles }}" placeholder="Mantra: Dd;E" aria-label="Ruoli Mantra">
+                    <button type="submit" class="fm-btn fm-btn-secondary fm-btn-sm">Salva</button>
+                    {% if f.position and f.position != f.role %}<span class="fb-edited">API-Football: {{ f.get_position_display }}</span>{% endif %}
+                </form>
+            </details>
             {% endif %}
-        </div>
+        </article>
     {% empty %}
         <div class="fb-empty">
             {% if fb_filters.q or fb_filters.role or fb_filters.club or fb_filters.lega or fb_filters.usciti %}Nessun calciatore per questi filtri.

@@ -8,21 +8,21 @@ colonne, azioni e testi si cambiano qui, valgono per entrambe.
 Dati da views/admin_participants.py:teams_manage_context. Ogni form manda
 next = questa pagina, così l'azione torna lì (console o app). I messaggi li
 mostra la cornice.
-{% endcomment %}{% load fm_pages %}
+{% endcomment %}{% load fm_pages fm_calcio %}
 <!-- teams:start -->
 <style>
     .pg-head { display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; margin:6px 0 14px; }
     .pg-head h1 { margin:0; font-size:26px; letter-spacing:.02em; }
-    .pg-head .sub { font-size:12.5px; color:var(--fm-text-secondary); }
+    .pg-head .sub { font-size:13px; color:var(--fm-text-secondary); }
     .pg-head .spacer { flex:1 1 auto; }
     .pg-head-actions { gap:8px; }
 
     .team-name { font-weight:700; }
     .num { text-align:right; }
     .rank-cell { font-family:var(--fm-display); font-weight:800; font-size:15px; color:var(--fm-text-muted); text-align:center; }
-    .roles { font-size:11px; color:var(--fm-text-muted); margin-top:3px; }
+    .roles { font-size:13px; color:var(--fm-text-muted); margin-top:3px; }
     .code {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11.5px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px;
         background:rgba(var(--fm-accent-rgb),.12); border:1px solid var(--fm-border);
         border-radius:4px; padding:2px 7px; color:var(--fm-primary-light);
     }
@@ -31,14 +31,14 @@ mostra la cornice.
     .link-row + .netlabel { margin-top:8px; }
     .link-text {
         flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px;
         color:var(--fm-text-secondary); padding:5px 8px; border-radius:6px;
         background:rgba(var(--fm-tint-rgb),.03); border:1px solid var(--fm-border);
     }
     .link-row .fm-btn { flex:0 0 auto; height:28px; width:30px; padding:0; }
     .pt-table td { vertical-align:top; }
     .qr { width:72px; height:72px; border-radius:8px; background:#fff; padding:4px; display:block; }
-    .netlabel { font-size:9.5px; text-transform:uppercase; letter-spacing:.12em;
+    .netlabel { font-size:13px; text-transform:uppercase; letter-spacing:.12em;
         color:var(--fm-primary-light); font-weight:700; margin-bottom:4px; }
     .netlabel .muted { text-transform:none; letter-spacing:0; font-weight:500; }
     .empty-state { text-align:center; padding:34px 20px; color:var(--fm-text-muted); }
@@ -47,21 +47,21 @@ mostra la cornice.
     .acccell { min-width:170px; }
     .acc-user { font-weight:700; display:flex; align-items:center; gap:6px; }
     .acc-user .ic { width:14px; height:14px; color:var(--fm-primary-light); flex:0 0 auto; }
-    .acc-meta { font-size:11.5px; color:var(--fm-text-muted); margin-top:2px; word-break:break-all; }
+    .acc-meta { font-size:13px; color:var(--fm-text-muted); margin-top:2px; word-break:break-all; }
     .acc-off { color:var(--fm-warning); font-weight:700; }
     .acccell .fm-btn { margin-top:8px; }
     .acc-user-2 { margin-top:8px; }
-    .acc-tag { font-size:10px; font-weight:800; padding:1px 6px; border-radius:999px;
+    .acc-tag { font-size:13px; font-weight:800; padding:1px 6px; border-radius:999px;
         background:rgba(var(--fm-tint-rgb),.08); color:var(--fm-text-secondary); }
     .acc-slot-title { margin:16px 0 0; font-size:13px; font-weight:800; color:var(--fm-strong); }
     .acc-slot-title.acc-slot-2 { margin-top:22px; padding-top:16px; border-top:2px solid var(--fm-border); }
     .acc-slot-title .muted { font-weight:500; }
-    .acc-slot-hint { margin:4px 0 0; font-size:12.5px; color:var(--fm-text-secondary); line-height:1.5; }
+    .acc-slot-hint { margin:4px 0 0; font-size:13px; color:var(--fm-text-secondary); line-height:1.5; }
     .secret-box { border-color:rgba(22,217,104,.45); background:rgba(22,217,104,.07); margin-bottom:14px; }
     .secret-box h3 { margin:0 0 4px; font-size:15px; }
     .secret-grid { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; align-items:center;
         margin:12px 0 10px; font-size:13px; }
-    .secret-grid .k { font-size:10px; text-transform:uppercase; letter-spacing:.14em;
+    .secret-grid .k { font-size:13px; text-transform:uppercase; letter-spacing:.14em;
         color:var(--fm-text-muted); font-weight:700; }
     .secret-grid .code { font-size:14px; padding:4px 10px; user-select:all; justify-self:start; }
 
@@ -78,14 +78,14 @@ mostra la cornice.
     .acc-dlg-body { padding:4px 18px 18px; }
     .acc-sec { padding:14px 0; border-bottom:1px solid var(--fm-border); }
     .acc-sec:last-child { border-bottom:0; padding-bottom:0; }
-    .acc-sec h4 { margin:0 0 2px; font-size:12px; text-transform:uppercase; letter-spacing:.12em;
+    .acc-sec h4 { margin:0 0 2px; font-size:13px; text-transform:uppercase; letter-spacing:.12em;
         color:var(--fm-primary-light); }
-    .acc-sec p { margin:4px 0 0; font-size:12.5px; color:var(--fm-text-secondary); line-height:1.5; }
+    .acc-sec p { margin:4px 0 0; font-size:13px; color:var(--fm-text-secondary); line-height:1.5; }
     .acc-sec label { margin-top:10px; }
     .acc-sec .row-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
     .acc-lock { display:flex; gap:8px; align-items:flex-start; margin-top:14px; padding:10px 12px;
         border-radius:var(--fm-radius-sm); background:rgba(255,181,38,.08);
-        border:1px solid rgba(255,181,38,.35); font-size:12.5px; color:var(--fm-text-secondary); }
+        border:1px solid rgba(255,181,38,.35); font-size:13px; color:var(--fm-text-secondary); }
     .acc-lock .ic { width:16px; height:16px; color:var(--fm-warning); flex:0 0 auto; margin-top:1px; }
 
     /* Scheda squadra: testata del foglio pre-asta. */
@@ -94,15 +94,15 @@ mostra la cornice.
     .honour-row { display:grid; grid-template-columns:1fr 72px; gap:8px; margin-top:6px; }
     .honour-row input { margin:0; }
     .sheet-imgs { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin-top:8px; }
-    .sheet-imgs input[type=file] { font-size:11px; padding:6px; }
+    .sheet-imgs input[type=file] { font-size:13px; padding:6px; }
     .sheet-thumb { height:84px; border-radius:8px; background:#fff; display:flex; align-items:center; justify-content:center; }
     .sheet-thumb img { max-width:100%; max-height:80px; object-fit:contain; }
-    .sheet-thumb span { font-size:11px; color:#888; }
-    .opt-inline { display:flex; align-items:center; gap:6px; font-size:12px; text-transform:none; letter-spacing:0; }
+    .sheet-thumb span { font-size:13px; color:#888; }
+    .opt-inline { display:flex; align-items:center; gap:6px; font-size:13px; text-transform:none; letter-spacing:0; }
     .opt-inline input { width:auto; margin:0; }
     .tm-merge { padding-top:0; }
     .tm-merge h4 { color:var(--fm-primary-light); }
-    .tm-merge p { font-size:12.5px; color:var(--fm-text-secondary); line-height:1.5; margin:6px 0 8px; }
+    .tm-merge p { font-size:13px; color:var(--fm-text-secondary); line-height:1.5; margin:6px 0 8px; }
     .tm-merge select { max-width:100%; }
     .tm-merge .opt-inline { display:flex; gap:6px; align-items:center; margin-top:4px; }
     .tm-dups { margin-bottom:14px; padding:14px 16px; border:1px solid rgba(234,179,8,.45); background:rgba(234,179,8,.10);
@@ -114,12 +114,12 @@ mostra la cornice.
         padding-top:8px; border-top:1px solid var(--fm-border); }
     .tm-dup-list li > span:first-child { min-width:0; }
     .tm-dup-list small { color:var(--fm-text-muted); }
-    .tm-twin { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:9px; font-size:10.5px; font-weight:800;
+    .tm-twin { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:9px; font-size:13px; font-weight:800;
         background:rgba(234,179,8,.18); color:var(--fm-amber-500); }
     .tm-del { padding-top:0; }
     .tm-del .acc-sec { border-bottom:0; }
     .tm-del h4 { color:var(--fm-danger); }
-    .tm-del p { font-size:12.5px; color:var(--fm-text-secondary); line-height:1.5; margin:6px 0 8px; }
+    .tm-del p { font-size:13px; color:var(--fm-text-secondary); line-height:1.5; margin:6px 0 8px; }
     .tm-del-steps { margin:0; padding-left:20px; display:grid; gap:8px; font-size:13px; }
     .tm-del-steps .opt-inline { font-size:13px; }
     @media (max-width: 520px) {
@@ -132,38 +132,30 @@ mostra la cornice.
        container, so paper always gets the full table. */
     .tm-box { container: teams / inline-size; }
 
-    /* Medium width: the eight columns no longer fit; credits and spent
-       step aside (the residual is the figure that matters). */
-    @container teams (max-width: 1314px) {
-        .pt-table .c-cred, .pt-table .c-spent { display:none; }
-    }
-
-    /* Narrow (tablet, phone, the app): one card per team instead of an eight-column table. Top line:
-       name and what is left to spend (the figure that matters mid-auction);
-       then the roster, the account, and the join link beside its QR code.
-       Budget and spent are one tap away in the team's own page. */
-    @container teams (max-width: 1014px) {
-        .pt-table { min-width: 0 !important; }
-        .pt-table thead { display: none; }
-        .pt-table, .pt-table tbody { display: block; }
-        .pt-table tr {
-            display: grid; grid-template-columns: 26px minmax(0, 1fr) auto;
-            grid-template-areas: "rank team res" ".    rosa rosa" "acc  acc  acc" "link link qr";
-            gap: 8px 10px; align-items: start; padding: 14px 2px;
-            border-bottom: 1px solid var(--fm-border);
-        }
-        .pt-table td { display: block; padding: 0; border: 0; }
-        .pt-table .rank-cell { grid-area: rank; padding-top: 2px; }
-        .pt-table .c-team { grid-area: team; }
-        .pt-table .c-res { grid-area: res; font-size: 18px; }
-        .pt-table .c-res::after { content: " FM"; font-size: 11px; color: var(--fm-text-muted); font-weight: 700; }
-        .pt-table .c-cred, .pt-table .c-spent { display: none; }
-        .pt-table .c-rosa { grid-area: rosa; }
-        .pt-table .acccell { grid-area: acc; }
-        .pt-table .linkcell { grid-area: link; max-width: none; min-width: 0; }
-        .pt-table .link-row { max-width: none; }
-        .pt-table .c-qr { grid-area: qr; display: flex; gap: 6px; }
-        .pt-table .qr { width: 64px; height: 64px; }
+    /* A schermo una scheda per squadra, coi suoi colori: nome e crediti che
+       restano (la cifra che conta in asta), poi rosa, account, link e QR.
+       La stampa tiene la tabella intera. */
+    @media screen {
+        .tm-box { background:none !important; padding:0 !important; }
+        .tm-box .table-scroll { overflow:visible; }
+        .pt-table { min-width:0 !important; }
+        .pt-table thead, .pt-table .rank-cell, .pt-table .c-cred, .pt-table .c-spent { display:none; }
+        .pt-table, .pt-table tbody { display:block; }
+        .pt-table tbody { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(370px,100%),1fr)); gap:14px; }
+        .pt-table tr { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto auto 1fr;
+            grid-template-areas:"team res" "rosa rosa" "acc acc" "link qr"; gap:12px; padding:0 16px 16px; background:var(--panel);
+            border-top:18px solid transparent; border-image:repeating-linear-gradient(90deg, var(--kit-a) 0 13px, var(--kit-b) 13px 26px) 18 0 0 0; }
+        .pt-table td { display:block; padding:0; border:0; }
+        .pt-table .c-team { grid-area:team; padding-top:14px; }
+        .pt-table .team-name { font:800 27px/1 var(--fm-display); color:var(--fm-strong); }
+        .pt-table .c-res { grid-area:res; padding-top:14px; text-align:right; }
+        .pt-table .c-res strong { font:700 29px/1 var(--fm-display); color:var(--fm-strong); }
+        .pt-table .c-res::after { content:"FM"; display:block; font-size:14px; color:var(--fm-text-secondary); }
+        .pt-table .c-rosa { grid-area:rosa; } .pt-table .acccell { grid-area:acc; }
+        .pt-table .linkcell { grid-area:link; min-width:0; max-width:none; align-self:end; } .pt-table .link-row { max-width:none; }
+        .pt-table .c-qr { grid-area:qr; display:flex; gap:6px; align-self:end; } .pt-table .qr { width:72px; height:72px; }
+        .ti-list { grid-template-columns:repeat(auto-fill, minmax(min(440px,100%),1fr)); }
+        .ti-row { grid-template-columns:minmax(0,1fr) !important; }
     }
 
     /* Print: paper is white and QR codes need contrast — the dark theme stays
@@ -188,7 +180,7 @@ mostra la cornice.
         .link-row .fm-btn { display:none !important; }
         .link-text {
             background:#fff !important; color:#000 !important; border:0 !important;
-            font-size:10px !important; padding:0 !important;
+            font-size:13px !important; padding:0 !important;
             white-space:normal !important; word-break:break-all;
         }
         .qr { width:104px !important; height:104px !important; padding:0 !important;
@@ -200,9 +192,9 @@ mostra la cornice.
         .tm-box { container-type:normal !important; }
     }
     .mail-row { display: flex; gap: 4px; align-items: center; margin: 6px 0 0; max-width: 260px; }
-    .mail-row input { height: 30px; font-size: 12px; padding: 0 8px; min-width: 0; flex: 1; }
+    .mail-row input { height: 30px; font-size: 13px; padding: 0 8px; min-width: 0; flex: 1; }
     .mail-row .fm-btn { height: 30px; width: 30px; padding: 0; flex: 0 0 auto; }
-    .opt-out-note { margin: 6px 0 0; max-width: 260px; font-size: 11.5px; line-height: 1.45; color: var(--fm-yellow-400); }
+    .opt-out-note { margin: 6px 0 0; max-width: 260px; font-size: 13px; line-height: 1.45; color: var(--fm-yellow-400); }
 </style>
 
 <div class="pg-head noprint">
@@ -243,7 +235,7 @@ mostra la cornice.
 {% if account_secret %}
 <div class="fm-card secret-box noprint" id="account-secret">
     <h3>Credenziali per «{{ account_secret.team }}»</h3>
-    <div class="muted" style="font-size:12.5px">Consegnale all'allenatore adesso: la password non verrà più mostrata
+    <div class="muted" style="font-size:13px">Consegnale all'allenatore adesso: la password non verrà più mostrata
         (se si perde, reimpostala da <b>Gestisci account</b>).</div>
     <div class="secret-grid">
         <span class="k">Accesso</span><span class="code">{{ portal_login_url }}</span>
@@ -319,7 +311,7 @@ mostra la cornice.
 <details class="fm-card noprint" id="inviti" style="margin-bottom:14px" open>
     <summary style="cursor:pointer;font-weight:800;font-size:15px;list-style:none">
         <svg class="ic"><use href="#i-share"/></svg> Inviti, squadra per squadra
-        <span class="muted" style="font-weight:600;font-size:12.5px">· entrate {{ joined_count }} su {{ invite_rows|length }}</span></summary>
+        <span class="muted" style="font-weight:600;font-size:13px">· entrate {{ joined_count }} su {{ invite_rows|length }}</span></summary>
     <div style="margin-top:10px">{% include "auctions/_team_invites.html" %}</div>
 </details>
 {% endif %}
@@ -343,11 +335,11 @@ mostra la cornice.
             </thead>
             <tbody>
             {% for r in rows %}
-                <tr id="team-{{ r.p.id }}">
+                <tr id="team-{{ r.p.id }}" style="{% divisa r.p %}">
                     <td class="rank-cell">{{ forloop.counter }}</td>
                     <td class="c-team">
                         <div class="team-name">{{ r.p.display_name }}{% if r.twins %}<span class="tm-twin" title="Sembra la stessa di {% for t in r.twins %}{{ t.display_name }}{% if not forloop.last %}, {% endif %}{% endfor %}: apri la Scheda e unisci">doppia?</span>{% endif %}</div>
-                        {% if not r.p.is_active %}<div class="muted" style="font-size:12px">disattivata</div>{% endif %}
+                        {% if not r.p.is_active %}<div class="muted" style="font-size:13px">disattivata</div>{% endif %}
                         {% if r.p.access_code %}<div style="margin-top:4px"><span class="code">{{ r.p.access_code }}</span></div>{% endif %}
                         <form method="post" action="{% url 'admin_participant_email' r.p.id %}" class="mail-row noprint">
                             {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
@@ -397,7 +389,7 @@ mostra la cornice.
                                 data-open-dialog="acc-dlg-{{ r.p.id }}">
                             <svg class="ic"><use href="#i-gear"/></svg> Gestisci account</button>
                         {% else %}
-                        <div class="muted" style="font-size:12.5px">Nessun account</div>
+                        <div class="muted" style="font-size:13px">Nessun account</div>
                         <button type="button" class="fm-btn fm-btn-primary fm-btn-sm noprint"
                                 data-open-dialog="acc-dlg-{{ r.p.id }}">
                             <svg class="ic"><use href="#i-plus"/></svg> Crea account</button>
@@ -526,6 +518,7 @@ mostra la cornice.
             {% endif %}
         </div>
     </form>
+    <div class="acc-dlg-body"><div class="acc-sec"><h4>Colori</h4>{% include "auctions/_team_colors.html" with tc_team=r.p %}</div></div>
     {# Unisci: per la squadra doppia (services/teams.py:merge_teams). #}
     {% if r.merge_targets %}
     <form class="acc-dlg-body tm-merge" method="post" action="{% url 'admin_merge_participant' r.p.id %}">

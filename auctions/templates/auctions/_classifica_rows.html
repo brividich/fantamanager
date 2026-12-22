@@ -10,7 +10,7 @@
             {% endif %}
             <span class="team-cell-txt">
                 <span class="team-nm">{{ p.display_name }}</span>
-                {% if not p.is_active %}<span class="muted" style="font-size:10.5px">inattiva</span>{% endif %}
+                {% if not p.is_active %}<span class="muted" style="font-size:13px">inattiva</span>{% endif %}
             </span>
         </div>
     </td>
@@ -24,7 +24,7 @@
     </td>
     <td style="text-align:right" class="muted">{{ p.spent_credits|floatformat:0 }} <span class="unit">FM</span></td>
     <td style="white-space:nowrap">
-        <span class="muted" style="font-size:12px">{{ p.roster_n }}{% if p.slots_total %} / {{ p.slots_total }}{% endif %}</span>
+        <span class="muted" style="font-size:13px">{{ p.roster_n }}{% if p.slots_total %} / {{ p.slots_total }}{% endif %}</span>
         {% if p.slots_total %}
         <span class="fm-meter"><span style="width:{{ p.roster_pct }}%"></span></span>
         {% endif %}

@@ -13,7 +13,7 @@ riconosciuto da solo, listone del file, giocatori non abbinati).
     .ri-form .opts { display:flex; flex-direction:column; gap:9px; }
     .ri-form .btns { display:flex; gap:10px; flex-wrap:wrap; }
     .ri-opt { display:flex; align-items:center; gap:8px; cursor:pointer; margin:0;
-        text-transform:none; letter-spacing:0; font-size:12.5px; color:var(--fm-text); font-weight:500; }
+        text-transform:none; letter-spacing:0; font-size:13px; color:var(--fm-text); font-weight:500; }
     .ri-opt input { width:auto; }
     .ri-msg { margin:14px 0 0; font-size:13px; font-weight:700; display:none; }
     .ri-card p.muted { font-size:13px; margin:0 0 16px; line-height:1.6; }
@@ -27,7 +27,7 @@ riconosciuto da solo, listone del file, giocatori non abbinati).
         <b>Anteprima</b> per controllare, poi <b>Importa rose</b>: i giocatori vanno alle squadre, gli svincolati restano liberi.
         {% if rose_league %}In <b>{{ rose_league.name }}</b>.{% endif %}
     </p>
-    <details class="muted" style="font-size:12px;margin:-8px 0 14px">
+    <details class="muted" style="font-size:13px;margin:-8px 0 14px">
         <summary style="cursor:pointer">Come vengono riconosciuti i giocatori</summary>
         Per nome sul listone della lega, o per Id ufficiale con l'export Leghe Fantacalcio (carica prima il listone di questa lega).
         Chi non si abbina con certezza resta fuori e compare in un elenco, da assegnare a mano in Calciatori → Listone.
@@ -64,7 +64,7 @@ riconosciuto da solo, listone del file, giocatori non abbinati).
         const rows = list.map(u =>
             `<tr><td style="font-weight:600">${fmEsc(u.name)}</td><td>${fmEsc(u.team)}</td>` +
             `<td style="text-align:right">${fmEsc(u.cost)}</td><td class="muted">${fmEsc(u.why)}</td></tr>`).join("");
-        return `<div style="margin-top:12px;font-size:12px;color:var(--closed)">` +
+        return `<div style="margin-top:12px;font-size:13px;color:var(--closed)">` +
             `Da assegnare a mano (${list.length}): cercali in Calciatori → Listone e assegnali alla squadra col loro costo.</div>` +
             `<div class="table-scroll"><table><thead><tr><th>Nel file</th><th>Squadra</th>` +
             `<th style="text-align:right">Costo</th><th>Perché</th></tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -96,9 +96,9 @@ riconosciuto da solo, listone del file, giocatori non abbinati).
                 `<tr><td style="font-weight:600">${fmEsc(t.name)}</td>` +
                 `<td style="text-align:right">${fmEsc(t.n_players)}</td>` +
                 `<td style="text-align:right" class="muted">${t.credits == null ? "—" : Math.round(t.credits)}</td>` +
-                `<td class="muted" style="font-size:12px">${t.players.map(p => fmEsc(p.name)).join(", ")}${t.n_players > t.players.length ? "…" : ""}</td></tr>`).join("");
+                `<td class="muted" style="font-size:13px">${t.players.map(p => fmEsc(p.name)).join(", ")}${t.n_players > t.players.length ? "…" : ""}</td></tr>`).join("");
             out.innerHTML =
-                `<div class="muted" style="font-size:12px;margin-bottom:8px">` +
+                `<div class="muted" style="font-size:13px;margin-bottom:8px">` +
                 `Formato rilevato: <b style="color:var(--accent-bright)">${fmEsc(data.source_label)}</b> · ` +
                 `${data.teams.length} squadre · ${fmEsc(data.total_players)} giocatori in rosa` +
                 (data.n_listone ? ` · listone ${fmEsc(data.n_listone)}` : "") + `</div>` +

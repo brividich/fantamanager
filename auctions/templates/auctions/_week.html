@@ -1,0 +1,95 @@
+{% load fm_calcio fm_pages %}{% comment %}
+La settimana della lega: la giornata in corso coi suoi tre passi, le partite e
+chi non ha schierato, le rose posto per posto, le cose da sistemare e la
+classifica. La stessa nella console (dashboard/_home_sport.html) e nella Regia
+dell'app (app_regia.html). Dati: ``wk`` (services/week.py:league_week), ``todo``
+(league_admin_digest / console_digest), ``wk_league``.
+{% endcomment %}
+{% with g=wk.giornata q=wk_league.id|stringformat:"s" %}
+{% if not wk.has_played %}{% include "auctions/_league_setup_card.html" %}{% endif %}
+<div class="wk">
+<header class="wk-head">
+    <div>
+        <p>{% if g.starts_at and wk.editable %}Le formazioni si chiudono {{ g.starts_at|date:"l j F, H:i"|lower }}{% elif wk.scored %}Giornata chiusa, la classifica è aggiornata{% elif g and not wk.editable %}Le formazioni sono bloccate{% elif g %}Nessuna scadenza: le formazioni le blocchi tu{% else %}{{ wk_league.name }}{% endif %}</p>
+        <h1>{% if g %}Giornata {{ g.number }}{% else %}La settimana{% endif %}</h1>
+    </div>
+    {% if g %}
+    {% if wk.step == "formazioni" %}
+    <form method="post" action="{% purl 'admin_giornata_lock' %}" onsubmit="return confirm('Bloccare le formazioni della Giornata {{ g.number }}? Da adesso nessuno potrà più cambiarle per questa giornata.');">{% csrf_token %}
+        <input type="hidden" name="league_id" value="{{ q }}"><input type="hidden" name="giornata_number" value="{{ g.number }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="fc-go">Blocca le formazioni</button>
+    </form>
+    {% elif wk.step == "voti" %}
+    <a class="fc-go" href="{% purl 'admin_giornate' %}?league={{ q }}&giornata={{ g.number }}#gv-voti">Porta i voti</a>
+    {% else %}
+    <a class="fc-go" href="{% purl 'admin_giornate' %}?league={{ q }}&giornata={{ g.number }}#gv-risultati">Vedi i risultati</a>
+    {% endif %}
+    {% endif %}
+</header>
+{% if g %}
+<ol class="wk-steps">
+    <li class="{% if wk.step == 'formazioni' %}now{% else %}done{% endif %}"><a href="{% purl 'admin_giornate' %}?league={{ q }}&giornata={{ g.number }}#gv-formazioni"><b>Formazioni{% if not wk.editable %} ✓{% endif %}</b><span>{{ wk.ready }} su {{ wk.states|length }} pronte{% if not wk.editable %}, bloccate{% endif %}</span></a></li>
+    <li class="{% if wk.step == 'voti' %}now{% elif wk.step == 'risultati' %}done{% endif %}"><a href="{% purl 'admin_giornate' %}?league={{ q }}&giornata={{ g.number }}#gv-voti"><b>Voti{% if wk.step == 'risultati' %} ✓{% endif %}</b><span>{% if wk.votes %}{{ wk.votes }} calciatori a referto{% else %}si caricano a partite iniziate{% endif %}</span></a></li>
+    <li class="{% if wk.step == 'risultati' %}{% if wk.scored %}done{% else %}now{% endif %}{% endif %}"><a href="{% purl 'admin_giornate' %}?league={{ q }}&giornata={{ g.number }}#gv-risultati"><b>Risultati{% if wk.scored %} ✓{% endif %}</b><span>{% if wk.scored %}gol, classifica e premi fatti{% elif wk.has_scores %}provvisori, da rendere ufficiali{% else %}gol, classifica e premi{% endif %}</span></a></li>
+</ol>
+{% endif %}
+
+<div class="wk-cols">
+<div>
+    {% for group in wk.fixtures %}
+    <h2 class="fc-h">{% if forloop.first %}Le partite{% else %}{{ group.name }}{% endif %} {% if forloop.first %}<small>{{ group.name }}</small>{% endif %}</h2>
+    <div class="wk-ms">
+        {% for m in group.matches %}
+        <div class="wk-m">
+            <div><b>{{ m.fx.home.display_name }}</b>{% if m.home and not m.fx.computed %}<span class="{% if m.home.ok %}ok{% else %}ko{% endif %}">{{ m.home.label }}</span>{% elif m.fx.computed %}<span>{{ m.fx.home_total|floatformat:1 }}</span>{% endif %}</div>
+            <strong>{% if m.fx.computed %}{{ m.fx.home_goals }}-{{ m.fx.away_goals }}{% else %}–{% endif %}</strong>
+            <div>{% if m.fx.away %}<b>{{ m.fx.away.display_name }}</b>{% if m.away and not m.fx.computed %}<span class="{% if m.away.ok %}ok{% else %}ko{% endif %}">{{ m.away.label }}</span>{% elif m.fx.computed %}<span>{{ m.fx.away_total|floatformat:1 }}</span>{% endif %}{% else %}<b>riposa</b>{% endif %}</div>
+        </div>
+        {% endfor %}
+    </div>
+    {% empty %}
+    {% if g and wk.states %}
+    <h2 class="fc-h">Le formazioni</h2>
+    <div class="wk-ms">
+        {% for s in wk.states %}<div class="wk-m"><div><b>{{ s.team.display_name }}</b><span class="{% if s.ok %}ok{% else %}ko{% endif %}">{{ s.label }}</span></div></div>{% endfor %}
+    </div>
+    {% endif %}
+    {% endfor %}
+
+    <h2 class="fc-h">Le rose, posto per posto <a href="{% if wk_app %}{% url 'app_regia' %}?league={{ q }}#rose{% else %}#rose{% endif %}" data-wk-rose>Apri le rose</a></h2>
+    {% if wk.rosters %}
+    <div class="wk-box fm-scroll-x">
+    <table class="wk-ros">
+        <thead><tr><th>Squadra</th><th>P</th><th>D</th><th>C</th><th>A</th><th class="r">Crediti</th></tr></thead>
+        <tbody>{% for r in wk.rosters %}
+        <tr><td><span class="wk-team" style="{% divisa r.team %}"><i></i>{{ r.team.display_name }}</span></td>
+            {% for role in r.roles %}<td title="{{ role.n }}{% if role.slots %} su {{ role.slots }}{% endif %}">{% if role.slots %}<span class="dots" role="img" aria-label="{{ role.n }} su {{ role.slots }}">{% for x in role.full %}<i class="f"></i>{% endfor %}{% for x in role.free %}<i></i>{% endfor %}</span><b class="n">{{ role.n }}/{{ role.slots }}</b>{% else %}{{ role.n }}{% endif %}</td>{% endfor %}
+            <td class="r">{{ r.credits|floatformat:0 }}</td></tr>
+        {% endfor %}</tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="wk-box fc-note">Nessuna squadra in lega. <a href="{% purl 'admin_participants' %}?league={{ q }}">Aggiungi le squadre</a> e qui vedi le rose riempirsi.</p>
+    {% endif %}
+</div>
+<aside>
+    <h2 class="fc-h">Da sistemare</h2>
+    <ul class="wk-todo">
+        {% if wk.missing %}
+        <li class="l-warn"><b>{% if wk.missing|length == 1 %}{{ wk.missing.0.display_name }} non ha la formazione completa{% else %}{{ wk.missing|length }} squadre senza formazione completa{% endif %}</b>
+            <span>{% if wk.missing|length > 1 %}{% for t in wk.missing %}{{ t.display_name }}{% if not forloop.last %}, {% endif %}{% endfor %}. {% endif %}Se non la sistemano entra la panchina.</span>
+            <a href="{% purl 'admin_giornate' %}?league={{ q }}&giornata={{ g.number }}#gv-formazioni">Guarda le formazioni</a></li>
+        {% endif %}
+        {% for t in todo %}{% if t.level != "ok" or not wk.missing %}
+        <li class="l-{{ t.level }}"><b>{{ t.title }}</b><span>{{ t.text }}</span>{% if t.url %}<a href="{{ t.url }}">{{ t.cta|default:"Apri" }}</a>{% endif %}</li>
+        {% endif %}{% endfor %}
+    </ul>
+    {% if wk.table %}
+    <h2 class="fc-h">Classifica <a href="{% purl 'admin_competitions' %}?league={{ q }}">Tutte</a></h2>
+    <div class="wk-box">{% include "auctions/_league_table.html" with rows=wk.table.rows kind=wk.table.kind %}</div>
+    {% endif %}
+</aside>
+</div>
+</div>
+{% if wk.has_played %}<div style="margin-top:28px">{% include "auctions/_league_setup_card.html" %}</div>{% endif %}
+{% endwith %}

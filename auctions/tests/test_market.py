@@ -613,7 +613,7 @@ class MarketHubTests(TestCase):
         self.league.trades_enabled = False
         self.league.save()
         resp = self._hub()
-        self.assertContains(resp, "</svg> Mercato</a>")
+        self.assertContains(resp, ">Mercato")
         self.assertContains(resp, "Nessun mercato aperto")
         # Only links to the screens, none of their tools.
         for name in ("admin_market_buste", "admin_market_trades", "admin_market_repair", "admin_market_moves"):
@@ -1149,7 +1149,7 @@ class AppMercatoListTests(TestCase):
         pl = Player.objects.create(name="Obiettivo", role="D", league=self.league)
         Watch.objects.create(participant=self.me, player=pl)
         resp = self._get()
-        self.assertContains(resp, '<span title="Nei tuoi obiettivi"', count=1)
+        self.assertContains(resp, 'aria-label="Nei tuoi obiettivi"', count=1)
 
     def test_home_reminds_open_market_and_trades(self):
         other = Participant.objects.create(display_name="Altro", league=self.league)

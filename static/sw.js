@@ -1,5 +1,5 @@
 // FantaManager Service Worker (PWA)
-const CACHE_NAME = 'fantamanager-v1.1';
+const CACHE_NAME = 'fantamanager-v2';
 const STATIC_ASSETS = [
   '/static/css/console.css',
   '/static/css/calcio.css',

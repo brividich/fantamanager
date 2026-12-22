@@ -549,7 +549,7 @@
         }
         tbody.innerHTML = items.map((it, idx) => {
             const rec = it.is_recovery
-                ? '<span class="role-badge" style="background:var(--fm-amber-500);color:#fff;margin-left:4px;font-size:10px" title="Giro di recupero">REC</span>'
+                ? '<span class="role-badge" style="background:var(--fm-amber-500);color:#fff;margin-left:4px;font-size:13px" title="Giro di recupero">REC</span>'
                 : '';
             const pid = Number(it.player_id);
             return `<tr data-player-id="${pid}">
@@ -557,7 +557,7 @@
                 <td style="width:30px">
                     <span class="role-badge role-${fmRole(it.role)}">${fmEsc(it.role)}</span>${rec}
                 </td>
-                <td style="font-weight:600">${fmEsc(it.name)}<div class="muted" style="font-size:11px">${fmEsc(it.team || "")}</div></td>
+                <td style="font-weight:600">${fmEsc(it.name)}<div class="muted" style="font-size:13px">${fmEsc(it.team || "")}</div></td>
                 <td style="text-align:right;font-weight:700;white-space:nowrap">
                     <span>${fmEsc(it.price)} FM</span>
                     <span class="q-actions">

@@ -27,7 +27,7 @@
         color: #fff;
         padding: 5px 12px;
         border-radius: 6px;
-        font-size: 11px;
+        font-size: 13px;
         font-weight: 900;
         letter-spacing: .08em;
         text-transform: uppercase;
@@ -116,7 +116,7 @@
         padding: 18px 20px;
     }
     .metric-label {
-        font-size: 11px;
+        font-size: 13px;
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: .08em;
@@ -132,7 +132,7 @@
         letter-spacing: -0.02em;
     }
     .metric-sub {
-        font-size: 12px;
+        font-size: 13px;
         color: var(--muted, var(--fm-slate-400));
         margin-top: 4px;
     }
@@ -184,7 +184,7 @@
         border-bottom: 1px solid rgba(var(--fm-tint-rgb), 0.06);
     }
     table.super-table th {
-        font-size: 11px;
+        font-size: 13px;
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: .08em;
@@ -202,7 +202,7 @@
         border-radius: 12px;
         padding: 16px 20px;
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 12px;
+        font-size: 13px;
         line-height: 1.6;
         color: var(--fm-slate-400);
         max-height: 520px;
@@ -221,7 +221,7 @@
         color: var(--fm-strong);
         padding: 5px 10px;
         border-radius: 6px;
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 700;
         cursor: pointer;
         transition: all .15s;
@@ -342,13 +342,13 @@
     }
     .sup-label {
         display: block;
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 700;
         margin-bottom: 5px;
         color: var(--fm-strong);
     }
     .sup-hint {
-        font-size: 11.5px;
+        font-size: 13px;
         color: var(--muted, var(--fm-slate-400));
         margin-top: 4px;
     }
@@ -512,7 +512,7 @@
 {% if stalled_auctions %}
 <div class="sup-card" style="border-color:rgba(234,179,8,0.45);margin-bottom:16px">
     <h3 class="sup-card-title" style="color:var(--fm-yellow-400)"><span>⏸</span> Aste rimaste a metà</h3>
-    <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.5">
         Nessun dispositivo è collegato a queste aste, quindi nessuno le fa avanzare (succede dopo un
         riavvio o se cadono tutti i collegamenti). «Riprendi» fa ora quello che farebbe il ticker:
         apre le buste scadute, chiude il lotto con l'offerta migliore arrivata in tempo, addebita il
@@ -531,7 +531,7 @@
                         {% csrf_token %}
                         <input type="hidden" name="action" value="recover_auction">
                         <input type="hidden" name="auction_id" value="{{ a.id }}">
-                        <button type="submit" class="btn-super-action" style="background:#8a5a00;color:#fff;border:none;padding:4px 12px;font-size:12px;font-weight:700">▶ Riprendi</button>
+                        <button type="submit" class="btn-super-action" style="background:#8a5a00;color:#fff;border:none;padding:4px 12px;font-size:13px;font-weight:700">▶ Riprendi</button>
                     </form>
                 </td>
             </tr>
@@ -593,8 +593,8 @@
 
     <div class="metric-card">
         <div class="metric-label">Ambiente & Sistema</div>
-        <div class="metric-value" style="font-size:18px">{{ metrics.django_version }} <span style="font-size:12px;color:var(--muted)">Django</span></div>
-        <div class="metric-sub" style="font-size:11px;overflow:hidden;text-overflow:ellipsis">{{ metrics.os_name }}</div>
+        <div class="metric-value" style="font-size:18px">{{ metrics.django_version }} <span style="font-size:13px;color:var(--muted)">Django</span></div>
+        <div class="metric-sub" style="font-size:13px;overflow:hidden;text-overflow:ellipsis">{{ metrics.os_name }}</div>
     </div>
 
     <div class="metric-card">
@@ -622,25 +622,25 @@
     <div class="super-table-head" style="gap:14px;align-items:flex-start">
         <div>
             <h2 class="super-table-title">Utenti Registrati sulla Piattaforma</h2>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px" id="super-user-counter">
+            <div style="font-size:13px;color:var(--muted);margin-top:2px" id="super-user-counter">
                 Totale utenti: <b>{{ users|length }}</b>
             </div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
             <!-- Search input -->
             <div style="position:relative">
-                <input type="text" id="super-user-search" oninput="filterSupervisorUsers()" placeholder="Cerca per username, email, lega..." style="background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.15);color:var(--fm-strong);padding:7px 12px 7px 30px;border-radius:7px;font-size:12px;width:240px">
+                <input type="text" id="super-user-search" oninput="filterSupervisorUsers()" placeholder="Cerca per username, email, lega..." style="background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.15);color:var(--fm-strong);padding:7px 12px 7px 30px;border-radius:7px;font-size:13px;width:240px">
                 <span style="position:absolute;left:9px;top:7px;opacity:0.5;font-size:13px">🔍</span>
             </div>
             <!-- Role filter -->
-            <select id="super-user-role-filter" onchange="filterSupervisorUsers()" style="background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.15);color:var(--fm-strong);padding:7px 10px;border-radius:7px;font-size:12px">
+            <select id="super-user-role-filter" onchange="filterSupervisorUsers()" style="background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.15);color:var(--fm-strong);padding:7px 10px;border-radius:7px;font-size:13px">
                 <option value="ALL">Tutti i Ruoli</option>
                 <option value="superadmin">Superadmin</option>
                 <option value="admin">Admin / Co-Admin Lega</option>
                 <option value="manager">Manager / Coach</option>
             </select>
             <!-- Status filter -->
-            <select id="super-user-status-filter" onchange="filterSupervisorUsers()" style="background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.15);color:var(--fm-strong);padding:7px 10px;border-radius:7px;font-size:12px">
+            <select id="super-user-status-filter" onchange="filterSupervisorUsers()" style="background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.15);color:var(--fm-strong);padding:7px 10px;border-radius:7px;font-size:13px">
                 <option value="ALL">Tutti gli Stati</option>
                 <option value="1">Solo Attivi</option>
                 <option value="0">Solo Disattivati</option>
@@ -678,22 +678,22 @@
                 <td>
                     <b>{{ u.username }}</b>
                     {% if u == request.user %}
-                        <span style="background:rgba(var(--fm-accent-rgb),0.25);color:var(--fm-blue-300);font-size:10px;font-weight:800;padding:1px 5px;border-radius:4px;margin-left:4px">TU</span>
+                        <span style="background:rgba(var(--fm-accent-rgb),0.25);color:var(--fm-blue-300);font-size:13px;font-weight:800;padding:1px 5px;border-radius:4px;margin-left:4px">TU</span>
                     {% endif %}
                     {% if u.first_name or u.last_name %}
-                        <div style="font-size:11px;color:var(--muted)">{{ u.first_name }} {{ u.last_name }}</div>
+                        <div style="font-size:13px;color:var(--muted)">{{ u.first_name }} {{ u.last_name }}</div>
                     {% endif %}
                 </td>
                 <td style="color:var(--muted)">{{ u.email|default:"—" }}</td>
                 <td>
                     {% if u.is_superuser %}
-                        <span style="background:rgba(239,68,68,0.2);color:var(--fm-red-400);padding:3px 8px;border-radius:4px;font-weight:800;font-size:11px">SUPERADMIN</span>
+                        <span style="background:rgba(239,68,68,0.2);color:var(--fm-red-400);padding:3px 8px;border-radius:4px;font-weight:800;font-size:13px">SUPERADMIN</span>
                     {% elif u.owned_leagues_count > 0 %}
-                        <span style="background:rgba(var(--fm-accent-rgb),0.2);color:var(--fm-strong);padding:3px 8px;border-radius:4px;font-weight:800;font-size:11px">ADMIN LEGA</span>
+                        <span style="background:rgba(var(--fm-accent-rgb),0.2);color:var(--fm-strong);padding:3px 8px;border-radius:4px;font-weight:800;font-size:13px">ADMIN LEGA</span>
                     {% elif u.managed_leagues.all %}
-                        <span style="background:rgba(var(--fm-accent-rgb),0.2);color:var(--fm-sky-400);padding:3px 8px;border-radius:4px;font-weight:800;font-size:11px">CO-ADMIN</span>
+                        <span style="background:rgba(var(--fm-accent-rgb),0.2);color:var(--fm-sky-400);padding:3px 8px;border-radius:4px;font-weight:800;font-size:13px">CO-ADMIN</span>
                     {% else %}
-                        <span style="background:rgba(var(--fm-tint-rgb),0.06);color:var(--muted);padding:3px 8px;border-radius:4px;font-weight:700;font-size:11px">COACH / MANAGER</span>
+                        <span style="background:rgba(var(--fm-tint-rgb),0.06);color:var(--muted);padding:3px 8px;border-radius:4px;font-weight:700;font-size:13px">COACH / MANAGER</span>
                     {% endif %}
                 </td>
                 <td>
@@ -701,7 +701,7 @@
                         <div style="display:flex;flex-direction:column;gap:3px">
                         {% for lg in u.leagues.all %}
                             <a href="{% url 'dashboard_league' lg.id %}" style="text-decoration:none;display:inline-block" title="Presidente">
-                                <span style="background:rgba(var(--fm-accent-rgb),0.18);border:1px solid rgba(var(--fm-accent-rgb),0.3);color:var(--fm-blue-300);padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600">
+                                <span style="background:rgba(var(--fm-accent-rgb),0.18);border:1px solid rgba(var(--fm-accent-rgb),0.3);color:var(--fm-blue-300);padding:2px 7px;border-radius:4px;font-size:13px;font-weight:600">
                                     {{ lg.name }}
                                 </span>
                             </a>
@@ -709,7 +709,7 @@
                         {% for lg in u.managed_leagues.all %}
                             {% if lg not in u.leagues.all %}
                             <a href="{% url 'dashboard_league' lg.id %}" style="text-decoration:none;display:inline-block" title="Co-Amministratore">
-                                <span style="background:rgba(var(--fm-accent-rgb),0.15);border:1px solid rgba(var(--fm-accent-rgb),0.3);color:var(--fm-sky-300);padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600">
+                                <span style="background:rgba(var(--fm-accent-rgb),0.15);border:1px solid rgba(var(--fm-accent-rgb),0.3);color:var(--fm-sky-300);padding:2px 7px;border-radius:4px;font-size:13px;font-weight:600">
                                     {{ lg.name }}
                                 </span>
                             </a>
@@ -717,25 +717,25 @@
                         {% endfor %}
                         </div>
                     {% else %}
-                        <span style="color:var(--muted);font-size:12px">—</span>
+                        <span style="color:var(--muted);font-size:13px">—</span>
                     {% endif %}
                 </td>
                 <td>
                     {% if u.teams.all or u.co_teams.all %}
                         <div style="display:flex;flex-direction:column;gap:3px">
                         {% for t in u.teams.all %}
-                            <span style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:var(--fm-emerald-300);padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600;display:inline-block">
+                            <span style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:var(--fm-emerald-300);padding:2px 7px;border-radius:4px;font-size:13px;font-weight:600;display:inline-block">
                                 {{ t.display_name }}{% if t.league %} <span style="opacity:0.75;font-weight:400">({{ t.league.name }})</span>{% endif %}
                             </span>
                         {% endfor %}
                         {% for t in u.co_teams.all %}
-                            <span style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:var(--fm-emerald-300);padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600;display:inline-block">
+                            <span style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:var(--fm-emerald-300);padding:2px 7px;border-radius:4px;font-size:13px;font-weight:600;display:inline-block">
                                 {{ t.display_name }} <span style="opacity:0.75;font-weight:400">(secondo account{% if t.league %} · {{ t.league.name }}{% endif %})</span>
                             </span>
                         {% endfor %}
                         </div>
                     {% else %}
-                        <span style="color:var(--muted);font-size:12px">—</span>
+                        <span style="color:var(--muted);font-size:13px">—</span>
                     {% endif %}
                 </td>
                 <td>
@@ -745,14 +745,14 @@
                         <span style="color:var(--fm-red-400);font-weight:700">Disattivato</span>
                     {% endif %}
                 </td>
-                <td style="color:var(--muted);font-size:12px">
+                <td style="color:var(--muted);font-size:13px">
                     {% if u.last_login %}
                         {{ u.last_login|date:"d/m/Y H:i" }}
                     {% else %}
                         <span style="opacity:0.6">Mai</span>
                     {% endif %}
                 </td>
-                <td style="color:var(--muted);font-size:12px">{{ u.date_joined|date:"d/m/Y H:i" }}</td>
+                <td style="color:var(--muted);font-size:13px">{{ u.date_joined|date:"d/m/Y H:i" }}</td>
                 <td style="text-align:right;white-space:nowrap">
                     {% if u != request.user %}
                     <!-- Impersonate -->
@@ -822,22 +822,22 @@
             <!-- Sezione 1: Credenziali Utente -->
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
                 <div>
-                    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Username *</label>
+                    <label style="font-size:13px;font-weight:700;display:block;margin-bottom:4px">Username *</label>
                     <input type="text" name="username" id="create-user-username" required style="width:100%;padding:8px 12px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:13px" placeholder="es. mario_rossi" oninput="onUsernameInput(this.value)">
                 </div>
                 <div>
-                    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Email</label>
+                    <label style="font-size:13px;font-weight:700;display:block;margin-bottom:4px">Email</label>
                     <input type="email" name="email" style="width:100%;padding:8px 12px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:13px" placeholder="mario@example.com">
                 </div>
             </div>
 
             <div style="margin-bottom:12px">
-                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Password *</label>
+                <label style="font-size:13px;font-weight:700;display:block;margin-bottom:4px">Password *</label>
                 <input type="password" name="password" required style="width:100%;padding:8px 12px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:13px" placeholder="••••••••••••">
             </div>
 
             <div style="margin-bottom:16px;background:rgba(var(--fm-tint-rgb),0.02);padding:8px 12px;border-radius:6px;border:1px solid rgba(var(--fm-tint-rgb),0.06)">
-                <label style="font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer">
+                <label style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer">
                     <input type="checkbox" name="is_superuser"> Ruolo Superadmin Master (Accesso completo Cockpit)
                 </label>
             </div>
@@ -855,7 +855,7 @@
                         </option>
                     {% endfor %}
                 </select>
-                <div style="font-size:11px;color:var(--muted);margin-top:4px">
+                <div style="font-size:13px;color:var(--muted);margin-top:4px">
                     Se selezioni una lega, potrai assegnare all'utente il ruolo di Presidente/Admin e/o una Squadra da gestire.
                 </div>
             </div>
@@ -868,10 +868,10 @@
                         <input type="checkbox" name="is_league_owner" id="chk-league-owner">
                         Imposta come Amministratore / Owner della Lega
                     </label>
-                    <div style="font-size:11px;color:var(--muted);padding-left:24px;margin-top:2px">
+                    <div style="font-size:13px;color:var(--muted);padding-left:24px;margin-top:2px">
                         Consente all'utente di gestire impostazioni, liste e aste per questa lega nella regia.
                     </div>
-                    <div id="owner-warning-msg" style="display:none;margin-top:6px;font-size:11px;color:var(--fm-yellow-400);padding:6px 10px;background:rgba(234,179,8,0.12);border-radius:4px;border:1px solid rgba(234,179,8,0.25)">
+                    <div id="owner-warning-msg" style="display:none;margin-top:6px;font-size:13px;color:var(--fm-yellow-400);padding:6px 10px;background:rgba(234,179,8,0.12);border-radius:4px;border:1px solid rgba(234,179,8,0.25)">
                         Nota: Questa lega ha già un proprietario (<b id="current-owner-name"></b>). Selezionando questa opzione, la proprietà passerà a questo nuovo utente.
                     </div>
                 </div>
@@ -885,11 +885,11 @@
 
                     <div id="team-assignment-box" style="margin-top:10px;padding-left:24px">
                         <div style="display:flex;gap:16px;margin-bottom:10px">
-                            <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer">
+                            <label style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer">
                                 <input type="radio" name="team_mode" value="new" checked onchange="onTeamModeChange('new')">
                                 Crea Nuova Squadra
                             </label>
-                            <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer">
+                            <label style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer">
                                 <input type="radio" name="team_mode" value="existing" onchange="onTeamModeChange('existing')">
                                 Collega a Squadra Esistente
                             </label>
@@ -899,23 +899,23 @@
                         <div id="panel-new-team">
                             <div style="display:grid;grid-template-columns:1fr 110px;gap:8px">
                                 <div>
-                                    <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px">Nome Squadra</label>
-                                    <input type="text" name="team_name" id="new-team-name-input" placeholder="Es. FC Squadra" style="width:100%;padding:7px 10px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:12px">
+                                    <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px">Nome Squadra</label>
+                                    <input type="text" name="team_name" id="new-team-name-input" placeholder="Es. FC Squadra" style="width:100%;padding:7px 10px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:13px">
                                 </div>
                                 <div>
-                                    <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px">Budget (FM)</label>
-                                    <input type="number" name="team_credits" id="new-team-credits-input" value="500" style="width:100%;padding:7px 10px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:12px">
+                                    <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px">Budget (FM)</label>
+                                    <input type="number" name="team_credits" id="new-team-credits-input" value="500" style="width:100%;padding:7px 10px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:13px">
                                 </div>
                             </div>
                         </div>
 
                         <!-- Panel Collega a Squadra Esistente -->
                         <div id="panel-existing-team" style="display:none">
-                            <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px">Seleziona Squadra della Lega</label>
-                            <select name="existing_team_id" id="select-existing-team" style="width:100%;padding:7px 10px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:12px">
+                            <label style="font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:3px">Seleziona Squadra della Lega</label>
+                            <select name="existing_team_id" id="select-existing-team" style="width:100%;padding:7px 10px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:13px">
                                 <option value="">-- Seleziona una squadra --</option>
                             </select>
-                            <div style="font-size:11px;color:var(--muted);margin-top:4px">
+                            <div style="font-size:13px;color:var(--muted);margin-top:4px">
                                 Verrà impostato questo utente come proprietario della squadra selezionata.
                             </div>
                         </div>
@@ -954,22 +954,22 @@
             <!-- Credenziali e Anagrafica -->
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
                 <div>
-                    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Username *</label>
+                    <label style="font-size:13px;font-weight:700;display:block;margin-bottom:4px">Username *</label>
                     <input type="text" name="username" id="sup-edit-username" required style="width:100%;padding:8px 12px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:13px">
                 </div>
                 <div>
-                    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Email</label>
+                    <label style="font-size:13px;font-weight:700;display:block;margin-bottom:4px">Email</label>
                     <input type="email" name="email" id="sup-edit-email" style="width:100%;padding:8px 12px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:13px" placeholder="mario@example.com">
                 </div>
             </div>
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
                 <div>
-                    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Nome</label>
+                    <label style="font-size:13px;font-weight:700;display:block;margin-bottom:4px">Nome</label>
                     <input type="text" name="first_name" id="sup-edit-firstname" style="width:100%;padding:8px 12px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:13px">
                 </div>
                 <div>
-                    <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Cognome</label>
+                    <label style="font-size:13px;font-weight:700;display:block;margin-bottom:4px">Cognome</label>
                     <input type="text" name="last_name" id="sup-edit-lastname" style="width:100%;padding:8px 12px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:13px">
                 </div>
             </div>
@@ -977,8 +977,8 @@
             <!-- Password Reset -->
             <div style="background:rgba(var(--fm-tint-rgb),0.03);border:1px solid rgba(var(--fm-tint-rgb),0.08);border-radius:8px;padding:12px;margin-bottom:14px">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-                    <label style="font-size:12px;font-weight:700;margin:0">Nuova Password / Reset</label>
-                    <button type="button" class="btn-super-action" style="padding:3px 8px;font-size:11px;background:rgba(var(--fm-accent-rgb),0.15);color:var(--fm-strong)" onclick="generateSupervisorPassword()">
+                    <label style="font-size:13px;font-weight:700;margin:0">Nuova Password / Reset</label>
+                    <button type="button" class="btn-super-action" style="padding:3px 8px;font-size:13px;background:rgba(var(--fm-accent-rgb),0.15);color:var(--fm-strong)" onclick="generateSupervisorPassword()">
                         Genera Casuale
                     </button>
                 </div>
@@ -988,27 +988,27 @@
                         Copia
                     </button>
                 </div>
-                <div style="font-size:11px;color:var(--muted);margin-top:4px">
+                <div style="font-size:13px;color:var(--muted);margin-top:4px">
                     Se lasci il campo vuoto, la password corrente dell'utente non verrà modificata.
                 </div>
             </div>
 
             <!-- Ruolo di Sistema -->
             <div style="margin-bottom:14px">
-                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Ruolo Piattaforma</label>
+                <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px">Ruolo Piattaforma</label>
                 <select name="role" id="sup-edit-role" style="width:100%;padding:9px 12px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.15);color:var(--fm-strong);border-radius:6px;font-size:13px">
                     <option value="superadmin">SUPERADMIN (Controllo totale piattaforma e Cockpit)</option>
                     <option value="staff">STAFF (Amministratore tecnico)</option>
                     <option value="user">UTENTE / MANAGER REGOLARE</option>
                 </select>
-                <div id="sup-edit-self-warning" style="display:none;font-size:11px;color:var(--fm-red-400);margin-top:4px">
+                <div id="sup-edit-self-warning" style="display:none;font-size:13px;color:var(--fm-red-400);margin-top:4px">
                     Stai modificando il tuo account personale: non puoi revocarti il ruolo Superadmin né disattivarti.
                 </div>
             </div>
 
             <!-- Assegnazione Proprietà Lega (Opzionale) -->
             <div style="margin-bottom:14px">
-                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Trasferisci / Assegna Presidenza Lega (Opzionale)</label>
+                <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px">Trasferisci / Assegna Presidenza Lega (Opzionale)</label>
                 <select name="assign_owner_league_id" style="width:100%;padding:9px 12px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.15);color:var(--fm-strong);border-radius:6px;font-size:13px">
                     <option value="">-- Nessuna modifica presidenza lega --</option>
                     {% for lg in leagues %}
@@ -1021,7 +1021,7 @@
             <div style="margin-bottom:18px;background:rgba(var(--fm-tint-rgb),0.02);padding:10px 14px;border-radius:8px;border:1px solid rgba(var(--fm-tint-rgb),0.06);display:flex;justify-content:space-between;align-items:center">
                 <div>
                     <div style="font-size:13px;font-weight:700">Account Attivo</div>
-                    <div style="font-size:11px;color:var(--muted)">Se disattivato, l'utente viene bloccato dal login</div>
+                    <div style="font-size:13px;color:var(--muted)">Se disattivato, l'utente viene bloccato dal login</div>
                 </div>
                 <input type="checkbox" name="is_active" id="sup-edit-is-active" style="transform:scale(1.2);cursor:pointer">
             </div>
@@ -1229,7 +1229,7 @@
 {% if funnel %}
 <div class="super-table-wrap" style="margin-bottom:16px">
     <div class="super-table-head"><h2 class="super-table-title">Dalla lega creata alla lega che gioca</h2></div>
-    <p style="font-size:12.5px;color:var(--muted);margin:0 0 10px">Misure interne del sito (nessun tracciamento esterno): quante leghe nuove arrivano a giocare.</p>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Misure interne del sito (nessun tracciamento esterno): quante leghe nuove arrivano a giocare.</p>
     <table class="super-table">
         <thead><tr><th>Leghe create</th><th>Con almeno un invito</th><th>Con metà delle squadre entrate</th><th>Tempo mediano fino a «pronta»</th><th>Da dove</th></tr></thead>
         <tbody><tr>
@@ -1312,7 +1312,7 @@
 {% if tab == 'prove' %}
 <div class="super-table-wrap" style="margin-bottom:16px">
     <div class="super-table-head"><h2 class="super-table-title">Crea una lega di prova</h2></div>
-    <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px">Una lega finta, separata dalle vere, con 8 squadre, rose di 21 giocatori e 500 crediti.
+    <p style="font-size:13px;color:var(--muted);margin:0 0 12px">Una lega finta, separata dalle vere, con 8 squadre, rose di 21 giocatori e 500 crediti.
         Le squadre fanno le loro mosse con le stesse regole del sito (se una mossa non è permessa, il resoconto lo dice) fino alla fase che scegli.</p>
     <form method="post" style="display:grid;gap:10px;max-width:720px">
         {% csrf_token %}
@@ -1335,7 +1335,7 @@
     {% for item in demo.log %}
     <details{% if forloop.first %} open{% endif %} style="margin-bottom:8px">
         <summary style="cursor:pointer;font-weight:800">{{ item.league }}</summary>
-        <ul style="margin:6px 0 0 18px;font-size:12.5px;line-height:1.55">
+        <ul style="margin:6px 0 0 18px;font-size:13px;line-height:1.55">
             {% for line in item.lines %}<li>{{ line }}</li>{% endfor %}
         </ul>
     </details>
@@ -1386,13 +1386,13 @@
         <h2 class="super-table-title">Log in Tempo Reale ({{ log_filename|default:"fantamanager.log" }})</h2>
         <form method="get" style="display:flex;gap:8px;align-items:center">
             <input type="hidden" name="tab" value="logs">
-            <select name="level" style="background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.1);color:var(--fm-strong);padding:6px 10px;border-radius:6px;font-size:12px">
+            <select name="level" style="background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.1);color:var(--fm-strong);padding:6px 10px;border-radius:6px;font-size:13px">
                 <option value="ALL" {% if level_filter == 'ALL' %}selected{% endif %}>Tutti i Livelli</option>
                 <option value="ERROR" {% if level_filter == 'ERROR' %}selected{% endif %}>Solo ERROR</option>
                 <option value="WARNING" {% if level_filter == 'WARNING' %}selected{% endif %}>Solo WARNING</option>
                 <option value="INFO" {% if level_filter == 'INFO' %}selected{% endif %}>Solo INFO</option>
             </select>
-            <input type="text" name="q" value="{{ query_filter }}" placeholder="Cerca keyword o lega..." style="background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.1);color:var(--fm-strong);padding:6px 10px;border-radius:6px;font-size:12px">
+            <input type="text" name="q" value="{{ query_filter }}" placeholder="Cerca keyword o lega..." style="background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.1);color:var(--fm-strong);padding:6px 10px;border-radius:6px;font-size:13px">
             <button type="submit" class="btn-super-action">Filtra</button>
             <a href="?tab=logs" class="btn-super-action" title="Ricarica">↻</a>
         </form>
@@ -1447,7 +1447,7 @@
                     Servizio Posta Disattivato
                 {% endif %}
             </div>
-            <div style="font-size:12.5px;color:var(--muted);margin-top:2px">
+            <div style="font-size:13px;color:var(--muted);margin-top:2px">
                 {% if mail_ready and mail_source == "db" %}
                     {% if mail_cfg.provider == "console" %}
                         Modalità test/debug: le email non vengono inviate su internet ma scritte nei log del server.
@@ -1466,7 +1466,7 @@
     </div>
     {% if mail_cfg.last_test_at %}
     <div>
-        <span style="font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:6px;background:{% if mail_cfg.last_test_ok %}rgba(34,197,94,0.18);color:var(--fm-green-400);border:1px solid rgba(34,197,94,0.35){% else %}rgba(239,68,68,0.18);color:var(--fm-red-400);border:1px solid rgba(239,68,68,0.35){% endif %}">
+        <span style="font-size:13px;font-weight:700;padding:4px 10px;border-radius:6px;background:{% if mail_cfg.last_test_ok %}rgba(34,197,94,0.18);color:var(--fm-green-400);border:1px solid rgba(34,197,94,0.35){% else %}rgba(239,68,68,0.18);color:var(--fm-red-400);border:1px solid rgba(239,68,68,0.35){% endif %}">
             Ultima prova: {{ mail_cfg.last_test_at|date:"d/m/Y H:i" }} &bull; {% if mail_cfg.last_test_ok %}OK Consegna Riuscita{% else %}Fallita{% endif %}
         </span>
     </div>
@@ -1485,7 +1485,7 @@
                 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid rgba(var(--fm-tint-rgb),0.08)">
                     <div>
                         <b style="font-size:14px;color:var(--fm-strong);display:block">Abilita invio email con questa configurazione</b>
-                        <span style="font-size:12px;color:var(--muted)">Se disattivata, la piattaforma non invierà email o userà le variabili di sistema del server.</span>
+                        <span style="font-size:13px;color:var(--muted)">Se disattivata, la piattaforma non invierà email o userà le variabili di sistema del server.</span>
                     </div>
                     <label style="position:relative;width:44px;height:24px;flex-shrink:0;cursor:pointer;margin:0">
                         <input type="checkbox" name="enabled" value="1" {% if mail_cfg.enabled %}checked{% endif %} style="opacity:0;position:absolute;width:100%;height:100%;margin:0;cursor:pointer;z-index:2" id="chk-mail-enabled">
@@ -1508,7 +1508,7 @@
                     {% endfor %}
                 </div>
 
-                <div id="sup-mail-hint" style="margin-top:12px;padding:10px 14px;border-radius:8px;font-size:12.5px;background:rgba(var(--fm-accent-rgb),0.1);border:1px solid rgba(var(--fm-accent-rgb),0.25);color:var(--fm-blue-300)"></div>
+                <div id="sup-mail-hint" style="margin-top:12px;padding:10px 14px;border-radius:8px;font-size:13px;background:rgba(var(--fm-accent-rgb),0.1);border:1px solid rgba(var(--fm-accent-rgb),0.25);color:var(--fm-blue-300)"></div>
             </div>
 
             <!-- Card 2: Server e Credenziali -->
@@ -1544,11 +1544,11 @@
                     <div>
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
                             <label class="sup-label" for="sup-pass" style="margin:0">Password / Chiave API</label>
-                            <button type="button" onclick="togglePasswordVisibility('sup-pass', this)" style="background:transparent;border:none;color:var(--fm-strong);font-size:11px;cursor:pointer;padding:0">Mostra</button>
+                            <button type="button" onclick="togglePasswordVisibility('sup-pass', this)" style="background:transparent;border:none;color:var(--fm-strong);font-size:13px;cursor:pointer;padding:0">Mostra</button>
                         </div>
                         <input class="sup-input" id="sup-pass" type="password" name="password" autocomplete="new-password" placeholder="{% if mail_cfg.password %}•••••••• salvata (lascia vuoto per mantenerla){% else %}Nessuna password salvata{% endif %}">
                         {% if mail_cfg.password %}
-                        <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-top:6px;cursor:pointer">
+                        <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-top:6px;cursor:pointer">
                             <input type="checkbox" name="clear_password" value="1"> Cancella password attualmente salvata
                         </label>
                         {% endif %}
@@ -1602,7 +1602,7 @@
             <h3 class="sup-card-title" style="color:var(--fm-strong)">
                 <span>✉️</span> Invia Email di Prova
             </h3>
-            <div style="font-size:12px;color:var(--muted);margin-bottom:12px">
+            <div style="font-size:13px;color:var(--muted);margin-bottom:12px">
                 Invia un messaggio di test immediato per verificare che host, porta, credenziali e certificati SSL/TLS rispondano correttamente.
             </div>
 
@@ -1618,15 +1618,15 @@
             </form>
 
             {% if mail_cfg.last_test_at %}
-            <div style="margin-top:14px;padding:10px;border-radius:8px;font-size:12px;background:rgba(var(--fm-tint-rgb),0.03);border:1px solid rgba(var(--fm-tint-rgb),0.08)">
+            <div style="margin-top:14px;padding:10px;border-radius:8px;font-size:13px;background:rgba(var(--fm-tint-rgb),0.03);border:1px solid rgba(var(--fm-tint-rgb),0.08)">
                 <div style="font-weight:700;color:{% if mail_cfg.last_test_ok %}var(--fm-green-400){% else %}var(--fm-red-400){% endif %};margin-bottom:3px">
                     {% if mail_cfg.last_test_ok %}✓ Ultimo invio riuscito{% else %}✗ Ultimo invio fallito{% endif %}
                 </div>
-                <div style="color:var(--muted);font-size:11px">
+                <div style="color:var(--muted);font-size:13px">
                     {{ mail_cfg.last_test_at|date:"d/m/Y H:i:s" }}
                 </div>
                 {% if mail_cfg.last_test_error %}
-                <div style="margin-top:5px;color:var(--fm-red-300);font-size:11px;font-family:monospace;word-break:break-all">
+                <div style="margin-top:5px;color:var(--fm-red-300);font-size:13px;font-family:monospace;word-break:break-all">
                     {{ mail_cfg.last_test_error }}
                 </div>
                 {% endif %}
@@ -1639,7 +1639,7 @@
             <h3 class="sup-card-title">
                 <span>ℹ️</span> Cosa invia la piattaforma
             </h3>
-            <ul style="margin:0;padding:0;list-style:none;font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:12px">
+            <ul style="margin:0;padding:0;list-style:none;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:12px">
                 <li style="display:flex;gap:10px;align-items:flex-start">
                     <span style="font-size:16px">🔗</span>
                     <div><b style="color:var(--fm-strong)">Inviti e Magic Link</b>: i manager delle leghe ricevono link diretti tokenizzati e PIN per accedere alla propria squadra.</div>
@@ -1771,7 +1771,7 @@ function togglePasswordVisibility(inputId, btn) {
     <h3 class="sup-card-title">
         <span>🛡️</span> Parametri di Sistema & Audit Sicurezza Piattaforma
     </h3>
-    <div style="font-size:12.5px;color:var(--muted);margin-bottom:16px">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:16px">
         Stato in tempo reale delle configurazioni attive del runtime Django e dell'ambiente di rete.
     </div>
 
@@ -1781,9 +1781,9 @@ function togglePasswordVisibility(inputId, btn) {
                 <span class="sup-param-label">Modalità Runtime (DEBUG):</span>
                 <span class="sup-param-val">
                     {% if system_settings.debug %}
-                        <span style="background:rgba(234,179,8,0.2);color:var(--fm-yellow-400);padding:2px 8px;border-radius:4px;font-size:11px">SVILUPPO (Debug Attivo)</span>
+                        <span style="background:rgba(234,179,8,0.2);color:var(--fm-yellow-400);padding:2px 8px;border-radius:4px;font-size:13px">SVILUPPO (Debug Attivo)</span>
                     {% else %}
-                        <span style="background:rgba(34,197,94,0.2);color:var(--fm-green-400);padding:2px 8px;border-radius:4px;font-size:11px">PRODUZIONE SICURA</span>
+                        <span style="background:rgba(34,197,94,0.2);color:var(--fm-green-400);padding:2px 8px;border-radius:4px;font-size:13px">PRODUZIONE SICURA</span>
                     {% endif %}
                 </span>
             </div>
@@ -1799,13 +1799,13 @@ function togglePasswordVisibility(inputId, btn) {
             </div>
             <div class="sup-param-row">
                 <span class="sup-param-label">Host Ammessi (ALLOWED_HOSTS):</span>
-                <span class="sup-param-val" style="font-family:monospace;font-size:12px">
+                <span class="sup-param-val" style="font-family:monospace;font-size:13px">
                     {{ system_settings.allowed_hosts|join:", "|default:"*" }}
                 </span>
             </div>
             <div class="sup-param-row">
                 <span class="sup-param-label">Origini CSRF Attendibili:</span>
-                <span class="sup-param-val" style="font-family:monospace;font-size:11.5px">
+                <span class="sup-param-val" style="font-family:monospace;font-size:13px">
                     {{ system_settings.csrf_trusted_origins|join:", "|default:"Default Locali" }}
                 </span>
             </div>
@@ -1822,7 +1822,7 @@ function togglePasswordVisibility(inputId, btn) {
             </div>
             <div class="sup-param-row">
                 <span class="sup-param-label">Archiviazione Database:</span>
-                <span class="sup-param-val" style="font-size:12px">{{ metrics.db_where }}</span>
+                <span class="sup-param-val" style="font-size:13px">{{ metrics.db_where }}</span>
             </div>
             <div class="sup-param-row">
                 <span class="sup-param-label">Fuso Orario & Lingua:</span>
@@ -1830,7 +1830,7 @@ function togglePasswordVisibility(inputId, btn) {
             </div>
             <div class="sup-param-row">
                 <span class="sup-param-label">Cartella Upload Media:</span>
-                <span class="sup-param-val" style="font-family:monospace;font-size:11px" title="{{ system_settings.media_root }}">
+                <span class="sup-param-val" style="font-family:monospace;font-size:13px" title="{{ system_settings.media_root }}">
                     {{ system_settings.media_root }}
                 </span>
             </div>
@@ -1853,7 +1853,7 @@ function togglePasswordVisibility(inputId, btn) {
     <h3 class="sup-card-title">
         <span>⚡</span> Centro Operazioni & Manutenzione Sistema
     </h3>
-    <div style="font-size:12.5px;color:var(--muted);margin-bottom:18px">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:18px">
         Strumenti amministrativi per la sicurezza del database, pulizia sessioni e ottimizzazione della cache.
     </div>
 
@@ -1864,7 +1864,7 @@ function togglePasswordVisibility(inputId, btn) {
                 <b style="font-size:14px;color:var(--fm-strong);display:flex;align-items:center;gap:6px">
                     <span>💾</span> Backup Database Istantaneo
                 </b>
-                <div style="font-size:12px;color:var(--muted);margin-top:6px">
+                <div style="font-size:13px;color:var(--muted);margin-top:6px">
                     {% if is_postgres %}
                     «Crea Snapshot» chiede un dump al servizio backup del compose: entro un minuto compare qui sotto,
                     in «Snapshot di Backup su Disco». «Scarica Ora» scarica l'ultimo dump già pronto.
@@ -1893,7 +1893,7 @@ function togglePasswordVisibility(inputId, btn) {
                 <b style="font-size:14px;color:var(--fm-strong);display:flex;align-items:center;gap:6px">
                     <span>⚡</span> Svuota Cache Piattaforma
                 </b>
-                <div style="font-size:12px;color:var(--muted);margin-top:6px">
+                <div style="font-size:13px;color:var(--muted);margin-top:6px">
                     Cancella tutti i dati memorizzati nella cache per forzare il refresh immediato dei calcoli e query.
                 </div>
             </div>
@@ -1912,7 +1912,7 @@ function togglePasswordVisibility(inputId, btn) {
                 <b style="font-size:14px;color:var(--fm-strong);display:flex;align-items:center;gap:6px">
                     <span>🧹</span> Ottimizza DB (VACUUM)
                 </b>
-                <div style="font-size:12px;color:var(--muted);margin-top:6px">
+                <div style="font-size:13px;color:var(--muted);margin-top:6px">
                     Compatta lo spazio su disco, deframmenta le pagine del database e ottimizza gli indici.
                 </div>
             </div>
@@ -1931,7 +1931,7 @@ function togglePasswordVisibility(inputId, btn) {
                 <b style="font-size:14px;color:var(--fm-strong);display:flex;align-items:center;gap:6px">
                     <span>🗑️</span> Pulisci Sessioni Scadute
                 </b>
-                <div style="font-size:12px;color:var(--muted);margin-top:6px">
+                <div style="font-size:13px;color:var(--muted);margin-top:6px">
                     Elimina le sessioni non più valide dal database per liberare spazio e alleggerire le tabelle di autenticazione.
                 </div>
             </div>
@@ -1953,7 +1953,7 @@ function togglePasswordVisibility(inputId, btn) {
             <h3 class="sup-card-title" style="margin:0">
                 <span>📁</span> Snapshot di Backup su Disco
             </h3>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px">
+            <div style="font-size:13px;color:var(--muted);margin-top:2px">
                 Posizione directory: <code style="color:var(--fm-blue-300)">{{ backups_folder }}</code>
             </div>
         </div>
@@ -2009,13 +2009,13 @@ function togglePasswordVisibility(inputId, btn) {
                 <td style="color:var(--muted)">{{ b.mtime|date:"d/m/Y H:i:s" }}</td>
                 <td>
                     {% if forloop.first %}
-                        <span style="background:rgba(34,197,94,0.2);color:var(--fm-green-400);font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px">PIÙ RECENTE</span>
+                        <span style="background:rgba(34,197,94,0.2);color:var(--fm-green-400);font-size:13px;font-weight:800;padding:2px 6px;border-radius:4px">PIÙ RECENTE</span>
                     {% else %}
-                        <span style="color:var(--muted);font-size:11px">Archiviato</span>
+                        <span style="color:var(--muted);font-size:13px">Archiviato</span>
                     {% endif %}
                 </td>
                 <td style="text-align:right">
-                    <a href="{% url 'supervisor_backup_download' %}?file={{ b.name }}" class="btn-super-action" style="background:var(--fm-primary-light);color: var(--fm-on-accent);text-decoration:none;padding:4px 10px;font-size:12px;display:inline-flex;align-items:center;gap:4px">
+                    <a href="{% url 'supervisor_backup_download' %}?file={{ b.name }}" class="btn-super-action" style="background:var(--fm-primary-light);color: var(--fm-on-accent);text-decoration:none;padding:4px 10px;font-size:13px;display:inline-flex;align-items:center;gap:4px">
                         Scarica
                     </a>
                     {% if is_sqlite or is_postgres %}
@@ -2023,7 +2023,7 @@ function togglePasswordVisibility(inputId, btn) {
                         {% csrf_token %}
                         <input type="hidden" name="action" value="restore_backup">
                         <input type="hidden" name="file" value="{{ b.name }}">
-                        <button type="submit" class="btn-super-action" style="background:#b45309;color:#fff;border:none;padding:4px 10px;font-size:12px">↩ {% if pg_restore_pending == b.name %}Ripristina ora{% else %}Ripristina{% endif %}</button>
+                        <button type="submit" class="btn-super-action" style="background:#b45309;color:#fff;border:none;padding:4px 10px;font-size:13px">↩ {% if pg_restore_pending == b.name %}Ripristina ora{% else %}Ripristina{% endif %}</button>
                     </form>
                     {% endif %}
                 </td>
@@ -2032,12 +2032,12 @@ function togglePasswordVisibility(inputId, btn) {
         </tbody>
     </table>
     {% if is_sqlite %}
-    <div style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5">
+    <div style="font-size:13px;color:var(--muted);margin-top:10px;line-height:1.5">
         «Ripristina» rimette il database com'era in quella copia: si fa con le aste in pausa o chiuse,
         e lo stato attuale viene prima salvato, così il ripristino si può annullare.
     </div>
     {% elif is_postgres %}
-    <div style="font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6">
+    <div style="font-size:13px;color:var(--muted);margin-top:10px;line-height:1.6">
         «Ripristina» rimette tutto il database com'era in quella copia, in due passi: il primo clic salva lo stato
         attuale (compare in elenco entro un minuto), il secondo ripristina. Si fa con le aste in pausa o chiuse;
         se qualcosa va storto il database resta com'era. Per annullare un ripristino, ripristina la copia fatta prima.
@@ -2100,7 +2100,7 @@ function togglePasswordVisibility(inputId, btn) {
             <h3 style="margin:0;font-size:17px;display:flex;align-items:center;gap:8px">
                 <span>⚡</span> Controllo Sincronizzazione in Background
             </h3>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px">
+            <div style="font-size:13px;color:var(--muted);margin-top:2px">
                 Esegue la scansione automatica ogni minuto durante le partite, aggiornando formazioni, bonus/malus e punteggi live.
                 I voti provvisori sono il rating di API-Football arrotondato al mezzo punto; i voti ufficiali arrivano dal file caricato a fine giornata.
             </div>
@@ -2124,7 +2124,7 @@ function togglePasswordVisibility(inputId, btn) {
         <input type="hidden" name="action" value="start_live_sync">
         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:14px;align-items:flex-end">
             <div>
-                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:5px">Intervallo di Sincronizzazione</label>
+                <label style="font-size:13px;font-weight:700;display:block;margin-bottom:5px">Intervallo di Sincronizzazione</label>
                 <select name="interval_seconds" style="width:100%;padding:8px 12px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.15);color:var(--fm-strong);border-radius:6px;font-size:13px">
                     <option value="60" selected>Ogni 60 Secondi (Consigliato)</option>
                     <option value="30">Ogni 30 Secondi (Alta Frequenza)</option>
@@ -2133,14 +2133,14 @@ function togglePasswordVisibility(inputId, btn) {
                 </select>
             </div>
             <div>
-                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:5px">Provider Sorgente Voti</label>
+                <label style="font-size:13px;font-weight:700;display:block;margin-bottom:5px">Provider Sorgente Voti</label>
                 <select name="provider" style="width:100%;padding:8px 12px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.15);color:var(--fm-strong);border-radius:6px;font-size:13px">
                     <option value="apifootball" selected>API-Football (serve APIFOOTBALL_KEY, piano a pagamento)</option>
                     <option value="simulation">Simulazione Test (Genera flussi live di prova)</option>
                 </select>
             </div>
             <div>
-                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:5px">Giornata Bersaglio</label>
+                <label style="font-size:13px;font-weight:700;display:block;margin-bottom:5px">Giornata Bersaglio</label>
                 <select name="target_giornata" style="width:100%;padding:8px 12px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.15);color:var(--fm-strong);border-radius:6px;font-size:13px">
                     <option value="" selected>Per ogni lega la giornata in corso (consigliato)</option>
                     {% for n in "x"|rjust:"38" %}
@@ -2157,18 +2157,18 @@ function togglePasswordVisibility(inputId, btn) {
     </form>
     {% endif %}
 
-    <div style="background:rgba(var(--fm-tint-rgb),0.02);border:1px solid rgba(var(--fm-tint-rgb),0.06);border-radius:8px;padding:12px 16px;font-size:12.5px;color:var(--muted)">
+    <div style="background:rgba(var(--fm-tint-rgb),0.02);border:1px solid rgba(var(--fm-tint-rgb),0.06);border-radius:8px;padding:12px 16px;font-size:13px;color:var(--muted)">
         Messaggio ultimo ciclo: <b>{{ live_sync.last_message }}</b>
     </div>
 
     {% if live_sync.history %}
     <div style="margin-top:14px">
-        <h4 style="font-size:12.5px;margin:0 0 8px;color:var(--fm-slate-400);font-weight:700">Registro Attività Live Sync (Ultime Esecuzioni)</h4>
-        <div style="background:#0f172a;border:1px solid rgba(var(--fm-tint-rgb),0.08);border-radius:8px;max-height:220px;overflow-y:auto;font-family:monospace;font-size:11.5px;padding:8px 12px">
+        <h4 style="font-size:13px;margin:0 0 8px;color:var(--fm-slate-400);font-weight:700">Registro Attività Live Sync (Ultime Esecuzioni)</h4>
+        <div style="background:#0f172a;border:1px solid rgba(var(--fm-tint-rgb),0.08);border-radius:8px;max-height:220px;overflow-y:auto;font-family:monospace;font-size:13px;padding:8px 12px">
             {% for ev in live_sync.history %}
                 <div style="padding:5px 0;border-bottom:1px solid rgba(var(--fm-tint-rgb),0.04);display:flex;gap:10px;align-items:center">
                     <span style="color:var(--muted);white-space:nowrap">{{ ev.time }}</span>
-                    <span style="font-weight:700;font-size:10px;padding:2px 6px;border-radius:4px;background:{% if ev.status == 'SUCCESS' %}rgba(34,197,94,0.2);color:var(--fm-green-400){% elif ev.status == 'ERROR' %}rgba(239,68,68,0.2);color:var(--fm-red-400){% else %}rgba(var(--fm-accent-rgb),0.2);color:var(--fm-strong){% endif %}">
+                    <span style="font-weight:700;font-size:13px;padding:2px 6px;border-radius:4px;background:{% if ev.status == 'SUCCESS' %}rgba(34,197,94,0.2);color:var(--fm-green-400){% elif ev.status == 'ERROR' %}rgba(239,68,68,0.2);color:var(--fm-red-400){% else %}rgba(var(--fm-accent-rgb),0.2);color:var(--fm-strong){% endif %}">
                         {{ ev.status }}
                     </span>
                     <span style="color:var(--fm-slate-300);flex:1">{{ ev.message }}</span>
@@ -2181,7 +2181,7 @@ function togglePasswordVisibility(inputId, btn) {
 
 <div class="super-table-wrap" style="padding:22px">
     <h3 style="margin:0 0 6px;font-size:17px">Operazioni Manuali & Consolidamento Ufficiale</h3>
-    <div style="font-size:12.5px;color:var(--muted);margin-bottom:16px">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:16px">
         Puoi forzare una sincronizzazione manuale istantanea oppure consolidare i voti provvisori come voti ufficiali definitivi.
     </div>
 
@@ -2189,15 +2189,15 @@ function togglePasswordVisibility(inputId, btn) {
         <!-- Manual Sync Now -->
         <div style="background:var(--fm-well);border:1px solid rgba(var(--fm-tint-rgb),0.08);border-radius:10px;padding:16px">
             <h4 style="margin:0 0 6px;font-size:14px;color:var(--fm-strong)">Sincronizza Subito Adesso (Provvisorio LIVE)</h4>
-            <div style="font-size:11.5px;color:var(--muted);margin-bottom:12px">
+            <div style="font-size:13px;color:var(--muted);margin-bottom:12px">
                 Esegue immediatamente una richiesta al provider e aggiorna le formazioni live senza attendere il ticker.
             </div>
             <form method="post" style="display:flex;gap:10px;align-items:flex-end">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="trigger_live_sync">
                 <div style="flex:1">
-                    <label style="font-size:11px;font-weight:700;display:block;margin-bottom:4px">Giornata</label>
-                    <select name="target_giornata" style="width:100%;padding:7px 10px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:12px">
+                    <label style="font-size:13px;font-weight:700;display:block;margin-bottom:4px">Giornata</label>
+                    <select name="target_giornata" style="width:100%;padding:7px 10px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:13px">
                         <option value="" selected>Per ogni lega la sua</option>
                         {% for n in "x"|rjust:"38" %}
                         <option value="{{ forloop.counter }}">G{{ forloop.counter }}</option>
@@ -2205,8 +2205,8 @@ function togglePasswordVisibility(inputId, btn) {
                     </select>
                 </div>
                 <div style="flex:1">
-                    <label style="font-size:11px;font-weight:700;display:block;margin-bottom:4px">Provider</label>
-                    <select name="provider" style="width:100%;padding:7px 10px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:12px">
+                    <label style="font-size:13px;font-weight:700;display:block;margin-bottom:4px">Provider</label>
+                    <select name="provider" style="width:100%;padding:7px 10px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:13px">
                         <option value="apifootball" selected>API-Football</option>
                         <option value="simulation">Simulazione</option>
                     </select>
@@ -2220,15 +2220,15 @@ function togglePasswordVisibility(inputId, btn) {
         <!-- Official Consolidation -->
         <div style="background:var(--fm-well);border:1px solid rgba(var(--fm-tint-rgb),0.08);border-radius:10px;padding:16px">
             <h4 style="margin:0 0 6px;font-size:14px;color:var(--fm-green-400)">✅ Consolida Voti Ufficiali Definitivi</h4>
-            <div style="font-size:11.5px;color:var(--muted);margin-bottom:12px">
+            <div style="font-size:13px;color:var(--muted);margin-bottom:12px">
                 Sostituisce lo stato Provvisorio con Ufficiale Definitivo, congela la giornata come CALCOLATA e consolida le classifiche.
             </div>
             <form method="post" style="display:flex;gap:10px;align-items:flex-end" onsubmit="return confirm('Confermi il consolidamento ufficiale definitivo di questa giornata per tutte le leghe?');">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="consolidate_live_sync">
                 <div style="flex:1">
-                    <label style="font-size:11px;font-weight:700;display:block;margin-bottom:4px">Giornata da Chiudere</label>
-                    <select name="target_giornata" style="width:100%;padding:7px 10px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:12px">
+                    <label style="font-size:13px;font-weight:700;display:block;margin-bottom:4px">Giornata da Chiudere</label>
+                    <select name="target_giornata" style="width:100%;padding:7px 10px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:13px">
                         {% for n in "x"|rjust:"38" %}
                         <option value="{{ forloop.counter }}">Giornata {{ forloop.counter }}</option>
                         {% endfor %}

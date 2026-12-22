@@ -155,21 +155,21 @@ diventa una classe CSS solo se è P/D/C/A.
         const cont = document.getElementById(containerId);
         if (!cont) return;
         if (!players || players.length === 0) {
-            cont.innerHTML = '<div style="padding:10px;text-align:center;color:var(--muted);font-size:12px;">' + fmEsc(empty || 'Nessun giocatore registrato.') + '</div>';
+            cont.innerHTML = '<div style="padding:10px;text-align:center;color:var(--muted);font-size:13px;">' + fmEsc(empty || 'Nessun giocatore registrato.') + '</div>';
             return;
         }
 
         cont.innerHTML = players.map(p => {
-            const voteStr = p.has_vote && p.vote != null ? fmEsc(fixNum(p.vote, 1)) : '<span style="color:var(--muted);font-size:11px;">s.v.</span>';
+            const voteStr = p.has_vote && p.vote != null ? fmEsc(fixNum(p.vote, 1)) : '<span style="color:var(--muted);font-size:13px;">s.v.</span>';
             const fvStr = p.has_vote && p.fantavoto != null ? 'FV: ' + fmEsc(fixNum(p.fantavoto, 1)) : '';
             const role = fmRole(p.role);
             const roleCls = 'role-badge' + (role ? ' role-' + role : '');
 
             let subHtml = '';
             if (p.is_subbed) {
-                subHtml = '<div style="font-size:10px;font-weight:700;color:var(--fm-blue-300);margin-top:2px;">Subentrato per ' + fmEsc(p.starter_name || 'titolare') + ' (s.v.)</div>';
+                subHtml = '<div style="font-size:13px;font-weight:700;color:var(--fm-blue-300);margin-top:2px;">Subentrato per ' + fmEsc(p.starter_name || 'titolare') + ' (s.v.)</div>';
             } else if (p.subbed_in) {
-                subHtml = '<span style="font-size:9.5px;font-weight:800;background:rgba(34,197,94,0.2);color:var(--fm-green-400);padding:1px 5px;border-radius:4px;margin-left:4px;">IN CAMPO</span>';
+                subHtml = '<span style="font-size:13px;font-weight:800;background:rgba(34,197,94,0.2);color:var(--fm-green-400);padding:1px 5px;border-radius:4px;margin-left:4px;">IN CAMPO</span>';
             }
 
             const bonuses = [];
@@ -187,17 +187,17 @@ diventa una classe CSS solo se è P/D/C/A.
 
             return '<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:var(--panel-2);border:1px solid var(--line-soft, rgba(var(--fm-tint-rgb),0.04));border-radius:8px;">' +
                 '<div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">' +
-                    '<span class="' + roleCls + '" style="font-size:10px;padding:2px 6px;">' + fmEsc(p.role) + '</span>' +
+                    '<span class="' + roleCls + '" style="font-size:13px;padding:2px 6px;">' + fmEsc(p.role) + '</span>' +
                     '<div style="min-width:0;overflow:hidden;text-overflow:ellipsis;">' +
                         '<span style="font-weight:800;font-size:13px;color:var(--ink);">' + fmEsc(p.name) + '</span>' +
-                        (p.team ? '<small style="color:var(--muted);font-size:10.5px;text-transform:uppercase;margin-left:3px;">' + fmEsc(String(p.team).slice(0, 3)) + '</small>' : '') +
+                        (p.team ? '<small style="color:var(--muted);font-size:13px;text-transform:uppercase;margin-left:3px;">' + fmEsc(String(p.team).slice(0, 3)) + '</small>' : '') +
                         subHtml +
-                        (bonuses.length > 0 ? '<div style="display:flex;gap:4px;font-size:11px;margin-top:2px;">' + bonuses.join('') + '</div>' : '') +
+                        (bonuses.length > 0 ? '<div style="display:flex;gap:4px;font-size:13px;margin-top:2px;">' + bonuses.join('') + '</div>' : '') +
                     '</div>' +
                 '</div>' +
                 '<div style="text-align:right;min-width:54px;">' +
                     '<div style="font-family:var(--display);font-weight:900;font-size:15px;color:var(--ink);"' + whyAttr + '>' + voteStr + '</div>' +
-                    (fvStr ? '<div style="font-size:10px;font-weight:800;color:var(--accent);">' + fvStr + '</div>' : '') +
+                    (fvStr ? '<div style="font-size:13px;font-weight:800;color:var(--accent);">' + fvStr + '</div>' : '') +
                 '</div>' +
             '</div>';
         }).join('');
