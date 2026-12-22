@@ -271,6 +271,7 @@ def app_live(request):
         if current_giornata:
             my_score = GiornataScore.objects.filter(giornata=current_giornata, participant=participant).first()
             perf_map = services.giornata_perf_map(current_giornata)
+            pending = services.pending_ids(current_giornata)
             vote_why_map = _vote_why_map(current_giornata)
             rules = scoring.effective_rules(season.rules if season else None)
             # Totals typed in by the admin (another site gives no votes): they win
@@ -285,7 +286,7 @@ def app_live(request):
                 starters, bench = services.lineup_io(part, giornata=current_giornata)
                 captain_id, vice_id = services.lineup_captains(part, current_giornata)
                 res = scoring.score_lineup(starters, bench, perf_map, rules,
-                                           captain_id=captain_id, vice_id=vice_id)
+                                           captain_id=captain_id, vice_id=vice_id, pending=pending)
 
                 player_ids = set()
                 for l in res["lines"]:
@@ -312,6 +313,8 @@ def app_live(request):
                         "vote": l["vote"],
                         "fantavoto": l["fantavoto"],
                         "has_vote": l["has_vote"],
+                        "pending": l["pending"],
+                        "sub_wait": bool(l["sub_wait"]),
                         "is_subbed": bool(sub_p),
                         "is_captain": res["captain"]["id"] is not None and res["captain"]["id"] == l["id"] and not sub_p,
                         "perf": active_perf,
@@ -335,6 +338,7 @@ def app_live(request):
                         "vote": b_perf.get("vote"),
                         "fantavoto": b_fv,
                         "has_vote": b_has,
+                        "pending": not b_has and b["id"] in pending,
                         "subbed_in": b["id"] in subbed_in_pids,
                         "perf": b_perf,
                         "goals": b_perf.get("goals", 0),
@@ -394,7 +398,7 @@ def app_live(request):
             for t in active_teams:
                 s, b = services.lineup_io(t, giornata=current_giornata)
                 c, v = services.lineup_captains(t, current_giornata)
-                r = scoring.score_lineup(s, b, perf_map, rules, captain_id=c, vice_id=v)
+                r = scoring.score_lineup(s, b, perf_map, rules, captain_id=c, vice_id=v, pending=pending)
                 typed = manual.get(t.id)
                 leaderboard.append({
                     "participant": t,

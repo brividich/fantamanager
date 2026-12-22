@@ -1,4 +1,5 @@
 {% extends "auctions/app_base.html" %}
+{% load fm_calcio %}
 {% block title %}Lega — FantaManager{% endblock %}
 {% block app %}
 <div class="tab-head">
@@ -54,9 +55,9 @@
 <section class="fc-sec">
     <h2 class="fc-h">Premi della giornata {{ awards.giornata.number }}</h2>
     <ul class="fc-rows">
-    <li><span>{{ awards.best.participant.display_name }}<small>Miglior punteggio</small></span><strong>{{ awards.best.total|floatformat:1 }}</strong></li>
-    {% if awards.unlucky %}<li><span>{{ awards.unlucky.participant.display_name }}<small>Sfortunato: il punteggio più alto fra chi ha perso</small></span><strong>{{ awards.unlucky.total|floatformat:1 }}</strong></li>{% endif %}
-    <li><span>{{ awards.worst.participant.display_name }}<small>Cucchiaio di legno</small></span><strong>{{ awards.worst.total|floatformat:1 }}</strong></li>
+    <li><span>{{ awards.best.participant.display_name }}<small>Miglior punteggio</small></span><strong>{{ awards.best.total|punti }}</strong></li>
+    {% if awards.unlucky %}<li><span>{{ awards.unlucky.participant.display_name }}<small>Sfortunato: il punteggio più alto fra chi ha perso</small></span><strong>{{ awards.unlucky.total|punti }}</strong></li>{% endif %}
+    <li><span>{{ awards.worst.participant.display_name }}<small>Cucchiaio di legno</small></span><strong>{{ awards.worst.total|punti }}</strong></li>
     </ul>
 </section>
 {% endif %}
@@ -162,8 +163,8 @@
                     </td>
                     <td style="padding:8px;text-align:center;"><b>{{ row.wins }}</b></td>
                     <td style="padding:8px;text-align:center;">{{ row.podiums }}</td>
-                    <td style="padding:8px;text-align:center;"><small style="color:var(--accent);font-weight:700;">{{ row.best_score|floatformat:1 }}</small></td>
-                    <td class="tbl-hide-mobile" style="padding:8px;text-align:center;">{{ row.total_fantapunti|floatformat:1 }}</td>
+                    <td style="padding:8px;text-align:center;"><small style="color:var(--accent);font-weight:700;">{{ row.best_score|punti }}</small></td>
+                    <td class="tbl-hide-mobile" style="padding:8px;text-align:center;">{{ row.total_fantapunti|punti }}</td>
                     <td style="padding:8px;text-align:right;"><b style="color:var(--accent);font-size:16px;font-family:var(--display);">{{ row.gp_points }}</b></td>
                 </tr>
                 {% empty %}
@@ -212,7 +213,7 @@
                         {% endif %}
                     </td>
                     <td style="padding:8px;text-align:center;">{{ row.giornate_survived }}</td>
-                    <td style="padding:8px;text-align:right;"><b style="color:var(--accent);font-size:15px;">{{ row.total_fantapunti|floatformat:1 }}</b></td>
+                    <td style="padding:8px;text-align:right;"><b style="color:var(--accent);font-size:15px;">{{ row.total_fantapunti|punti }}</b></td>
                 </tr>
                 {% empty %}
                 <tr><td colspan="5" style="padding:14px;text-align:center;" class="muted">Nessuna giornata calcolata.</td></tr>
@@ -290,7 +291,7 @@
                     <td style="padding:8px;text-align:center;">
                         <small class="muted">{{ pair.team_1.display_name }} ({{ pair.t1_pts }}pt) + {{ pair.team_2.display_name }} ({{ pair.t2_pts }}pt)</small>
                     </td>
-                    <td style="padding:8px;text-align:center;">{{ pair.total_fantapunti|floatformat:1 }}</td>
+                    <td style="padding:8px;text-align:center;">{{ pair.total_fantapunti|punti }}</td>
                     <td style="padding:8px;text-align:right;"><b style="color:var(--accent);font-size:16px;">{{ pair.points }}</b></td>
                 </tr>
                 {% empty %}
@@ -357,7 +358,7 @@
                         {% if participant and row.team.id == participant.id %}<small style="color:var(--accent)"> · tu</small>{% endif %}
                     </td>
                     <td style="padding:8px;text-align:center;">{{ row.giornate_played }}</td>
-                    <td style="padding:8px;text-align:right;"><b style="color:var(--accent);font-size:15px;">{{ row.total|floatformat:1 }}</b></td>
+                    <td style="padding:8px;text-align:right;"><b style="color:var(--accent);font-size:15px;">{{ row.total|punti }}</b></td>
                 </tr>
                 {% empty %}
                 <tr><td colspan="4" style="padding:14px;text-align:center;" class="muted">Nessun punteggio registrato.</td></tr>
@@ -388,7 +389,7 @@
                         {% if participant and row.team.id == participant.id %}<small style="color:var(--accent)"> · tu</small>{% endif %}
                     </td>
                     <td style="padding:8px;text-align:center;"><small class="muted">{{ row.won }}-{{ row.drawn }}-{{ row.lost }}</small></td>
-                    <td style="padding:8px;text-align:center;">{{ row.total_fantapunti|floatformat:1 }}</td>
+                    <td style="padding:8px;text-align:center;">{{ row.total_fantapunti|punti }}</td>
                     <td style="padding:8px;text-align:right;"><b style="color:var(--paused);font-size:16px;">{{ row.battle_points }}</b></td>
                 </tr>
                 {% empty %}
@@ -506,7 +507,7 @@
                                 {% endif %}
                                 {% if f.home_mod %}
                                 <div style="font-size:13px;color:var(--muted);font-weight:700;margin-top:2px;">
-                                    Mod: {{ f.home_mod|floatformat:1 }}
+                                    Mod: {{ f.home_mod|punti }}
                                 </div>
                                 {% endif %}
                             </div>
@@ -519,7 +520,7 @@
                                 </div>
                                 {% if f.home_score is not None and f.away_score is not None %}
                                 <div style="font-size:13px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums;margin-top:1px;">
-                                    {{ f.home_score|floatformat:1 }} - {{ f.away_score|floatformat:1 }}
+                                    {{ f.home_score|punti }} - {{ f.away_score|punti }}
                                 </div>
                                 {% endif %}
                                 {% else %}
@@ -546,7 +547,7 @@
                                 {% endif %}
                                 {% if f.away_mod %}
                                 <div style="font-size:13px;color:var(--muted);font-weight:700;margin-top:2px;">
-                                    Mod: {{ f.away_mod|floatformat:1 }}
+                                    Mod: {{ f.away_mod|punti }}
                                 </div>
                                 {% endif %}
                             </div>
@@ -596,12 +597,12 @@
                                     </div>
                                     {% endif %}
                                     {% if sc.modificatore %}
-                                    <div style="font-size:13px;color:var(--muted);font-weight:700;">Mod: {{ sc.modificatore|floatformat:1 }}</div>
+                                    <div style="font-size:13px;color:var(--muted);font-weight:700;">Mod: {{ sc.modificatore|punti }}</div>
                                     {% endif %}
                                 </td>
                                 <td style="padding:8px 8px;text-align:right;">
                                     <div style="font-weight:900;color:var(--accent);font-size:14px;">
-                                        {{ sc.total|floatformat:1 }} FM
+                                        {{ sc.total|punti }} FM
                                     </div>
                                     {% if sc.goals %}
                                     <div style="font-size:13px;color:var(--muted);font-weight:700;">{{ sc.goals }} gol</div>
@@ -628,7 +629,7 @@
                                 {% if r.is_user %}<small style="color:var(--accent);font-weight:800;"> · tu</small>{% endif %}
                             </div>
                             <span style="font-size:13px;color:var(--muted);font-weight:700;">{{ r.record }}</span>
-                            <span style="font-size:13px;font-weight:700;">{{ r.fantapunti|floatformat:1 }} FM</span>
+                            <span style="font-size:13px;font-weight:700;">{{ r.fantapunti|punti }} FM</span>
                             <span style="font-weight:900;color:var(--paused);font-size:13px;text-align:right;">+{{ r.battle_points }} pt</span>
                         </summary>
                         {% if r.matchups %}

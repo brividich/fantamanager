@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from django.db.models import Count, Sum
 
-from ..models import Competition, GiornataScore, Participant, Season
+from ..models import Competition, Giornata, GiornataScore, Participant, Season
 
 
 def competition_winner(competition):
@@ -36,6 +36,7 @@ def league_history(league):
         seasons.append({"season": season, "played": played, "competitions": rows})
 
     totals = (GiornataScore.objects.filter(giornata__season__league=league)
+              .exclude(giornata__status=Giornata.Status.LIVE)
               .values("participant").annotate(fantapunti=Sum("total"), giornate=Count("id")))
     teams = {p.id: p for p in Participant.objects.filter(league=league)}
     alltime = []

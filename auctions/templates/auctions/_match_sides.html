@@ -1,11 +1,11 @@
-{% comment %}
+{% load fm_calcio %}{% comment %}
 Il cartellino della partita: le due squadre, chi gioca in casa a sinistra.
 ``a``/``b`` le squadre; con ``started`` fantapunti (``pa``/``pb``) e gol
 (``ga``/``gb``), prima la posizione in classifica (``posa``/``posb``) e
 l'orario in cui si chiudono le formazioni (``when``).
 {% endcomment %}
 <div class="fc-vs">
-    <div>{% if a.logo %}<img class="logo" src="{{ a.logo.url }}" alt="">{% endif %}<b>{{ a.display_name }}</b>{% if started %}<small>{{ pa|floatformat:1 }} fantapunti</small>{% elif posa %}<small>{{ posa }}° posto</small>{% endif %}</div>
+    <div>{% if a.logo %}<img class="logo" src="{{ a.logo.url }}" alt="">{% endif %}<b>{{ a.display_name }}</b>{% if started %}<small>{{ pa|punti }} fantapunti</small>{% elif posa %}<small>{{ posa }}° posto</small>{% endif %}</div>
     <strong>{% if started %}{{ ga }}-{{ gb }}{% elif when %}{{ when|date:"H:i" }}<small>{{ when|date:"D j M"|lower }}</small>{% else %}–{% endif %}</strong>
-    <div>{% if b %}{% if b.logo %}<img class="logo" src="{{ b.logo.url }}" alt="">{% endif %}<b>{{ b.display_name }}</b>{% if started %}<small>{{ pb|floatformat:1 }} fantapunti</small>{% elif posb %}<small>{{ posb }}° posto</small>{% endif %}{% else %}<b>Riposo</b><small>nessun avversario</small>{% endif %}</div>
+    <div>{% if b %}{% if b.logo %}<img class="logo" src="{{ b.logo.url }}" alt="">{% endif %}<b>{{ b.display_name }}</b>{% if started %}<small>{{ pb|punti }} fantapunti</small>{% elif posb %}<small>{{ posb }}° posto</small>{% endif %}{% else %}<b>Riposo</b><small>nessun avversario</small>{% endif %}</div>
 </div>

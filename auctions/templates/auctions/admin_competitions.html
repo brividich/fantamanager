@@ -1,4 +1,5 @@
-{% extends page_frame|default:"auctions/_frame_console.html" %}{% load fm_pages %}
+{% extends page_frame|default:"auctions/_frame_console.html" %}{% load fm_calcio %}
+{% load fm_pages %}
 {% block title %}Competizioni & Calendari — FantaManager{% endblock %}
 
 {% block page %}
@@ -228,7 +229,7 @@
                         <td style="text-align:center;font-weight:900;color:var(--accent);">{{ forloop.counter }}</td>
                         <td><b>{{ row.team.display_name }}</b></td>
                         <td style="text-align:center">{{ row.giornate_played }}</td>
-                        <td style="text-align:right;font-size:16px;font-weight:900;color:var(--accent)">{{ row.total|floatformat:1 }}</td>
+                        <td style="text-align:right;font-size:16px;font-weight:900;color:var(--accent)">{{ row.total|punti }}</td>
                     </tr>
                     {% empty %}
                     <tr><td colspan="4" class="muted" style="text-align:center;padding:16px">Nessun punteggio registrato.</td></tr>
@@ -256,7 +257,7 @@
                         <td style="text-align:center;font-weight:900;color:var(--accent);">{{ forloop.counter }}</td>
                         <td><b>{{ row.team.display_name }}</b></td>
                         <td style="text-align:center;font-size:13px;color:var(--muted)">{{ row.won }}-{{ row.drawn }}-{{ row.lost }}</td>
-                        <td style="text-align:center">{{ row.total_fantapunti|floatformat:1 }}</td>
+                        <td style="text-align:center">{{ row.total_fantapunti|punti }}</td>
                         <td style="text-align:right;font-size:16px;font-weight:900;color:var(--paused)">{{ row.battle_points }}</td>
                     </tr>
                     {% empty %}
@@ -316,7 +317,7 @@
                 {% for f in m.fixtures %}
                 <div class="wk-m fix-row">
                     <div><b>{{ f.home.display_name }}</b>{% if f.home_scorers %}<span>{% for sc in f.home_scorers %}{{ sc.name }}{% if sc.goals > 1 %} ({{ sc.goals }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}</div>
-                    <strong>{% if f.computed %}{{ f.home_goals }}-{{ f.away_goals }}{% if f.home_score is not None and f.away_score is not None %}<small>{{ f.home_score|floatformat:1 }} a {{ f.away_score|floatformat:1 }}</small>{% endif %}{% else %}–{% endif %}{% if f.away %}<button type="button" class="wk-link" onclick="openFixtureDetailModal('{{ f.id }}')" title="Vedi Formazioni e Voti">Tabellino</button>{% endif %}</strong>
+                    <strong>{% if f.computed %}{{ f.home_goals }}-{{ f.away_goals }}{% if f.home_score is not None and f.away_score is not None %}<small>{{ f.home_score|punti }} a {{ f.away_score|punti }}</small>{% endif %}{% else %}–{% endif %}{% if f.away %}<button type="button" class="wk-link" onclick="openFixtureDetailModal('{{ f.id }}')" title="Vedi Formazioni e Voti">Tabellino</button>{% endif %}</strong>
                     <div><b>{% if f.away %}{{ f.away.display_name }}{% else %}Riposo{% endif %}</b>{% if f.away_scorers %}<span>{% for sc in f.away_scorers %}{{ sc.name }}{% if sc.goals > 1 %} ({{ sc.goals }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}</div>
                 </div>
                 {% endfor %}
@@ -331,7 +332,7 @@
                         {% endif %}
                     </div>
                     <div class="fix-score">
-                        <span style="color:var(--accent);font-weight:800;">{{ sc.total|floatformat:1 }} FM</span>
+                        <span style="color:var(--accent);font-weight:800;">{{ sc.total|punti }} FM</span>
                         {% if sc.goals %}<small class="muted" style="margin-left:4px;">({{ sc.goals }} gol)</small>{% endif %}
                     </div>
                 </div>
@@ -347,7 +348,7 @@
                     </div>
                     <div class="fix-score">
                         <span style="color:var(--paused);font-weight:800;">+{{ r.battle_points }} Pt</span>
-                        <small class="muted" style="font-size:13px;margin-left:4px;">{{ r.fantapunti|floatformat:1 }} FM</small>
+                        <small class="muted" style="font-size:13px;margin-left:4px;">{{ r.fantapunti|punti }} FM</small>
                     </div>
                 </div>
                 {% empty %}

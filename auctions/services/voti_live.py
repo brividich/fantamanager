@@ -26,6 +26,8 @@ logger = logging.getLogger("auctions.voti_live")
 # "fantacalcio_web", ancora nei form salvati nei browser) ripiega su API-Football.
 PROVIDERS = {"apifootball": "API-Football", "simulation": "Simulazione"}
 DEFAULT_PROVIDER = "apifootball"
+# Voti di un file caricato a giornata in corso: il sync automatico non li tocca.
+FILE_SOURCE = "file_in_corso"
 # Attesa massima fra due passate del sync in background dopo errori di fila.
 MAX_BACKOFF = 30 * 60
 
@@ -298,6 +300,9 @@ class LiveSyncManager:
                 continue
             if background and GiornataScore.objects.filter(giornata=giornata, breakdown__manual=True).exists():
                 skipped.append(f"{season.league or season}: punteggi a mano")
+                continue
+            if background and giornata.performances.filter(live_source=FILE_SOURCE).exists():
+                skipped.append(f"{season.league or season}: voti dal file")
                 continue
             plan.append((season, giornata, serie_a_round or giornata.serie_a_matchday or giornata.number))
         return plan, skipped

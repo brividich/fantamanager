@@ -173,7 +173,7 @@ def can_replace(starter, sub):
     return sub["role"] in {mantra.ROLES[r][2] for r in slot if r in mantra.ROLES}
 
 
-def score_lineup(starters, bench, perf, rules=None, captain_id=None, vice_id=None):
+def score_lineup(starters, bench, perf, rules=None, captain_id=None, vice_id=None, pending=()):
     """Score one manager's lineup for a giornata.
 
     ``starters`` / ``bench`` are ordered lists of ``{"id", "role"}`` (bench order
@@ -183,6 +183,9 @@ def score_lineup(starters, bench, perf, rules=None, captain_id=None, vice_id=Non
     maps player id → performance dict.
     ``captain_id`` / ``vice_id``: the armband goes to the captain if he got a
     vote, else to the vice if he did (a substitute never inherits it).
+    ``pending``: ids of players whose club hasn't played yet (a giornata still
+    in progress). A pending starter is not replaced; a pending bench player
+    keeps his place in the queue, so nobody behind him comes on meanwhile.
     Returns a detailed result: total fantapunti, goals, the applied defensive
     modifier, the captain's bonus, and per-slot lines (with which bench
     player, if any, came on).
@@ -197,6 +200,7 @@ def score_lineup(starters, bench, perf, rules=None, captain_id=None, vice_id=Non
             "id": s["id"], "role": s["role"],
             "vote": _d(p["vote"]) if p.get("vote") is not None else None,
             "fantavoto": fv, "has_vote": has, "sub_in": None,
+            "pending": not has and s["id"] in pending, "sub_wait": None,
         })
 
     # Substitutions: each s.v. starter (in lineup order) is replaced by the first
@@ -204,7 +208,7 @@ def score_lineup(starters, bench, perf, rules=None, captain_id=None, vice_id=Non
     bench_avail = list(bench)
     subs_done = 0
     for starter, line in zip(starters, lines):
-        if line["has_vote"] or subs_done >= rules["max_subs"]:
+        if line["has_vote"] or line["pending"] or subs_done >= rules["max_subs"]:
             continue
         for i, b in enumerate(bench_avail):
             if not can_replace(starter, b):
@@ -212,7 +216,12 @@ def score_lineup(starters, bench, perf, rules=None, captain_id=None, vice_id=Non
             bp = perf.get(b["id"], {})
             bfv, bhas = player_fantavoto(bp, b["role"], rules)
             if not bhas:
-                continue
+                if b["id"] not in pending:
+                    continue
+                line["sub_wait"] = b["id"]      # si decide quando gioca la riserva
+                subs_done += 1
+                bench_avail.pop(i)
+                break
             line.update({
                 "vote": _d(bp["vote"]), "fantavoto": bfv,
                 "has_vote": True, "sub_in": b["id"], "role": b["role"],
@@ -231,6 +240,8 @@ def score_lineup(starters, bench, perf, rules=None, captain_id=None, vice_id=Non
     captain = {"id": None, "bonus": Decimal("0")}
     played = {l["id"]: l for l in lines if l["has_vote"] and l["sub_in"] is None}
     for cid in (captain_id, vice_id):
+        if cid and cid in pending and cid not in played and any(l["id"] == cid for l in lines):
+            break                               # il capitano deve giocare: la fascia lo aspetta
         if cid and cid in played:
             captain = {"id": cid, "bonus": captain_bonus(played[cid]["vote"], rules)}
             break

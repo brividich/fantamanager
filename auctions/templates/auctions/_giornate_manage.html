@@ -1,4 +1,4 @@
-{% comment %}
+{% load fm_calcio %}{% comment %}
 Giornate, voti e calcolo: lo stesso contenuto nella console (admin_giornate.html)
 e nell'app (app_giornate.html). I form mandano ``next`` = la pagina da cui
 partono, così l'azione torna lì; ``gv_base``/``gv_back`` arrivano dalla view.
@@ -129,7 +129,7 @@ schede si vedono tutte, una sotto l'altra.
             <li>Nella scheda <b>Voti</b> porta i voti in uno dei tre modi:
                 <ul>
                     <li><b>Sincronizza live</b> scarica voti e bonus/malus da API-Football mentre si gioca: i punteggi sono provvisori{% if is_live %}; a partite finite premi <b>Rendi ufficiali</b>{% endif %}.</li>
-                    <li><b>File dei voti</b>: scegli il file (.xlsx, .xls o .csv) e premi <b>Importa e calcola</b>.</li>
+                    <li><b>File dei voti</b>: apri il sito dei voti, scarica il file e trascinalo nel riquadro (o sceglilo dal telefono). Puoi rifarlo dopo ogni partita: la giornata si chiude da sola quando ci sono tutte le squadre.</li>
                     <li><b>Punteggi a mano</b>, se la lega gioca su un altro sito: scrivi il totale di ogni squadra e premi <b>Salva punteggi</b>.</li>
                 </ul>
             </li>
@@ -157,8 +157,8 @@ schede si vedono tutte, una sotto l'altra.
     </div></div>
     <ol class="wk-steps">
         <li class="{% if lineups_editable %}now{% else %}done{% endif %}"><a href="#gv-formazioni" data-gv-go="formazioni"><b>Formazioni{% if not lineups_editable %} ✓{% endif %}</b><span>{{ lineups_saved }} su {{ teams_count }} salvate{% if not lineups_editable %}, bloccate{% endif %}</span></a></li>
-        <li class="{% if scores %}done{% elif not lineups_editable %}now{% endif %}"><a href="#gv-voti" data-gv-go="voti"><b>Voti{% if scores %} ✓{% endif %}</b><span>{{ gv_votes }}</span></a></li>
-        <li class="{% if current_giornata.status == 'SCORED' %}done{% elif scores %}now{% endif %}"><a href="#gv-risultati" data-gv-go="risultati"><b>Punteggi{% if current_giornata.status == 'SCORED' %} ✓{% endif %}</b><span>{% if scores %}{{ scores|length }} su {{ teams_count }} squadre{% if is_live %}, provvisori{% endif %}{% else %}Da calcolare{% endif %}</span></a></li>
+        <li class="{% if scores and not to_play %}done{% elif scores or not lineups_editable %}now{% endif %}"><a href="#gv-voti" data-gv-go="voti"><b>Voti{% if scores and not to_play %} ✓{% endif %}</b><span>{% if to_play %}Mancano delle squadre{% else %}{{ gv_votes }}{% endif %}</span></a></li>
+        <li class="{% if current_giornata.status == 'SCORED' %}done{% elif scores and not to_play %}now{% endif %}"><a href="#gv-risultati" data-gv-go="risultati"><b>Punteggi{% if current_giornata.status == 'SCORED' %} ✓{% endif %}</b><span>{% if scores %}{{ scores|length }} su {{ teams_count }} squadre{% if is_live %}, provvisori{% endif %}{% else %}Da calcolare{% endif %}</span></a></li>
     </ol>
 
     <details class="gv-set-box">
@@ -203,17 +203,25 @@ schede si vedono tutte, una sotto l'altra.
     <div class="gv-cols">
         <div class="card" style="padding:16px;">
             <h3 class="gv-panel-title">Punteggi della giornata</h3>
-            <div class="gv-panel-sub">{% if scores %}{% if is_live %}Provvisori, dai voti live.{% elif manual_scored %}Scritti a mano dall'admin.{% else %}Dai voti ufficiali.{% endif %}{% else %}Si riempiono quando arrivano i voti.{% endif %}</div>
+            <div class="gv-panel-sub">{% if scores %}{% if is_live %}Provvisori{% if to_play %}: devono giocare {{ to_play }}{% endif %}.{% elif manual_scored %}Scritti a mano dall'admin.{% else %}Dai voti ufficiali.{% endif %}{% else %}Si riempiono quando arrivano i voti.{% endif %}</div>
             {% if scores %}
             <div class="gv-rank gv-rank-head"><span>#</span><span>Squadra</span><span>Fantapunti</span><span>Gol</span></div>
             {% for s in scores %}
             <div class="gv-rank">
                 <span class="muted">{{ forloop.counter }}</span>
-                <b class="name">{{ s.participant.display_name }}</b>
-                <span class="pts">{{ s.total|floatformat:1 }}</span>
+                <b class="name">{{ s.participant.display_name }}{% if is_live and s.waiting %} <span class="muted" style="font-weight:500">{{ s.waiting }} da giocare</span>{% endif %}</b>
+                <span class="pts">{{ s.total|punti }}</span>
                 <b>{{ s.goals }}</b>
             </div>
             {% endfor %}
+            {% if is_live and scores %}
+            <form method="post" action="{% url 'app_live_voti_consolidate' %}" style="margin-top:14px" onsubmit="return confirm('Chiudere la giornata? Chi non ha un voto conta come senza voto e la classifica si aggiorna.');">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ gv_back }}">
+                <input type="hidden" name="giornata_number" value="{{ current_giornata.number }}">
+                <button type="submit" class="fm-btn fm-btn-primary fm-btn-sm">Chiudi la giornata</button>
+            </form>
+            {% endif %}
             {% else %}
             <div class="gv-empty">Nessun punteggio per la Giornata {{ current_giornata.number }}.<br>
                 <a href="#gv-voti" data-gv-go="voti" style="color:var(--accent);font-weight:700;">Porta i voti</a> per calcolarli.</div>
@@ -229,7 +237,7 @@ schede si vedono tutte, una sotto l'altra.
             <div class="gv-fx">
                 <span class="home">{{ fx.home.display_name }}</span>
                 {% if fx.away %}
-                <span class="res">{% if fx.computed %}{{ fx.home_goals }} – {{ fx.away_goals }}{% if fx.home_total is not None and fx.away_total is not None %}<small>{{ fx.home_total|floatformat:1 }} · {{ fx.away_total|floatformat:1 }}</small>{% endif %}{% else %}–{% endif %}</span>
+                <span class="res">{% if fx.computed %}{{ fx.home_goals }} – {{ fx.away_goals }}{% if fx.home_total is not None and fx.away_total is not None %}<small>{{ fx.home_total|punti }} · {{ fx.away_total|punti }}</small>{% endif %}{% else %}–{% endif %}</span>
                 <span class="away">{{ fx.away.display_name }}</span>
                 {% else %}
                 <span class="res"><small>riposo</small></span><span></span>
@@ -299,7 +307,7 @@ schede si vedono tutte, una sotto l'altra.
         <div class="gv-method">
             <h3><svg class="ic"><use href="#i-pulse"/></svg> Voti live</h3>
             <p>Voti e bonus/malus da API-Football mentre si gioca la giornata {{ current_giornata.serie_a_matchday|default:current_giornata.number }} di Serie A. I punteggi restano provvisori finché non li rendi ufficiali.
-                {% if is_live %}<br>Ora: <b>{{ live_count }} voti live</b>.{% endif %}</p>
+                {% if live_count and is_live %}<br>Ora: <b>{{ live_count }} voti live</b>.{% endif %}</p>
             {% include "auctions/_api_status.html" with remedy="carica il file dei voti qui accanto o scrivi i punteggi a mano." %}
             <div class="gv-actions">
                 <form method="post" action="{% url 'app_live_voti_sync' %}">
@@ -311,7 +319,7 @@ schede si vedono tutte, una sotto l'altra.
                         <svg class="ic"><use href="#i-refresh"/></svg> Sincronizza live
                     </button>
                 </form>
-                {% if is_live %}
+                {% if live_count and is_live %}
                 <form method="post" action="{% url 'app_live_voti_consolidate' %}" onsubmit="return confirm('Rendere ufficiali i voti live di questa giornata?');">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ gv_back }}">
@@ -322,21 +330,29 @@ schede si vedono tutte, una sotto l'altra.
             </div>
         </div>
 
-        <div id="upload-section" class="gv-method">
+        <div id="upload-section" class="gv-method" style="order:-1">
             <h3><svg class="ic"><use href="#i-import"/></svg> File dei voti</h3>
-            <p>Un file <b>.xlsx</b>, <b>.xls</b> o <b>.csv</b>, per esempio l'export «Voti» del tuo sito di fantacalcio, anche a blocchi per squadra:
-                si leggono voti, gol fatti e subiti, assist, rigori, autoreti, ammonizioni ed espulsioni.</p>
-            <form method="post" action="{% url 'app_voti_import' %}" enctype="multipart/form-data">
+            <ol class="pn-num" style="margin:10px 0 14px">
+                <li><b>Scarica i voti</b><p>Su Fantapazz premi «Scarica voti» nella giornata {{ current_giornata.serie_a_matchday|default:current_giornata.number }} di Serie A. Va bene anche il file di un altro sito (.xlsx, .xls, .csv).</p>
+                    <a class="fm-btn fm-btn-secondary fm-btn-sm" href="https://www.fantapazz.com/fantacalcio/voti-ufficiali" target="_blank" rel="noopener noreferrer">Apri i voti di Fantapazz</a></li>
+                <li><b>Portalo qui</b><p>Appena scelto si carica da solo. Puoi rifarlo dopo ogni partita: finché mancano squadre la giornata resta in corso e la classifica non si muove.</p></li>
+            </ol>
+            <form method="post" data-votes-form{% if vote_source != "algoritmico" %} data-auto{% endif %} action="{% url 'app_voti_import' %}" enctype="multipart/form-data">
                 {% csrf_token %}
                 <input type="hidden" name="next" value="{{ gv_back }}">
                 <input type="hidden" name="league_id" value="{{ current_league.id }}">
                 <input type="hidden" name="giornata_number" value="{{ current_giornata.number }}">
+                <label style="display:block;margin-bottom:10px">Voti da usare
+                    <select name="file_source">
+                        <option value="">Quelli del file</option>
+                        {% for key, label, _words in file_sources %}<option value="{{ key }}"{% if key == file_source %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select></label>
                 <label class="drop-zone" for="voti-input" style="display:block">
                     <svg class="ic"><use href="#i-cloud-up"/></svg>
-                    <div style="font-size:14px;font-weight:700;color:var(--ink);margin-top:6px;">Scegli il file dei voti</div>
+                    <div style="font-size:14px;font-weight:700;color:var(--ink);margin-top:6px;">Trascina qui il file, o toccalo per sceglierlo</div>
                     <div class="muted" style="font-size:13px;margin-top:4px;" id="file-name-display">Nessun file selezionato</div>
-                    <input type="file" id="voti-input" name="voti_file" accept=".xlsx,.xls,.csv" style="display:none;"
-                           onchange="if(this.files[0]) document.getElementById('file-name-display').textContent = this.files[0].name + ' (' + (this.files[0].size/1024).toFixed(1) + ' KB)'">
+                    <input type="file" id="voti-input" name="voti_file" accept=".xlsx,.xls,.csv" style="position:absolute;width:1px;height:1px;opacity:0"
+                           required>
                 </label>
                 {% if vote_source == "algoritmico" %}
                 <label style="margin-top:12px;font-size:13px;display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;">
@@ -386,6 +402,34 @@ schede si vedono tutte, una sotto l'altra.
 </section>
 
 <script>
+(function () {
+    // Il file dei voti: trascinato o scelto, parte da solo.
+    var form = document.querySelector('[data-votes-form]');
+    var input = document.getElementById('voti-input');
+    var zone = input && input.closest('.drop-zone');
+    if (!form || !zone) return;
+    var note = document.getElementById('file-name-display');
+    function picked() {
+        var f = input.files[0];
+        if (!f) return;
+        if (!/\.(xlsx|xls|csv)$/i.test(f.name)) {
+            note.textContent = f.name + ' non è un file di voti: serve .xlsx, .xls o .csv.';
+            input.value = '';
+            return;
+        }
+        var auto = form.hasAttribute('data-auto');
+        note.textContent = f.name + (auto ? ', lo carico…' : '');
+        if (auto) form.requestSubmit ? form.requestSubmit() : form.submit();
+    }
+    input.addEventListener('change', picked);
+    ['dragenter', 'dragover'].forEach(function (ev) { zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add('is-over'); }); });
+    ['dragleave', 'drop'].forEach(function (ev) { zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.remove('is-over'); }); });
+    zone.addEventListener('drop', function (e) {
+        if (!e.dataTransfer.files.length) return;
+        input.files = e.dataTransfer.files;
+        picked();
+    });
+})();
 (function () {
     // Schede: una alla volta; l'indirizzo (#gv-voti…) ricorda quella aperta.
     var tabs = document.querySelector('.gv-tabs');

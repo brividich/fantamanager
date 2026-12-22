@@ -6,6 +6,7 @@ and computes matchday results and tournament formats (like Coppa Italia Battle R
 import csv
 import io
 import logging
+import re
 from decimal import Decimal
 from itertools import islice
 from typing import Any, Dict, List, Optional
@@ -15,7 +16,7 @@ from django.db import transaction
 from ..models import Giornata, GiornataScore, League, Player, PlayerPerformance
 from ..providers.importers import _find_match
 from ..uploads import MAX_IMPORT_ROWS
-from .scoring import compute_giornata
+from .scoring import clubs_to_play, compute_giornata
 
 logger = logging.getLogger(__name__)
 
@@ -49,21 +50,69 @@ def _parse_bool(val: Any) -> bool:
     if not val:
         return False
     s = str(val).strip().lower()
-    return s in ("1", "true", "si", "sì", "x", "amm", "esp")
+    if s in ("true", "si", "sì", "x", "amm", "esp"):
+        return True
+    # I vecchi .xls danno i numeri con la virgola: 1.0, non 1.
+    number = _parse_dec(s)
+    return number is not None and number > 0
 
 
-def _sheet_rows(file_bytes: bytes, fname: str) -> List[tuple]:
-    """Every row of the first sheet (Excel .xlsx/.xls) or of the CSV, as tuples."""
+# Le redazioni che un file può contenere insieme: su un foglio ognuna o su una
+# colonna ognuna. (chiave, nome, parole che la riconoscono)
+VOTE_FILE_SOURCES = [
+    ("fantapazz", "Fantapazz", ("fantapazz",)),
+    ("statistico", "Statistico", ("statistico", "sofa", "alvin")),
+    ("gazzetta", "Gazzetta dello Sport", ("gazzetta", "gds")),
+    ("corriere", "Corriere dello Sport", ("corriere", "cds")),
+    ("fantacalcio", "Fantacalcio.it", ("fantacalcio",)),
+    ("italia", "Italia", ("italia",)),
+]
+FILE_SOURCE_NAMES = {key: label for key, label, _words in VOTE_FILE_SOURCES}
+_SOURCE_WORDS = {key: words for key, _label, words in VOTE_FILE_SOURCES}
+
+
+class VoteFileError(ValueError):
+    """Il file non si può usare così com'è: il messaggio dice cosa fare."""
+
+
+def _has_word(text, words) -> bool:
+    text = _clean_str(text).lower()
+    return any(re.search(rf"(?<![a-z]){re.escape(w)}", text) for w in words)
+
+
+def file_round(file_bytes: bytes, filename: str) -> Optional[int]:
+    """La giornata di Serie A scritta nel file (titolo o nome), o None."""
+    texts = [re.sub(r"[_\-.]+", " ", filename)]
+    for row in _sheet_rows(file_bytes, filename.lower())[:6]:
+        filled = [c for c in row if c is not None and str(c).strip()]
+        if len(filled) == 1 and isinstance(filled[0], str):
+            texts.insert(0, filled[0])
+    for text in texts:
+        m = re.search(r"giornata\s*n?[°.]?\s*(\d{1,2})(?!\d)|(?<!\d)(\d{1,2})\s*[°ªa^]?\s*giornata", text, re.I)
+        if m:
+            return int(m.group(1) or m.group(2))
+    return None
+
+
+def _sheet_index(names, words) -> int:
+    """Il foglio della redazione scelta; il primo se i fogli non la nominano."""
+    return next((i for i, n in enumerate(names) if words and _has_word(n, words)), 0)
+
+
+def _sheet_rows(file_bytes: bytes, fname: str, words=()) -> List[tuple]:
+    """Every row of a sheet (Excel .xlsx/.xls: the one named after ``words``,
+    else the first) or of the CSV, as tuples."""
     if fname.endswith((".xlsx", ".xlsm")):
         import openpyxl
         from ..uploads import check_xlsx_bytes
         wb = openpyxl.load_workbook(io.BytesIO(check_xlsx_bytes(file_bytes)), data_only=True, read_only=True)
-        rows = [tuple(r) for r in islice(wb.worksheets[0].iter_rows(values_only=True), MAX_IMPORT_ROWS)]
+        rows = [tuple(r) for r in islice(wb.worksheets[_sheet_index(wb.sheetnames, words)].iter_rows(values_only=True), MAX_IMPORT_ROWS)]
         wb.close()
         return rows
     if fname.endswith(".xls"):
         import xlrd
-        sheet = xlrd.open_workbook(file_contents=file_bytes).sheet_by_index(0)
+        book = xlrd.open_workbook(file_contents=file_bytes)
+        sheet = book.sheet_by_index(_sheet_index(book.sheet_names(), words) if words else 0)
         return [tuple(sheet.row_values(i)) for i in range(min(sheet.nrows, MAX_IMPORT_ROWS))]
     if fname.endswith(".csv"):
         text = file_bytes.decode("utf-8-sig", errors="replace")
@@ -82,6 +131,8 @@ def _is_header(cells: List[str]) -> bool:
     """A header row names the player column and at least one other known column."""
     if not any(c in _NAME_HEADERS for c in cells):
         return False
+    if any(_has_word(c, words) for words in _SOURCE_WORDS.values() for c in cells if c not in _NAME_HEADERS):
+        return True
     return any(c in ("voto", "ruolo", "r", "gf", "squadra") or c.startswith("voto") for c in cells)
 
 
@@ -96,39 +147,58 @@ def _club_row(row) -> str:
     return text
 
 
-def parse_voti_file(file_bytes: bytes, filename: str) -> List[Dict[str, Any]]:
+def parse_voti_file(file_bytes: bytes, filename: str, source: str = "") -> List[Dict[str, Any]]:
     """Rows of a votes file: one sheet with a header row (Nome, Voto, Gf, Gs, Ass…)
     or the per-club layout, where each club's block starts with a row holding
     only its name and repeats the header. The club of the block fills the team
-    of its players, so two players with the same name don't get mixed up."""
+    of its players, so two players with the same name don't get mixed up.
+
+    ``source`` (a key of ``VOTE_FILE_SOURCES``): which votes to take from a file
+    that carries more than one newsroom, one per sheet or one per column."""
+    words = _SOURCE_WORDS.get(source, ())
     if hasattr(file_bytes, "read"):
         file_bytes = file_bytes.read()
 
     rows: List[Dict[str, Any]] = []
     headers: List[str] = []
     club = ""
-    for raw in _sheet_rows(file_bytes, filename.lower()):
+    vote_columns = set()
+    for raw in _sheet_rows(file_bytes, filename.lower(), words):
         if not raw or all(c is None or str(c).strip() == "" for c in raw):
             continue
         cells = [_clean_str(c).lower() for c in raw]
         if _is_header(cells):
             headers = cells
+            vote_columns |= {c for c in cells for w in _SOURCE_WORDS.values() if _has_word(c, w)}
+            vote_columns |= {c for c in cells if c.startswith("voto")}
             continue
         if _club_row(raw):
             club = _club_row(raw)
             continue
         if not headers:
             continue
-        parsed = _normalize_vote_row(dict(zip(headers, raw)))
+        row = dict(zip(headers, raw))
+        chosen = next((c for c in headers if words and _has_word(c, words)), "")
+        parsed = _normalize_vote_row(row, chosen)
         if parsed and parsed.get("name"):
             if not parsed["team"] and club:
                 parsed["team"] = club
             rows.append(parsed)
+    named = {key for key, w in _SOURCE_WORDS.items() if any(_has_word(c, w) for c in vote_columns)}
+    if words and source not in named and len(named) > 1:
+        found = ", ".join(FILE_SOURCE_NAMES[k] for k in FILE_SOURCE_NAMES if k in named)
+        raise VoteFileError(f"nel file non ci sono i voti {FILE_SOURCE_NAMES[source]}, ma quelli di: {found}. "
+                            "Scegli una di queste in «Voti da usare» e ricarica il file")
+    if not words and len(named) > 1 and "voto" not in vote_columns:
+        found = ", ".join(FILE_SOURCE_NAMES[k] for k in FILE_SOURCE_NAMES if k in named)
+        raise VoteFileError(f"il file contiene i voti di più redazioni ({found}). "
+                            "Scegli quali usare in «Voti da usare» e ricarica il file")
     return rows
 
 
-def _normalize_vote_row(d: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    """Map arbitrary column header variations to canonical fields."""
+def _normalize_vote_row(d: Dict[str, Any], vote_column: str = "") -> Optional[Dict[str, Any]]:
+    """Map arbitrary column header variations to canonical fields.
+    ``vote_column``: the header of the chosen newsroom's votes, if any."""
     def get_first(*keys, exclude=()):
         # 1. First pass: exact matches
         for k in keys:
@@ -151,7 +221,7 @@ def _normalize_vote_row(d: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 
     # Il voto puro, mai il fantavoto (voto + bonus/malus): «Fantavoto» contiene
     # «voto» e, senza una colonna intitolata esattamente così, vinceva lei.
-    vote_val = get_first("voto italia", "v.i.", "vi", "voto statistico", "voto puro", "voto",
+    vote_val = d.get(vote_column) if vote_column else get_first("voto italia", "v.i.", "vi", "voto statistico", "voto puro", "voto",
                          exclude=("fanta", "fv"))
     vote = _parse_dec(vote_val)
 
@@ -177,9 +247,14 @@ def import_voti_giornata(
     giornata: Giornata,
     *,
     league: Optional[League] = None,
-    recompute: bool = True
+    recompute: bool = True,
+    final: Optional[bool] = True,
 ) -> Dict[str, Any]:
-    """Persist parsed vote rows into PlayerPerformance for the specified Giornata."""
+    """Persist parsed vote rows into PlayerPerformance for the specified Giornata.
+
+    ``final``: True chiude la giornata, False la lascia in corso (chi deve
+    ancora giocare aspetta), None decide dal file: si chiude quando ogni club
+    del listone ha i suoi voti. Una giornata già calcolata resta tale."""
     pool_qs = Player.objects.all()
     if league:
         pool_qs = pool_qs.filter(league=league)
@@ -188,13 +263,14 @@ def import_voti_giornata(
     claimed_ids = set()
     created_count = 0
     updated_count = 0
-    unmatched_count = 0
+    unmatched = []
 
+    to_play = []
     with transaction.atomic():
         for row in parsed_rows:
             player = _find_match(row, existing_players, claimed_ids)
             if not player:
-                unmatched_count += 1
+                unmatched.append(row)
                 continue
 
             claimed_ids.add(player.pk)
@@ -222,13 +298,22 @@ def import_voti_giornata(
                 updated_count += 1
 
         if recompute:
-            compute_giornata(giornata)
+            to_play = clubs_to_play(giornata)
+            if giornata.status == Giornata.Status.SCORED:
+                final = True
+            elif final is None:
+                final = not to_play
+            compute_giornata(giornata, mark_scored=final)
 
     return {
         "giornata": giornata.number,
         "created": created_count,
         "updated": updated_count,
-        "unmatched": unmatched_count,
+        "unmatched": len(unmatched),
+        "unmatched_names": [f"{r['name']} ({r['team']})" if r.get("team") else r["name"]
+                            for r in unmatched if r.get("vote") is not None],
+        "final": bool(final),
+        "to_play": to_play,
         "total_imported": created_count + updated_count,
     }
 

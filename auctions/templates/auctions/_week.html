@@ -41,9 +41,9 @@ dell'app (app_regia.html). Dati: ``wk`` (services/week.py:league_week), ``todo``
     <div class="wk-ms">
         {% for m in group.matches %}
         <div class="wk-m">
-            <div><b>{{ m.fx.home.display_name }}</b>{% if m.home and not m.fx.computed %}<span class="{% if m.home.ok %}ok{% else %}ko{% endif %}">{{ m.home.label }}</span>{% elif m.fx.computed %}<span>{{ m.fx.home_total|floatformat:1 }}</span>{% endif %}</div>
+            <div><b>{{ m.fx.home.display_name }}</b>{% if m.home and not m.fx.computed %}<span class="{% if m.home.ok %}ok{% else %}ko{% endif %}">{{ m.home.label }}</span>{% elif m.fx.computed %}<span>{{ m.fx.home_total|punti }}</span>{% endif %}</div>
             <strong>{% if m.fx.computed %}{{ m.fx.home_goals }}-{{ m.fx.away_goals }}{% else %}–{% endif %}</strong>
-            <div>{% if m.fx.away %}<b>{{ m.fx.away.display_name }}</b>{% if m.away and not m.fx.computed %}<span class="{% if m.away.ok %}ok{% else %}ko{% endif %}">{{ m.away.label }}</span>{% elif m.fx.computed %}<span>{{ m.fx.away_total|floatformat:1 }}</span>{% endif %}{% else %}<b>riposa</b>{% endif %}</div>
+            <div>{% if m.fx.away %}<b>{{ m.fx.away.display_name }}</b>{% if m.away and not m.fx.computed %}<span class="{% if m.away.ok %}ok{% else %}ko{% endif %}">{{ m.away.label }}</span>{% elif m.fx.computed %}<span>{{ m.fx.away_total|punti }}</span>{% endif %}{% else %}<b>riposa</b>{% endif %}</div>
         </div>
         {% endfor %}
     </div>

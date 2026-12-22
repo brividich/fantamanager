@@ -320,6 +320,20 @@ endpoint non da superuser, e nessun modello di lega li referenzia
 (`IsolationTests` in `test_voto_riferimenti.py`). Nessun download automatico
 né scraping. La taratura (`auctions/voto_taratura.py`) propone, non salva.
 
+## Voti dal file, anche a metà giornata
+
+`admin_upload_voti` accetta il file più volte: `import_voti_giornata(final=None)`
+chiude la giornata solo quando ogni club del listone (con almeno 11 giocatori) ha
+voti (`clubs_to_play`), altrimenti la lascia `LIVE` con `live_source =
+voti_live.FILE_SOURCE`, che il sync automatico non tocca. A giornata `LIVE` chi è
+in un club senza voti deve giocare (`pending_ids` → `score_lineup(pending=…)`):
+non si sostituisce, e la riserva che deve giocare tiene il suo turno. **Una
+giornata `LIVE` non conta in classifiche, coppe, premi e storico** (nelle coppe:
+`knockout.is_final`). La redazione scelta sta in `Season.rules["file_source"]`
+(`VOTE_FILE_SOURCES`, `services/voti.py`). Voti e totali si scrivono con
+`|punti` (`fm_calcio`), mai `floatformat:1`: esistono i quarti di punto.
+Dai siti dei voti nessun download automatico: i loro termini lo vietano.
+
 ## Punteggi a mano
 
 Una lega che gioca su un altro sito (Fantapazz esporta solo un'immagine della

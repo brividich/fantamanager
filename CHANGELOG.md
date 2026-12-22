@@ -18,6 +18,18 @@ Docker Image» pubblica `ghcr.io/brividich/fantamanager:X.Y.Z` (e `:X.Y`,
 
 Prima versione numerata (prima l'etichetta era 1.2.0, senza rilasci).
 
+### Voti dal file
+- Giornate → Voti: un tasto apre la pagina dei voti di Fantapazz, il file
+  scaricato si trascina sulla pagina (o si sceglie dal telefono) e si carica da
+  solo. Si può rifare dopo ogni partita.
+- Finché mancano squadre la giornata resta in corso: chi non ha ancora giocato
+  è «da giocare» e non viene sostituito, classifiche e coppe aspettano. Si chiude
+  da sola quando ci sono i voti di tutte, o con «Chiudi la giornata».
+- Si sceglie la redazione da usare se il file ne contiene più d'una; un file di
+  un'altra giornata viene fermato; i nomi non trovati nel listone sono elencati.
+- Voti al quarto di punto (6,25) tenuti per intero; ammonizioni ed espulsioni
+  lette anche dai vecchi .xls.
+
 ### Aspetto
 - App e console rifatte come un album di figurine: rosa, svincolati e listone
   sono figurine con la maglia, i posti liberi si vedono vuoti; carattere più

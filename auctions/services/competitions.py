@@ -15,7 +15,8 @@ from django.db import transaction
 from ..models import Competition, Fixture, Giornata, GiornataScore, Player, PlayerPerformance, Season
 from .. import scoring
 from .formation import lineup_visible
-from .scoring import lineup_captains, lineup_io, giornata_perf_map
+from .knockout import is_final
+from .scoring import lineup_captains, lineup_io, giornata_perf_map, pending_ids
 from .voti import compute_coppa_italia_battle_royale
 
 
@@ -459,7 +460,7 @@ def _compute_groups_standings(competition):
             table_dict[f.home_id]["team"] = f.home
         if f.away:
             table_dict[f.away_id]["team"] = f.away
-        if not f.computed or not f.away:
+        if not is_final(f) or not f.away:
             continue
         h = table_dict[f.home_id]
         a = table_dict[f.away_id]
@@ -514,13 +515,14 @@ def _compute_round_robin_standings(competition):
 
     # Collect fantapunti from matchdays associated with this competition
     giornate_ids = list(fixtures.values_list("giornata_id", flat=True).distinct())
-    scores = GiornataScore.objects.filter(giornata_id__in=giornate_ids).select_related("participant")
+    scores = (GiornataScore.objects.filter(giornata_id__in=giornate_ids)
+              .exclude(giornata__status=Giornata.Status.LIVE).select_related("participant"))
     for sc in scores:
         if sc.participant_id in teams:
             teams[sc.participant_id]["total_fantapunti"] += sc.total
 
     for f in sorted(fixtures, key=lambda f: (f.giornata.number, f.id)):
-        if not f.computed or not f.away:
+        if not is_final(f) or not f.away:
             continue
         h = teams[f.home_id]
         a = teams[f.away_id]
@@ -573,7 +575,7 @@ def _compute_total_points_standings(competition):
         giornata__season=season,
         giornata__number__gte=start_g,
         giornata__number__lte=end_g,
-    ).select_related("participant", "giornata")
+    ).exclude(giornata__status=Giornata.Status.LIVE).select_related("participant", "giornata")
 
     totals = defaultdict(lambda: {"team": None, "total": Decimal("0"), "giornate_played": 0, "scores_list": []})
     if season.league:
@@ -730,6 +732,7 @@ def get_fixture_details(fixture, viewer=None, manages=False):
     season = giornata.season
     rules = scoring.effective_rules(season.rules if season else None)
     perf_map = giornata_perf_map(giornata)
+    pending = pending_ids(giornata)
     settings = (fixture.competition.settings or {}) if fixture.competition_id else {}
     try:
         home_bonus = float(settings.get("home_bonus") or 0)
@@ -752,7 +755,7 @@ def get_fixture_details(fixture, viewer=None, manages=False):
         starters, bench = lineup_io(part, giornata=giornata)
         captain_id, vice_id = lineup_captains(part, giornata)
         res = scoring.score_lineup(starters, bench, perf_map, rules,
-                                   captain_id=captain_id, vice_id=vice_id)
+                                   captain_id=captain_id, vice_id=vice_id, pending=pending)
 
         player_ids = set()
         for l in res["lines"]:
@@ -799,6 +802,8 @@ def get_fixture_details(fixture, viewer=None, manages=False):
                 "vote": float(l["vote"]) if l["vote"] is not None else None,
                 "fantavoto": float(l["fantavoto"]) if l["fantavoto"] is not None else None,
                 "has_vote": l["has_vote"],
+                "pending": l["pending"],
+                "sub_wait": bool(l["sub_wait"]),
                 "is_subbed": bool(sub_p),
                 "starter_name": starter_p.name if starter_p else "un titolare ceduto",
                 "why": why_map.get(active_p.id) if (active_p and l["has_vote"]) else None,
@@ -824,6 +829,7 @@ def get_fixture_details(fixture, viewer=None, manages=False):
                 "vote": float(b_perf.get("vote")) if b_perf.get("vote") is not None else None,
                 "fantavoto": float(b_fv) if b_fv is not None else None,
                 "has_vote": b_has,
+                "pending": not b_has and b["id"] in pending,
                 "subbed_in": b["id"] in subbed_in_pids,
                 "why": why_map.get(bp.id) if b_has else None,
                 "goals": b_perf.get("goals", 0),

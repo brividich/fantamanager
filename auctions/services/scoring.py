@@ -1,10 +1,12 @@
 """Season play: scoring a giornata and resolving fixtures."""
 from decimal import Decimal, InvalidOperation
 
+from django.db.models import Count
 from django.utils import timezone
 
 from .. import scoring
 from ..models import Giornata, GiornataScore, Participant, Player, PlayerPerformance
+from ..providers.importers import _same_team
 from .formation import (_is_mantra, _module_slots, _ordered_bench, _owned, _saved_lineup,
                         _slot_role_class, _vacant_slots, is_editable, lock_formations)
 
@@ -67,6 +69,45 @@ def giornata_perf_map(giornata):
             for pp in PlayerPerformance.objects.filter(giornata=giornata)}
 
 
+def _clubs(names, known):
+    """Quali di ``names`` (nomi di club, scritti anche in modi diversi) sono in ``known``."""
+    return {n for n in names if any(_same_team(n, k) for k in known)}
+
+
+def _played_clubs(giornata):
+    """I club che hanno almeno un voto nella giornata: hanno giocato."""
+    return set(PlayerPerformance.objects.filter(giornata=giornata, vote__isnull=False)
+               .exclude(player__team="").values_list("player__team", flat=True))
+
+
+def pending_ids(giornata):
+    """Chi deve ancora giocare: a giornata in corso, i giocatori dei club senza
+    neanche un voto. Vuoto per ogni altra giornata."""
+    if giornata is None or giornata.status != Giornata.Status.LIVE:
+        return frozenset()
+    pool = Player.objects.exclude(team="")
+    if giornata.season_id and giornata.season.league_id:
+        pool = pool.filter(league_id=giornata.season.league_id)
+    rows = list(pool.values_list("id", "team"))
+    done = _clubs({t for _pk, t in rows}, _played_clubs(giornata))
+    return frozenset(pk for pk, team in rows if team not in done)
+
+
+# Con meno giocatori nel listone un club non è di Serie A (o la lega ha un
+# listone parziale): non si aspetta la sua partita.
+CLUB_MIN_PLAYERS = 11
+
+
+def clubs_to_play(giornata):
+    """I club di Serie A del listone della lega ancora senza voti nella giornata."""
+    if not giornata.season_id or not giornata.season.league_id:
+        return []
+    counts = (Player.objects.filter(league_id=giornata.season.league_id, in_listone=True).exclude(team="")
+              .order_by().values_list("team").annotate(n=Count("id")))
+    clubs = {team for team, n in counts if n >= CLUB_MIN_PLAYERS}
+    return sorted(clubs - _clubs(clubs, _played_clubs(giornata)))
+
+
 def _serialisable_lines(res):
     """JSON-safe breakdown (Decimals → float) for GiornataScore.breakdown."""
     def f(v):
@@ -79,18 +120,20 @@ def _serialisable_lines(res):
         "lines": [{
             "id": l["id"], "role": l["role"], "vote": f(l["vote"]),
             "fantavoto": f(l["fantavoto"]), "has_vote": l["has_vote"], "sub_in": l["sub_in"],
+            **({"pending": True} if l["pending"] or l["sub_wait"] else {}),
         } for l in res["lines"]],
     }
 
 
-def score_participant_giornata(participant, giornata, *, persist=True):
+def score_participant_giornata(participant, giornata, *, persist=True, pending=None):
     """Score one manager for a giornata from their saved lineup + the giornata's
     performances. Returns the engine result; persists a GiornataScore when asked."""
     starters, bench = lineup_io(participant, giornata=giornata)
     rules = (giornata.season.rules or {}) if giornata.season_id else {}
     captain_id, vice_id = lineup_captains(participant, giornata)
     res = scoring.score_lineup(starters, bench, giornata_perf_map(giornata), rules,
-                               captain_id=captain_id, vice_id=vice_id)
+                               captain_id=captain_id, vice_id=vice_id,
+                               pending=pending_ids(giornata) if pending is None else pending)
     if persist:
         GiornataScore.objects.update_or_create(
             giornata=giornata, participant=participant,
@@ -111,11 +154,8 @@ def compute_giornata(giornata, mark_scored: bool = True):
     league = giornata.season.league if giornata.season_id else None
     teams = Participant.objects.filter(is_active=True)
     teams = teams.filter(league=league) if league is not None else teams.filter(league__isnull=True)
-    for p in teams:
-        score_participant_giornata(p, giornata, persist=True)
-
-    _resolve_fixtures(giornata)
-
+    # Lo stato prima dei conti: a giornata in corso chi deve giocare non si
+    # sostituisce, le classifiche aspettano e le coppe non avanzano.
     if mark_scored:
         giornata.status = Giornata.Status.SCORED
         giornata.scored_at = timezone.now()
@@ -123,6 +163,11 @@ def compute_giornata(giornata, mark_scored: bool = True):
     elif giornata.status != Giornata.Status.SCORED:
         giornata.status = Giornata.Status.LIVE
         giornata.save(update_fields=["status"])
+
+    pending = pending_ids(giornata)
+    for p in teams:
+        score_participant_giornata(p, giornata, persist=True, pending=pending)
+    _resolve_fixtures(giornata)
 
     return list(GiornataScore.objects.filter(giornata=giornata)
                 .select_related("participant").order_by("-total"))
@@ -164,7 +209,7 @@ def _resolve_fixtures(giornata):
 
     # Cups move on: a round just completed draws the next one. A round that
     # lands on a giornata already scored gets its results straight away.
-    if giornata.season_id:
+    if giornata.season_id and giornata.status != Giornata.Status.LIVE:
         from .knockout import advance_season_cups
         drawn = advance_season_cups(giornata.season)
         for later in {fx.giornata for fx in drawn if fx.giornata_id != giornata.id}:

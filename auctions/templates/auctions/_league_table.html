@@ -1,4 +1,4 @@
-{% comment %}
+{% load fm_calcio %}{% comment %}
 Classifica del campionato: punti e ultime sei partite. La stessa in Home, Lega
 (app) e Competizioni (console). Parametri: ``rows`` (standings di
 ``compute_competition_standings``), ``kind`` («table» scontri diretti, «points»
@@ -26,7 +26,7 @@ Le colonne seguono la larghezza del riquadro, non della finestra.
         <td><span class="fc-form">{% for r in row.form %}{% if r == "V" %}<b>V</b>{% else %}<span>{{ r }}</span>{% endif %} {% empty %}–{% endfor %}</span></td>
         <td class="pt">{{ row.points }}</td>
         {% else %}
-        <td>{{ row.giornate_played }}</td><td class="pt">{{ row.total|floatformat:1 }}</td>
+        <td>{{ row.giornate_played }}</td><td class="pt">{{ row.total|punti }}</td>
         {% endif %}
     </tr>
     {% empty %}

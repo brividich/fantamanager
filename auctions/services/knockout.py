@@ -19,8 +19,9 @@ from collections import OrderedDict
 from decimal import Decimal
 
 from django.db import transaction
+from django.db.models import Q
 
-from ..models import Competition, Fixture
+from ..models import Competition, Fixture, Giornata
 
 LEG_SUFFIXES = (" (Andata)", " (Ritorno)")
 STAGE_NAMES = {2: "Finale", 4: "Semifinale", 8: "Quarti di finale", 16: "Ottavi di finale",
@@ -43,6 +44,11 @@ def _rounds(competition):
                .exclude(stage__startswith="Girone").order_by("giornata__number", "id")):
         rounds.setdefault(_base_stage(fx.stage), []).append(fx)
     return list(rounds.items())
+
+
+def is_final(fx):
+    """La partita ha un risultato definitivo (la giornata non è più in corso)."""
+    return fx.computed and fx.giornata.status != Giornata.Status.LIVE
 
 
 def _ties(fixtures):
@@ -105,7 +111,7 @@ def _group_semifinals(competition):
 
     groups = competition.fixtures.filter(stage__startswith="Girone")
     end = (competition.settings or {}).get("end_giornata")
-    if not end or not groups.exists() or groups.filter(computed=False).exists():
+    if not end or not groups.exists() or groups.filter(Q(computed=False) | Q(giornata__status=Giornata.Status.LIVE)).exists():
         return None
     tables = _compute_groups_standings(competition)["groups"]
     a, b = tables.get("Girone A", []), tables.get("Girone B", [])
@@ -142,7 +148,7 @@ def advance_knockout(competition):
             Fixture.objects.filter(pk__in=[fx.pk for fx in last]).delete()
             return _draw(competition, expected, max(fx.giornata.number for fx in prev))
         return []
-    if not all(fx.computed for fx in last):
+    if not all(is_final(fx) for fx in last):
         return []
 
     winners = _winners(last, tiebreak)

@@ -71,7 +71,7 @@ def suggested_order(competition):
         rounds = knockout._rounds(competition)
         order = []
         for _stage, fixtures in reversed(rounds):
-            if not all(fx.computed for fx in fixtures):
+            if not all(knockout.is_final(fx) for fx in fixtures):
                 if order:
                     break
                 continue

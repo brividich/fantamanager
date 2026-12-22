@@ -7,6 +7,7 @@ sigla del listone); un club sconosciuto ha la maglia grigia.
 ``{% divisa_maglia team %}``: la maglia della squadra coi suoi colori.
 """
 from django import template
+from django.template.defaultfilters import floatformat
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
@@ -57,6 +58,16 @@ def kit_for(club):
         return next((k for c, k in KITS.items() if c.startswith(name)), _NO_KIT)
     words = set(name.split())
     return next((k for c, k in KITS.items() if c in words), _NO_KIT)
+
+
+@register.filter
+def punti(value):
+    """Un voto o un totale: un decimale (6,5), due se è al quarto (6,25)."""
+    try:
+        quarter = round(float(value) * 100) % 10
+    except (TypeError, ValueError):
+        return ""
+    return floatformat(value, 2 if quarter else 1)
 
 
 @register.simple_tag

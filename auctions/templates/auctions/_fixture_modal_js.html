@@ -15,7 +15,8 @@ diventa una classe CSS solo se è P/D/C/A.
 
     function fixNum(x, digits) {
         const n = Number(x);
-        return Number.isFinite(n) ? n.toFixed(digits) : '—';
+        // Un voto al quarto di punto (6,25) tiene i suoi due decimali.
+        return Number.isFinite(n) ? n.toFixed(Math.round(n * 100) % 10 ? 2 : digits) : '—';
     }
 
     function openFixtureDetailModal(fixtureId) {
@@ -160,7 +161,7 @@ diventa una classe CSS solo se è P/D/C/A.
         }
 
         cont.innerHTML = players.map(p => {
-            const voteStr = p.has_vote && p.vote != null ? fmEsc(fixNum(p.vote, 1)) : '<span style="color:var(--muted);font-size:13px;">s.v.</span>';
+            const voteStr = p.has_vote && p.vote != null ? fmEsc(fixNum(p.vote, 1)) : '<span style="color:var(--muted);font-size:13px;">' + (p.pending ? 'da giocare' : 's.v.') + '</span>';
             const fvStr = p.has_vote && p.fantavoto != null ? 'FV: ' + fmEsc(fixNum(p.fantavoto, 1)) : '';
             const role = fmRole(p.role);
             const roleCls = 'role-badge' + (role ? ' role-' + role : '');
