@@ -34,6 +34,15 @@ Prima versione numerata (prima l'etichetta era 1.2.0, senza rilasci).
   partite) e i premi di giornata.
 - Formazione a figurine: un tocco su chi esce e uno su chi entra; il tasto
   Salva resta sempre in vista e avvisa se ci sono modifiche non salvate.
+- Contratti: i tre momenti dell'anno in alto, le squadre da aprire e i giocatori
+  come figurine con la scadenza e il dado da tirare.
+- Impostazioni lega con l'indice a lato; Stagione a tre passi; Importa a passi
+  numerati; Riepilogo con i file da scaricare in cima.
+- Asta live: la regia ha il giocatore in grande a sinistra e squadre, attività e
+  annunci a destra; nella pagina delle offerte ogni tasto dice a quanto si
+  arriva («+2, a 28 FM»).
+- Supervisor con il suo menu a sinistra e gli utenti in un elenco leggibile
+  anche dal telefono.
 - «Nuova asta» nella console: i dati della lega scelta compaiono di nuovo
   appena si apre la pagina.
 

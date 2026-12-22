@@ -385,6 +385,16 @@ disegno, insieme al colore della barra del telefono.
   carattere è Barlow (`static/fonts/`, serviti dal sito). Veli dell'accento:
   `rgba(var(--fm-accent-rgb), a)`. Una barra di schede nuova entra nell'elenco
   di «Schede» in `calcio.css`.
+- Una pagina di gestione usa i pezzi `pn-*` di `calcio.css` (passi `pn-steps`,
+  passi numerati `pn-num`, riga di campi `pn-line`, tasti `pn-acts`, parti
+  secondarie in `details.pn-more`) e le righe `fc-rows`: niente stili suoi nella
+  pagina.
+- Il Supervisor ha la sua colonna (`_supervisor_head.html`, voce accesa da
+  `sup_tab`); il menu ☰ di console e Supervisor è `_menu_js.html`.
+- La regia dell'asta (`admin_dashboard.html`) è a due colonne: lotto
+  (`dashboard/_live_board.html`), comandi (`_live_controls.html`) e prossimi
+  (`_live_next.html`) a sinistra, `_live_side.html` a destra. La maglia del
+  lotto arriva nello stato (`player.kit`) e si disegna con `fmKit` (`base.html`).
 - Restano fuori dal tema le stampe (fondo bianco loro), le email, il
   maxischermo (`data-theme-fixed="dark"`, token suoi in `body.role-tv`) e l'erba del campo della formazione.
 

@@ -21,18 +21,18 @@
     <div class="howto-body">
         Questa è la <b>regia</b>: da qui conduci l'asta in diretta.
         <ol>
-            <li>In alto scegli la <b>lega</b> e l'<b>asta</b>; la barra blu apre l'accesso da internet per chi non è sul
+            <li>In alto scegli la <b>lega</b> e l'<b>asta</b>; la barra <b>Accesso remoto</b> apre l'accesso da internet per chi non è sul
                 tuo wifi.</li>
-            <li>I <b>controlli</b> sotto la card avviano, mettono in pausa, riprendono o terminano il lotto. Il timer
+            <li>I <b>comandi</b> sotto il giocatore avviano, mettono in pausa, riprendono o terminano il lotto. Il timer
                 parte alla prima offerta.</li>
             <li>Metti i giocatori all'asta secondo la modalità: <b>A chiamata</b> cerchi in <b>Prossimo giocatore</b> e
                 premi Chiama; <b>Continua</b>/<b>Manuale</b> costruisci la coda e la fai scorrere.</li>
             <li><b>Classifica squadre</b> e <b>Attività live</b> seguono crediti e rilanci in tempo reale.</li>
-            <li>Più in basso, in <b>Gestione squadre</b>, gestisci rose, inviti QR, crediti.</li>
+            <li>Più in basso, in <b>Partecipanti all'asta</b>, gestisci rose, inviti QR, crediti.</li>
         </ol>
         <div class="tip"><svg class="ic">
                 <use href="#i-bulb" />
-            </svg> <b>Altro → Apri maxischermo</b> proietta la sala · <b>Salva sessione</b> crea un'istantanea ·
+            </svg> <b>Maxischermo</b> proietta la sala · <b>Salva sessione</b> crea un'istantanea ·
             <b>Impostazioni</b> cambia timer, rilanci e regole.
         </div>
     </div>
@@ -65,11 +65,17 @@ the price and the clock in sight — tap it to go back.
 {% endif %}
 
 {% if selected %}
+{% include "auctions/dashboard/_live_tools.html" %}
+<div class="lv">
+<div class="lv-main">
 {% include "auctions/dashboard/_live_board.html" %}
-
 {% include "auctions/dashboard/_live_controls.html" %}
-
-{% include "auctions/dashboard/_live_bottom.html" %}
+{% include "auctions/dashboard/_live_next.html" %}
+</div>
+<aside class="lv-side">
+{% include "auctions/dashboard/_live_side.html" %}
+</aside>
+</div>
 
 {% include "auctions/dashboard/_live_log.html" %}
 {% include "auctions/dashboard/_live_participants.html" %}

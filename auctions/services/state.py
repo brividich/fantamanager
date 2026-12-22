@@ -109,6 +109,7 @@ def _ticker_warning(auction):
 
 
 def serialize_state(auction, now=None):
+    from ..templatetags.fm_calcio import maglia   # qui: quel modulo importa i servizi
     now = now or timezone.now()
     best = auction.best_bid
     best_logo = None
@@ -181,6 +182,7 @@ def serialize_state(auction, now=None):
             "role": player.role, "team": player.team,
             "initial_price": str(player.price_for(auction.league)),
             "photo_url": player.photo_url or "",
+            "kit": str(maglia(player.team)),  # la maglia del club, SVG disegnato dal sito
             "audio_url": player.audio_url,
             # I ruoli Mantra, già pronti da disegnare come badge separati.
             # Lista vuota in Classic: le pagine non mostrano nulla in più.

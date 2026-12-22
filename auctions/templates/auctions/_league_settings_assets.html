@@ -41,7 +41,7 @@ salvate». window.fmLeagueEditor.dirty: i form con modifiche da salvare.
     .sw i { position: absolute; inset: 0; border-radius: 999px; background: rgba(var(--fm-tint-rgb),.12); transition: background .15s; }
     .sw i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
     .sw input:checked + i { background: var(--fm-primary); }
-    .sw input:checked + i::after { transform: translateX(18px); }
+    .sw input:checked + i::after { transform: translateX(18px); background: var(--fm-on-accent); }
     .sw input:focus-visible + i { outline: 2px solid var(--fm-primary-light); outline-offset: 2px; }
     .sw input:disabled + i { opacity: .5; }
 

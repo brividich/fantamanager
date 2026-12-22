@@ -1,4 +1,4 @@
-<!-- ══════════════════════════════ 6. PARTECIPANTI ALL'ASTA ─────────────── -->
+{% load fm_calcio %}<!-- ══════════════════════════════ 6. PARTECIPANTI ALL'ASTA ─────────────── -->
 <div class="fm-card" data-msec="squadre" style="margin-bottom:14px">
     <div class="fm-section-title"><svg class="ic">
             <use href="#i-users" />
@@ -15,7 +15,7 @@
                 {% if p.logo %}
                 <img class="team-crest lg" src="{{ p.logo.url }}" alt="{{ p.display_name }}">
                 {% else %}
-                <span class="team-crest is-initials lg">{{ p.display_name|slice:":2"|upper }}</span>
+                {% divisa_maglia p %}
                 {% endif %}
                 <div style="min-width:0;flex:1 1 auto">
                     <div class="team-nm" style="font-size:14px">{{ p.display_name }}</div>
@@ -39,16 +39,10 @@
 
             <div class="team-actions">
                 <button class="fm-btn fm-btn-secondary fm-btn-sm" title="Gestisci rosa / svincoli"
-                    onclick="openRoster({{ p.id }}, '{{ p.display_name|escapejs }}')">
-                    <svg class="ic">
-                        <use href="#i-users" />
-                    </svg> Rosa</button>
+                    onclick="openRoster({{ p.id }}, '{{ p.display_name|escapejs }}')">Rosa</button>
                 <button class="fm-btn fm-btn-secondary fm-btn-sm" title="Invita squadra (QR)"
-                    onclick="openInvite({{ p.id }}, '{{ p.display_name|escapejs }}', '{{ p.join_url|escapejs }}', '{{ p.lan_join_url|escapejs }}')">
-                    <svg class="ic">
-                        <use href="#i-scan" />
-                    </svg> Invita</button>
-                <button class="fm-btn fm-btn-ghost fm-btn-sm"
+                    onclick="openInvite({{ p.id }}, '{{ p.display_name|escapejs }}', '{{ p.join_url|escapejs }}', '{{ p.lan_join_url|escapejs }}')">Invita</button>
+                <button class="fm-btn fm-btn-secondary fm-btn-sm"
                     onclick="openEditParticipant({{ p.id }}, '{{ p.display_name|escapejs }}', '{{ p.access_code|escapejs }}', {{ p.credits }}, {{ p.is_active|yesno:'1,0' }})">
                     Modifica</button>
                 <button class="fm-btn fm-btn-danger fm-btn-sm" title="Elimina squadra"

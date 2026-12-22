@@ -648,7 +648,7 @@ class SetupWizardTests(TestCase):
                                          status=Auction.Status.READY)
         body = self.client.get(f"/admin-auction/?auction={auction.id}").content.decode()
         self.assertIn("Accesso da internet", body)
-        self.assertIn("Gestione squadre", body)
+        self.assertIn("Partecipanti all'asta", body)
 
 
 class WatchlistTests(TestCase):
@@ -740,7 +740,7 @@ class WatchlistTests(TestCase):
         resp = self.client.get(f"/bid/{self.auction.id}/")
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "I miei obiettivi")
-        self.assertContains(resp, "Max su questo")
+        self.assertContains(resp, "al massimo su questo")
 
     def test_bid_page_exposes_watch_max_prices_for_the_live_target_chip(self):
         """The "sopra/sotto il tuo obiettivo" chip (bid.html) needs each

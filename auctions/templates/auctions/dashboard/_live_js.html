@@ -129,6 +129,7 @@
         const $bp = document.getElementById("block-player");
         if ($bp) {
             const prevName = $bp.dataset.player || "";
+            fmKit(document.getElementById("lot-kit"), s.player ? s.player.kit : "");
             if (s.player) {
                 const base = (s.player.initial_price != null)
                     ? `Base d'asta ${Math.round(s.player.initial_price)} FM` : "";
@@ -781,12 +782,10 @@
         row.className = "act-row is-new";
         row.innerHTML =
             `<span class="act-t">${d.toLocaleTimeString("it-IT")}</span>` +
-            `<span class="team-crest is-initials sm"></span>` +
             `<span class="act-w"></span>` +
             `<span class="act-a">rilancia a</span>` +
             `<span class="act-amt">${fmEsc(money(bid.amount))} FM</span>`;
         row.querySelector(".act-w").textContent = bid.participant;
-        row.querySelector(".team-crest").textContent = (bid.participant || "").slice(0, 2).toUpperCase();
         list.prepend(row);
         while (list.children.length > 30) list.lastElementChild.remove();
         // Short highlight on the bid box — a new rilancio has to be felt.

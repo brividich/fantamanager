@@ -10,7 +10,7 @@ salvataggio finché non si preme «Salva»). Solo superuser.
 {% block wrapclass %}wrap-wide{% endblock %}
 
 {% block content %}
-{% include "auctions/_console_head.html" %}
+{% include "auctions/_supervisor_head.html" with sup_tab="algo" %}
 <style>
     .va { --va-up: var(--fm-success); --va-down: var(--fm-danger); --va-old: rgba(170,187,208,.38); }
     .va [hidden] { display:none !important; }

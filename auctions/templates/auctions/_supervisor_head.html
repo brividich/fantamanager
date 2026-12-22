@@ -1,0 +1,40 @@
+{% comment %}
+Menu del Supervisor: la stessa colonna verde della console, con le sue sezioni.
+In supervisor.html e supervisor_algo.html. Contesto: sup_tab (la sezione aperta).
+{% endcomment %}<div class="fm-chrome" id="fm-chrome">
+<header class="fm-topbar">
+    <button type="button" class="fm-menu-btn" aria-controls="fm-chrome" aria-expanded="false" aria-label="Apri il menu" onclick="fmToggleMenu()">
+        <svg class="ic ic-open"><use href="#i-menu"/></svg><svg class="ic ic-close"><use href="#i-x"/></svg>
+    </button>
+    <div class="fm-topbar-title">Master Supervisor<small>Tutta la piattaforma</small></div>
+</header>
+<div class="fm-rail">
+<div class="fm-rail-top">
+    <a class="fm-rail-name" href="{% url 'supervisor_dashboard' %}">Master Supervisor<small>Utenti, leghe e server di tutta la piattaforma</small></a>
+</div>
+<nav class="fm-nav" aria-label="Sezioni del Supervisor">
+    <h2>La piattaforma</h2>
+    <a class="fm-nav-link{% if sup_tab == 'health' %} is-active{% endif %}" href="{% url 'supervisor_dashboard' %}?tab=health"{% if sup_tab == 'health' %} aria-current="page"{% endif %}>Il server</a>
+    <a class="fm-nav-link{% if sup_tab == 'users' %} is-active{% endif %}" href="{% url 'supervisor_dashboard' %}?tab=users"{% if sup_tab == 'users' %} aria-current="page"{% endif %}>Utenti{% if users %}<em class="n">{{ users|length }}</em>{% endif %}</a>
+    <a class="fm-nav-link{% if sup_tab == 'leagues' %} is-active{% endif %}" href="{% url 'supervisor_dashboard' %}?tab=leagues"{% if sup_tab == 'leagues' %} aria-current="page"{% endif %}>Leghe{% if tab and leagues %}<em class="n">{{ leagues|length }}</em>{% endif %}</a>
+    <a class="fm-nav-link{% if sup_tab == 'reports' %} is-active{% endif %}" href="{% url 'supervisor_dashboard' %}?tab=reports"{% if sup_tab == 'reports' %} aria-current="page"{% endif %}>Copie e manutenzione</a>
+    <h2>I servizi</h2>
+    <a class="fm-nav-link{% if sup_tab == 'mail' %} is-active{% endif %}" href="{% url 'supervisor_dashboard' %}?tab=mail"{% if sup_tab == 'mail' %} aria-current="page"{% endif %}>Posta{% if mail_cfg.enabled and not mail_ready %}<em>da finire</em>{% endif %}</a>
+    <a class="fm-nav-link{% if sup_tab == 'live_sync' %} is-active{% endif %}" href="{% url 'supervisor_dashboard' %}?tab=live_sync"{% if sup_tab == 'live_sync' %} aria-current="page"{% endif %}>Voti live</a>
+    <a class="fm-nav-link{% if sup_tab == 'algo' %} is-active{% endif %}" href="{% url 'supervisor_algo' %}"{% if sup_tab == 'algo' %} aria-current="page"{% endif %}>Voto algoritmico</a>
+    <h2>Controllo</h2>
+    <a class="fm-nav-link{% if sup_tab == 'logs' %} is-active{% endif %}" href="{% url 'supervisor_dashboard' %}?tab=logs"{% if sup_tab == 'logs' %} aria-current="page"{% endif %}>Log</a>
+    <a class="fm-nav-link{% if sup_tab == 'audit' %} is-active{% endif %}" href="{% url 'supervisor_dashboard' %}?tab=audit"{% if sup_tab == 'audit' %} aria-current="page"{% endif %}>Registro privacy</a>
+    <a class="fm-nav-link{% if sup_tab == 'prove' %} is-active{% endif %}" href="{% url 'supervisor_dashboard' %}?tab=prove"{% if sup_tab == 'prove' %} aria-current="page"{% endif %}>Prove dei mercati</a>
+</nav>
+<div class="fm-user">
+    <a class="fm-rail-app" href="{% url 'dashboard_hub' %}">Console delle leghe</a>
+    <a href="{% url 'account' %}">{{ request.user.username }}<small>Il mio account</small></a>
+    <div class="fm-onerow">
+        <button type="button" data-fm-theme-toggle>Cambia tema</button>
+        <a href="{% url 'logout' %}">Esci</a>
+    </div>
+</div>
+</div>
+</div>
+{% include "auctions/_menu_js.html" %}

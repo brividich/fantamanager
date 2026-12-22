@@ -1,4 +1,5 @@
 {% extends "auctions/base.html" %}
+{% load fm_calcio %}
 {% block title %}{{ auction.title }} — Offerte{% endblock %}
 {% block bodyclass %}role-player{% endblock %}
 {# Asta dal vivo: niente avvisi in cima alla pagina delle offerte (stanno nelle altre pagine). #}
@@ -7,85 +8,6 @@
 
 {% block content %}
 <style>
-    /* ---- Participant view ------------------------------------------------ */
-    .p-shell {
-        max-width: 440px; margin: 0 auto;
-        border-radius: 28px; overflow: hidden;
-        border: 1px solid rgba(var(--fm-tint-rgb),.10);
-        box-shadow: 0 32px 80px rgba(0,0,0,.65);
-    }
-    .p-header {
-        position: relative;
-        background: linear-gradient(180deg, rgba(var(--fm-navy-rgb),.92), rgba(var(--fm-navy-rgb),.98));
-        padding: 18px 20px;
-        border-bottom: 1px solid rgba(255,255,255,.08);
-    }
-    .p-header::before {
-        content: "";
-        position: absolute; inset: 0;
-        background: radial-gradient(circle at top left, rgba(var(--fm-accent-rgb),.28), transparent 42%);
-        pointer-events: none;
-    }
-    .p-header-row {
-        position: relative;
-        display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .p-body { background: rgba(var(--fm-navy-rgb),.97); padding: 16px; }
-    .p-body > * + * { margin-top: 12px; }
-
-    /* 2-col grid: timer + price */
-    .p-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    /* Best bidder card */
-    .p-best {
-        display: flex; align-items: center; justify-content: center; gap: 14px;
-        padding: 16px;
-    }
-    .p-best-logo {
-        width: 52px; height: 52px; border-radius: 10px; object-fit: cover;
-        border: 1px solid rgba(var(--fm-tint-rgb),.15); flex-shrink: 0;
-    }
-    .p-best-placeholder {
-        width: 52px; height: 52px; border-radius: 10px;
-        background: rgba(var(--fm-tint-rgb),.06); border: 1px solid rgba(var(--fm-tint-rgb),.10);
-        display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0;
-    }
-    .bp-ava {
-        width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
-        display: flex; align-items: center; justify-content: center;
-        font-family: var(--display); font-weight: 900; font-size: 22px; color: var(--fm-strong);
-        background: var(--fm-surface); border: 3px solid var(--accent, var(--fm-sky));
-    }
-    .bp-ava img { width: 100%; height: 100%; object-fit: cover; }
-    .bp-ava.role-P{border-color:var(--fm-amber-500)}.bp-ava.role-D{border-color:var(--fm-sky-400)}
-    .bp-ava.role-C{border-color:var(--fm-sky)}.bp-ava.role-A{border-color:var(--fm-rose-400)}
-    /* Season stats: a tile grid, not pills — on a phone the number has to be
-       readable at arm's length while the timer runs. Fantamedia is the figure
-       a bid hangs on, so it takes a double-width tile at the head of the grid. */
-    .bp-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(62px,1fr));
-        gap:6px; margin:2px 0 12px; }
-    .bp-stats:empty { display:none; }
-    .bp-stats .stat {
-        display:flex; flex-direction:column; align-items:center; justify-content:center;
-        gap:3px; padding:9px 6px 8px; border-radius:11px;
-        background:rgba(var(--fm-tint-rgb),.05); border:1px solid rgba(var(--fm-tint-rgb),.10);
-    }
-    .bp-stats .stat b { font-family:var(--display); font-weight:800; font-size:20px; line-height:1; }
-    .bp-stats .stat span { color:var(--muted); font-size:13px; font-weight:700;
-        text-transform:uppercase; letter-spacing:.07em; text-align:center; }
-    .bp-stats .stat.key { grid-column:span 2;
-        background:rgba(var(--fm-accent-rgb),.12); border-color:rgba(var(--fm-accent-rgb),.32); }
-    .bp-stats .stat.key b { color:var(--accent, var(--fm-sky)); font-size:27px; }
-    .bp-stats .stat.key span { color:var(--accent, var(--fm-sky)); opacity:.85; }
-    /* Live reactions */
-    .react-bar { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:2px 0 2px; }
-    .react-bar button {
-        font-size:22px; line-height:1; padding:8px 12px; border-radius:14px; cursor:pointer;
-        background:rgba(var(--fm-tint-rgb),.05); border:1px solid rgba(var(--fm-tint-rgb),.10);
-        transition:transform .08s ease, background .15s ease;
-    }
-    .react-bar button:hover { background:rgba(var(--fm-tint-rgb),.10); }
-    .react-bar button:active { transform:scale(.86); }
     .react-layer { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:60; }
     .react-float { position:absolute; bottom:96px; font-size:34px; will-change:transform,opacity;
         animation:reactUp 2.1s ease-out forwards; }
@@ -99,320 +21,91 @@
         padding: max(14px, env(safe-area-inset-top)) 18px 14px;
         text-align:center; font-family:var(--display); font-weight:800;
         font-size:16px; color:var(--fm-on-accent); background:var(--accent);
-        box-shadow:0 6px 24px rgba(0,0,0,.4); animation:annDrop .3s ease-out;
+        animation:annDrop .3s ease-out;
     }
     .announce-banner.call { background:var(--fm-rose-500); color:#fff; }
     @keyframes annDrop { from { transform:translateY(-100%); } to { transform:translateY(0); } }
-    /* Budget/slot planner */
-    .planner { display:flex; gap:6px; align-items:stretch; margin:-4px 0 12px; }
-    .pl-role { flex:1; display:flex; flex-direction:column; align-items:center; gap:1px; padding:7px 4px;
-        border-radius:10px; background:rgba(var(--fm-tint-rgb),.04); border:1px solid rgba(var(--fm-tint-rgb),.08); }
-    .pl-role.full { opacity:.45; }
-    .pl-role .pl-r { font-family:var(--display); font-weight:900; font-size:13px; }
-    .pl-role.role-P .pl-r{color:var(--fm-amber-500)}.pl-role.role-D .pl-r{color:var(--fm-sky-400)}
-    .pl-role.role-C .pl-r{color:var(--fm-sky)}.pl-role.role-A .pl-r{color:var(--fm-rose-400)}
-    /* Mantra: un solo tetto per tutti i giocatori di movimento. Verde, per non
-       somigliare a nessuno dei tre reparti classici che sostituisce. */
-    .pl-role.role-X .pl-r{color:var(--fm-green-400)}
-    /* Ruoli Mantra del giocatore all'asta: chip accanto al nome, cosi' sai
-       subito se copre lo slot che ti manca davvero. */
-    .bp-mroles { display:flex; gap:4px; flex-wrap:wrap; margin-top:4px; }
-    .bp-mrole { font-size:13px; font-weight:900; letter-spacing:.06em; text-transform:uppercase;
-                padding:2px 6px; border-radius:5px; background:rgba(var(--fm-accent-rgb),.16);
-                color:var(--fm-sky-200); border:1px solid rgba(var(--fm-accent-rgb),.3); }
-    .pl-role .pl-n { font-size:13px; font-weight:700; color:var(--muted); }
-    .pl-max { flex:1.4; display:flex; flex-direction:column; align-items:center; justify-content:center;
-        border-radius:10px; background:rgba(var(--fm-accent-rgb),.10); border:1px solid rgba(var(--fm-accent-rgb),.25); }
-    .pl-max .pl-lbl { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:800; }
-    .pl-max .pl-v { font-family:var(--display); font-weight:900; font-size:18px; color:var(--accent,var(--fm-sky)); }
-    .pl-max .pl-v small { font-size:13px; color:var(--muted); }
-    /* Watch star + objective highlight */
-    .watch-star { position:absolute; top:8px; right:10px; background:none; border:none; cursor:pointer;
-        font-size:24px; line-height:1; color:var(--muted); transition:transform .1s ease; }
-    .watch-star.on { color:var(--fm-yellow-400); }
-    .watch-star:active { transform:scale(.8); }
-    #block-player-wrap.objective { border:1px solid rgba(250,204,21,.5); box-shadow:0 0 22px rgba(250,204,21,.25); }
-    /* Watchlist items + search results */
-    .watch-item, .wr-row { display:flex; align-items:center; gap:8px; padding:7px 2px;
-        border-bottom:1px solid rgba(var(--fm-tint-rgb),.05); }
-    .wi-name, .wr-name { flex:1; min-width:0; font-weight:600; font-size:14px; white-space:nowrap;
-        overflow:hidden; text-overflow:ellipsis; }
-    .wi-name small, .wr-name small { display:block; font-size:13px; color:var(--muted); }
-    .wi-max { width:66px; padding:6px 8px; font-size:13px; text-align:right; border-radius:8px;
-        background:rgba(var(--fm-tint-rgb),.05); border:1px solid rgba(var(--fm-tint-rgb),.12); color:var(--ink); }
-    .wi-del { background:none; border:none; color:var(--muted); cursor:pointer; font-size:15px; padding:4px 6px; }
-    .wr-add { background:rgba(var(--fm-accent-rgb),.14); border:1px solid rgba(var(--fm-accent-rgb),.3); color:var(--accent,var(--fm-sky));
-        border-radius:8px; padding:6px 10px; font-weight:800; cursor:pointer; font-size:13px; }
-    #watch-results:not(:empty) { margin-bottom:8px; padding-bottom:6px; border-bottom:1px dashed rgba(var(--fm-tint-rgb),.12); }
-    .p-best-info { text-align: left; }
-    .p-best-label { font-size: 13px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
-    .p-best-name { font-family: var(--display); font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.03em; color: var(--fm-strong); margin-top: 2px; }
-    .p-best-badge {
-        display: inline-block; margin-top: 5px;
-        background: rgba(var(--fm-accent-rgb),.20); color: var(--gold); border-radius: 7px;
-        padding: 3px 10px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em;
-    }
 
-    /* WebSocket indicator */
-    .ws-indicator {
-        display: inline-flex; align-items: center; gap: 5px;
-        padding: 4px 10px; border-radius: 6px; font-size: 13px;
-        font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
-        border: 1px solid; transition: background .3s, border-color .3s, color .3s;
-    }
-    .ws-indicator .ws-dot {
-        width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
-        transition: background .3s;
-    }
-    .ws-indicator.ws-open {
-        background: rgba(var(--fm-accent-rgb),.12); border-color: rgba(var(--fm-accent-rgb),.40); color: var(--live);
-    }
-    .ws-indicator.ws-open .ws-dot {
-        background: var(--live);
-        box-shadow: 0 0 6px var(--live);
-        animation: wsPulse 1.8s ease-in-out infinite;
-    }
-    .ws-indicator.ws-connecting {
-        background: rgba(253,224,71,.10); border-color: rgba(253,224,71,.35); color: var(--paused);
-    }
-    .ws-indicator.ws-connecting .ws-dot {
-        background: var(--paused);
-        animation: wsBlink .7s ease-in-out infinite;
-    }
-    .ws-indicator.ws-closed {
-        background: rgba(248,113,113,.12); border-color: rgba(248,113,113,.38); color: var(--closed);
-    }
-    .ws-indicator.ws-closed .ws-dot { background: var(--closed); }
-    @keyframes wsPulse { 0%,100% { opacity:1; } 50% { opacity:.35; } }
-    @keyframes wsBlink  { 0%,100% { opacity:1; } 50% { opacity:.2;  } }
+    /* ---- Pagina delle offerte: la testata coi colori della squadra, il lotto
+       come una figurina grande, i tasti sotto il pollice (telefono) o fermi a
+       destra (da 900px). Le parti in comune con la regia (.lo) sono in calcio.css. */
+    .wrap.bid-wrap { max-width: 1180px; }
+    .bd-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--kit-a); color: var(--kit-ink); }
+    .bd-head img { width: 44px; height: 44px; object-fit: cover; flex: none; } .bd-head .fc-kit { width: 44px; height: 44px; }
+    .bd-head b { flex: 1 1 auto; min-width: 0; font: 800 26px/1 var(--display); overflow-wrap: anywhere; }
+    .bd-head .st { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+    .ws-indicator { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+    .ws-indicator .ws-dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+    .ws-indicator:not(.ws-open) { padding: 1px 8px; background: var(--fm-note); color: var(--fm-on-note); }
+    .bd-head .status-pill { padding: 0; background: none; border: 0; color: inherit; font-size: 14px; }
+    .bd-strip { height: 10px; background: repeating-linear-gradient(90deg, var(--kit-a) 0 13px, var(--kit-b) 13px 26px); }
+    .p-tabs { display: none; }
+    .p-body { padding: 16px 0; }
+    #turn-banner { margin: 10px 0; padding: 12px 16px; background: var(--fm-note); color: var(--fm-on-note); font-weight: 700; }
+    #block-player { min-width: 0; }
+    .lo-card { position: relative; padding-right: 58px; }
+    .watch-star { position: absolute; top: 6px; right: 6px; width: 48px; height: 48px; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; font-size: 30px; line-height: 1; color: var(--muted); cursor: pointer; }
+    .watch-star.on { color: var(--fm-amber-500); }
+    .objective .lo-kit { background: var(--fm-note); }
+    .target-chip { display: inline-block; margin-top: 6px; padding: 2px 7px; font-size: 14px; font-weight: 600; }
+    .target-chip.ok { background: var(--fm-surface-2); color: var(--fm-success); } .target-chip.over { background: var(--fm-note); color: var(--fm-on-note); }
+    #min-inc-row { margin: 0; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); } #min-inc-row b { color: var(--fm-strong); }
+    .bd-money { margin-top: 10px; } .bd-money .hi { background: var(--fm-surface-2); }
+    .bd-money .full { opacity: .55; }
+    .bidgrid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+    .bidbtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 0; padding: 24px 6px 20px; border: 0; border-radius: 3px; box-shadow: none; background: var(--accent); color: var(--fm-on-accent); font: 800 54px/.9 var(--display); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    .bidbtn:not(:disabled):hover { background: var(--accent); filter: brightness(1.15); }
+    .bidbtn small { font: 600 15px/1.1 var(--sans); letter-spacing: 0; text-transform: none; color: inherit; opacity: .85; }
+    .bidbtn:disabled { opacity: 1; background: var(--fm-surface-2); color: var(--muted); }
+    #hint { margin: 0; font-size: 15px; font-weight: 600; text-align: center; color: var(--fm-strong); } #hint:empty { display: none; }
+    .react-bar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 4px; }
+    .react-bar button { height: 42px; min-height: 0; padding: 0; border: 0; box-shadow: none; background: var(--panel); font-size: 20px; line-height: 1; cursor: pointer; touch-action: manipulation; }
+    .bid-mini { display: none; }
+    .sealed-panel { margin-top: 10px; padding: 16px; background: var(--fm-note); color: var(--fm-on-note); border: 0; box-shadow: none; }
+    .sealed-panel :is(.sealed-head, .sealed-sub, .sealed-floor, .sealed-floor b, .sealed-mine, .sealed-note, .muted) { color: var(--fm-on-note) !important; }
+    .sealed-head { display: block; font: 700 26px/1.05 var(--display); letter-spacing: 0; text-transform: none; } .sealed-head .ic { display: none; }
+    #sealed-reveal { background: var(--panel); color: var(--fm-text); } #sealed-reveal .sealed-head { color: var(--fm-strong) !important; }
+    .bd-side { min-width: 0; }
+    .bd-side h2 { margin-top: 26px; }
+    .watch-item, .wr-row, .bd-pl { display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: var(--panel); border-top: 1px solid var(--line); }
+    .wi-name, .wr-name, .bd-pl > div { flex: 1; min-width: 0; font-weight: 600; color: var(--fm-strong); overflow-wrap: anywhere; line-height: 1.25; }
+    .wi-name small, .wr-name small, .bd-pl small { display: block; font-size: 13.5px; font-weight: 500; color: var(--muted); }
+    .bd-pl .fc-kit { width: 34px; height: 34px; }
+    .wi-max { width: 76px !important; min-height: 40px; text-align: right; }
+    .wi-del { width: 40px; height: 40px; min-height: 0; padding: 0; border: 0; box-shadow: none; background: none; color: var(--muted); font-size: 15px; cursor: pointer; }
+    #watch-results:not(:empty) { margin-bottom: 8px; }
+    .p-disclaimer { margin: 16px 0 0; font-size: 14px; color: var(--muted); }
 
-    /* Bid hint / disclaimer */
-    .p-disclaimer {
-        display: flex; align-items: center; justify-content: center; gap: 8px;
-        padding: 10px 14px; border-radius: 12px;
-        background: rgba(var(--fm-tint-rgb),.04); border: 1px solid rgba(var(--fm-tint-rgb),.08);
-        font-size: 13px; color: var(--muted); text-align: center;
-    }
-
-    /* Credits strip */
-    .p-credits {
-        display: flex; align-items: center; justify-content: space-between;
-        padding: 10px 16px; border-radius: 10px;
-        background: rgba(var(--fm-accent-rgb),.07); border: 1px solid rgba(var(--fm-accent-rgb),.20);
-    }
-    .p-credits-label { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-    .p-credits-value { font-family: var(--display); font-size: 22px; font-weight: 900; color: var(--gold); letter-spacing: 0.02em; }
-
-    /* Your own noted ceiling (watchlist "obiettivi"), compared live against
-       the current price while the lot you flagged is on the block — the
-       "am I still under my own number" glance the best auction cheat-sheet
-       tools give you, built on the watchlist data already collected. */
-    .target-chip {
-        margin-top: 8px; font-size: 13px; font-weight: 800; letter-spacing: 0.06em;
-        text-transform: uppercase; padding: 4px 10px; border-radius: 8px;
-        display: inline-flex; align-items: center; gap: 5px;
-    }
-    .target-chip.ok   { background: rgba(74,222,128,.14); border: 1px solid rgba(74,222,128,.4); color: var(--fm-green-400); }
-    .target-chip.over { background: rgba(248,113,113,.14); border: 1px solid rgba(248,113,113,.4); color: var(--fm-red-400); }
-
-    /* ---- Desktop / tablet: two columns, bid buttons pinned and enlarged --
-       On a phone this page is a single scrolling card (unchanged below).
-       From ~900px up there is room for a real layout: info on the left,
-       the buttons that actually place a bid fixed on the right where the
-       eye (and the mouse) already is, sized so they read as the primary
-       action of the page, not one control among many. */
-    .wrap.bid-wrap { max-width: 780px; }
     @media (min-width: 900px) {
-        .wrap.bid-wrap { max-width: 1180px; }
-        /* overflow:hidden (kept for the mobile card's clipped corners) would
-           break #bid-panel's position:sticky below — it counts as a scroll
-           container even without a visible scrollbar. */
-        .p-shell { max-width: none; overflow: visible; }
-        .p-header { border-radius: 28px 28px 0 0; }
-        .p-body { border-radius: 0 0 28px 28px; }
-        .p-body {
-            display: grid; align-items: start;
-            grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.9fr);
-            gap: 16px 22px;
-            grid-template-areas:
-                "howto    howto"
-                "credits  bid"
-                "planner  bid"
-                "player   bid"
-                "stats    bid"
-                "price    bid"
-                "best     bid"
-                "mininc   bid"
-                "disclaim bid"
-                "watch    watch"
-                "roster   roster"
-                "exit     exit";
-        }
-        .p-body > * + * { margin-top: 0; }  /* grid `gap` replaces the mobile stack margin */
-        .p-body > .howto        { grid-area: howto; }
-        .p-body > .p-credits    { grid-area: credits; }
-        .p-body > .planner      { grid-area: planner; }
-        #block-player-wrap      { grid-area: player; }
-        #bp-stats                { grid-area: stats; }
-        .p-body > .p-grid2      { grid-area: price; }
-        #best-card               { grid-area: best; }
-        #min-inc-row              { grid-area: mininc; }
-        #p-disclaimer             { grid-area: disclaim; }
-        #watch-panel              { grid-area: watch; }
-        #roster-panel             { grid-area: roster; }
-        #exit-links               { grid-area: exit; }
-
-        /* The sidebar: sticks in view while the left column scrolls, so the
-           rilancio buttons stay reachable through a long asta. */
-        #bid-panel {
-            grid-area: bid;
-            position: sticky; top: 18px;
-            display: flex; flex-direction: column; gap: 14px;
-            padding: 18px; border-radius: 18px;
-            background: linear-gradient(180deg, rgba(var(--fm-accent-rgb),.10), rgba(var(--fm-accent-rgb),.03));
-            border: 1px solid rgba(var(--fm-accent-rgb),.30);
-            box-shadow: 0 24px 60px rgba(0,0,0,.45);
-        }
-        #bid-panel .bidgrid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
-        #bid-panel .bidbtn {
-            font-size: 44px; padding: 30px 14px;
-            border-color: rgba(var(--fm-accent-rgb),.35);
-            box-shadow: 0 10px 26px rgba(var(--fm-accent-rgb),.18);
-        }
-        #bid-panel .bidbtn:not(:disabled):hover {
-            border-color: var(--accent, var(--fm-sky));
-            box-shadow: 0 12px 30px rgba(var(--fm-accent-rgb),.32);
-            transform: translateY(-1px);
-        }
-        #bid-panel #hint { font-size: 13px; }
+        .p-body { display: grid; grid-template-columns: minmax(0,1fr) 350px; gap: 0 26px; align-items: start; }
+        .bd-main { grid-column: 1; grid-row: 1; min-width: 0; }
+        #bid-panel { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 16px; display: grid; gap: 10px; }
+        .bd-side { grid-column: 1; }
     }
-    @media (min-width: 1300px) {
-        #bid-panel .bidbtn { font-size: 52px; padding: 34px 16px; }
-    }
-
-    /* ---- Phone: an app, in sections ----------------------------------------
-       The page used to be one floating card taller than two screens, with the
-       rilancio buttons at its bottom edge. Below 900px it is full-bleed: a
-       sticky header with the section tabs (Asta · Obiettivi · Rosa), the lot
-       in one screen, and the buttons in a bar fixed under the thumb in every
-       section. Away from "Asta", the bar also shows the lot in one line. */
-    .p-tabs, .bid-mini { display: none; }
+    /* Telefono: una sezione per volta (Asta, Obiettivi, Rosa) e i tasti del
+       rilancio fissi sotto il pollice in ognuna; fuori da Asta, sopra i tasti
+       c'è il lotto in una riga. */
     @media (max-width: 899px) {
-        .wrap.bid-wrap { padding: 0 0 calc(150px + env(safe-area-inset-bottom)); max-width: none; }
-        .p-shell { max-width: none; border-radius: 0; border: 0; box-shadow: none; overflow: visible; }
-
-        .p-header {
-            position: sticky; top: 0; z-index: 30;
-            padding: max(10px, env(safe-area-inset-top)) 12px 8px;
-            -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-        }
-        .p-tabs {
-            position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 4px; margin-top: 10px; padding: 4px; border-radius: 13px;
-            background: rgba(var(--fm-tint-rgb),.05); border: 1px solid rgba(var(--fm-tint-rgb),.08);
-        }
-        .p-tabs button {
-            height: 38px; border: 0; border-radius: 10px; background: transparent;
-            color: var(--muted); font-weight: 800; font-size: 14px; letter-spacing: .01em;
-            -webkit-tap-highlight-color: transparent;
-            touch-action: manipulation;
-            transition: background .15s ease, color .15s ease, transform .08s ease;
-        }
-        .p-tabs button:active { transform: scale(0.96); }
-        .p-tabs button .n {
-            display: inline-block; min-width: 20px; margin-left: 4px; padding: 1px 6px;
-            border-radius: 999px; background: rgba(var(--fm-tint-rgb),.08); font-size: 13px;
-        }
-        .p-tabs button.is-on { background: var(--accent, var(--fm-sky)); color: var(--fm-on-accent); }
-        .p-tabs button.is-on .n { background: rgba(var(--fm-deep-rgb),.18); }
-
-        .p-body { display: flex; flex-direction: column; padding: 12px 12px 16px; }
-        .p-body > * + * { margin-top: 10px; }
-
-        /* One section at a time. */
-        html[data-psec="asta"] #watch-panel,
-        html[data-psec="asta"] #roster-panel,
-        html[data-psec="obiettivi"] .p-body > :not(#watch-panel):not(#bid-panel),
-        html[data-psec="rosa"] .p-body > :not(#roster-panel):not(#bid-panel) { display: none !important; }
-        html[data-psec="obiettivi"] #watch-panel,
-        html[data-psec="rosa"] #roster-panel { margin: 0; }
-
-        /* Asta: the lot first, the help and the exit last. */
-        .p-body > .howto { order: 40; }
-        #p-disclaimer { order: 41; }
-        #exit-links { order: 42; }
-
-        .p-credits { padding: 8px 12px; }
-        .p-credits-value { font-size: 19px; }
-        .planner { margin: 0; }
-        #block-player-wrap { padding: 12px !important; margin-bottom: 0 !important; }
-        .bp-stats {
-            display: flex; overflow-x: auto; gap: 6px; margin: 0; padding-bottom: 2px;
-            scrollbar-width: none; -webkit-overflow-scrolling: touch;
-        }
-        .bp-stats::-webkit-scrollbar { display: none; }
-        .bp-stats .stat { flex: 0 0 auto; min-width: 66px; padding: 7px 8px 6px; }
-        .bp-stats .stat.key { min-width: 96px; }
-        .bp-stats .stat b { font-size: 18px; }
-        .bp-stats .stat.key b { font-size: 22px; }
-        .p-grid2 > .glass { padding: 10px !important; }
-        .p-grid2 .ring-wrap { width: 92px !important; height: 92px !important; }
-        .p-grid2 .label { margin-bottom: 4px !important; }
-        .p-best { padding: 10px 14px; gap: 12px; justify-content: flex-start; }
-        .p-best-logo, .p-best-placeholder { width: 42px; height: 42px; font-size: 20px; }
-        .p-best-name { font-size: 19px; }
-        #min-inc-row { font-size: 13px !important; }
-
-        .toast { bottom: calc(170px + env(safe-area-inset-bottom)); }
-
-        /* The rilancio bar: fixed under the thumb, every section. */
-        #bid-panel {
-            position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; margin: 0 !important;
-            display: flex; flex-direction: column; gap: 7px;
-            padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
-            background: rgba(var(--fm-deep-rgb),.97);
-            -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-            border-top: 1px solid rgba(var(--fm-tint-rgb),.10);
-            box-shadow: var(--fm-shadow-up);
-        }
-        #bid-panel .bidgrid {
-            grid-template-columns: none; grid-auto-flow: column;
-            grid-auto-columns: minmax(0, 1fr); gap: 8px;
-        }
-        #bid-panel .bidbtn {
-            padding: 12px 4px; font-size: 25px; gap: 1px;
-            touch-action: manipulation;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-tap-highlight-color: transparent;
-            transition: transform .08s ease, background .15s ease, border-color .15s ease;
-        }
-        #bid-panel .bidbtn:not(:disabled):active {
-            transform: scale(0.95);
-        }
-        #bid-panel .bidbtn small { font-size: 13px; }
-        #bid-panel #hint { font-size: 13px; letter-spacing: .08em !important; }
-        #bid-panel #hint:empty { display: none; }
-        #bid-panel .react-bar { order: 5; flex-wrap: nowrap; justify-content: space-between; gap: 4px; margin: 0; }
-        #bid-panel .react-bar button {
-            flex: 1 1 0; font-size: 18px; padding: 6px 0; border-radius: 10px;
-            touch-action: manipulation;
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
-        }
-        html:not([data-psec="asta"]) #bid-panel .bid-mini {
-            display: flex; align-items: center; gap: 10px; padding: 2px 4px 0;
-        }
-        .bid-mini .bm-player {
-            flex: 1 1 auto; min-width: 0; font-weight: 800; font-size: 14px;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
-        .bid-mini .bm-price { font-size: 13px; color: var(--muted); font-weight: 800; }
-        .bid-mini .bm-price b { font-family: var(--display); font-size: 18px; color: var(--fm-strong); }
-        .bid-mini .bm-timer {
-            min-width: 50px; text-align: right; font-weight: 900; font-size: 16px;
-            font-variant-numeric: tabular-nums; color: var(--accent, var(--fm-sky));
-        }
+        .wrap.bid-wrap { padding: 0 0 calc(172px + env(safe-area-inset-bottom)); max-width: none; }
+        .bd-top { position: sticky; top: 0; z-index: 30; }
+        .bd-head { padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: 9px; } .bd-head b { font-size: 23px; } .bd-head :is(img, .fc-kit) { width: 36px; height: 36px; }
+        .p-tabs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); background: var(--panel); border-bottom: 1px solid var(--line); }
+        .p-tabs button { height: 46px; min-height: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; color: var(--fm-strong); font: 600 15.5px/1 var(--sans); touch-action: manipulation; }
+        .p-tabs button.is-on { background: var(--fm-rail); color: var(--fm-on-rail); } .p-tabs .n { margin-left: 3px; opacity: .7; }
+        .p-body { padding: 0 0 16px; }
+        #turn-banner { margin: 0; }
+        .bd-side { padding: 0 12px; } .bd-side h2 { margin-top: 18px; }
+        .bd-main > details, .p-disclaimer, #exit-links { margin-left: 12px !important; margin-right: 12px !important; }
+        html:not([data-psec="asta"]) .bd-main,
+        html:not([data-psec="obiettivi"]) #watch-panel,
+        html:not([data-psec="rosa"]) #roster-panel { display: none; }
+        .toast { bottom: calc(190px + env(safe-area-inset-bottom)); }
+        #bid-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; flex-direction: column; gap: 7px; padding: 9px 12px calc(9px + env(safe-area-inset-bottom)); background: var(--fm-bg); border-top: 3px solid var(--fm-strong); }
+        .bidgrid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 6px; }
+        .bidbtn { padding: 14px 2px 11px; font-size: 38px; } .bidbtn small { font-size: 13.5px; } .bidbtn:not(:disabled):active { transform: scale(.96); }
+        .react-bar button { height: 34px; font-size: 18px; }
+        html:not([data-psec="asta"]) .bid-mini { display: flex; align-items: baseline; gap: 12px; color: var(--fm-strong); font: 700 20px/1.1 var(--display); }
+        .bid-mini .bm-player { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .bid-mini .bm-timer { min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
     }
 </style>
 
@@ -443,36 +136,19 @@
 </script>
 {% endif %}
 
-<div class="p-shell">
+<div class="p-shell" style="{% divisa participant %}">
 
-    <!-- Header -->
-    <div class="p-header">
-        <div class="p-header-row">
-            <div style="display:flex; align-items:center; gap:10px">
-                {% if participant.logo %}
-                <img src="{{ participant.logo.url }}" alt="{{ participant.display_name }}"
-                     style="width:40px;height:40px;border-radius:8px;object-fit:cover;border:1px solid rgba(var(--fm-tint-rgb),.2);flex-shrink:0">
-                {% else %}
-                <div style="width:40px;height:40px;border-radius:8px;background:rgba(var(--fm-accent-rgb),.15);
-                            border:1px solid rgba(var(--fm-accent-rgb),.3);display:flex;align-items:center;
-                            justify-content:center;font-size:20px;flex-shrink:0"><svg class="ic"><use href="#i-shield"/></svg></div>
-                {% endif %}
-                <div>
-                    <div style="font-family:var(--display);font-weight:900;font-size:16px;text-transform:uppercase;letter-spacing:0.04em;line-height:1">{{ participant.display_name }}</div>
-                    <span class="role-chip" style="margin-top:5px;padding:3px 9px;font-size:13px;letter-spacing:0.16em">
-                        <span class="role-ico"><svg class="ic"><use href="#i-users"/></svg></span> Partecipante
-                    </span>
-                </div>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <span id="ws-indicator" class="ws-indicator ws-closed">
-                    <span class="ws-dot"></span>
-                    <span id="ws-label">Offline</span>
-                </span>
-                <span id="status-pill" class="status-pill s-{{ auction.status }}" style="font-size:13px;padding:5px 10px">…</span>
-            </div>
+    <div class="bd-top">
+        <div class="bd-head">
+            {% if participant.logo %}<img src="{{ participant.logo.url }}" alt="">{% endif %}
+            <b>{{ participant.display_name }}</b>
+            <span class="st">
+                <span id="ws-indicator" class="ws-indicator ws-closed"><span class="ws-dot"></span><span id="ws-label">Offline</span></span>
+                <span id="status-pill" class="status-pill s-{{ auction.status }}">…</span>
+            </span>
         </div>
-        {# Phone only: the page in sections. The rilancio bar stays under the thumb in all of them. #}
+        <div class="bd-strip"></div>
+        {# Solo telefono: la pagina a sezioni. I tasti del rilancio restano sotto il pollice in tutte. #}
         <nav class="p-tabs" aria-label="Sezioni">
             <button type="button" data-psec-go="asta">Asta</button>
             <button type="button" data-psec-go="obiettivi">Obiettivi <span class="n" id="tab-watch-n">{{ watches|length }}</span></button>
@@ -481,8 +157,7 @@
     </div>
 
     <!-- Chiamata a turno (5.02): avvisa quando tocca a questa squadra chiamare. -->
-    <div id="turn-banner" style="display:none;margin:8px 0;padding:10px 14px;border-radius:12px;font-weight:800;
-         background:var(--accent-soft,rgba(var(--fm-accent-rgb),.15));border:1px solid var(--accent-line,rgba(var(--fm-accent-rgb),.4));color:var(--ink,#fff)"></div>
+    <div id="turn-banner" style="display:none"></div>
 
     <!-- Live announcement banner + floating reactions overlay -->
     <div id="announce-banner" class="announce-banner"></div>
@@ -491,137 +166,51 @@
     <!-- Body -->
     <div class="p-body">
 
-        <details class="howto" style="margin-bottom:0">
-            <summary><svg class="ic"><use href="#i-info"/></svg> Come si fa offerta <span class="chev">▼</span></summary>
-            <div class="howto-body">
-                <ol>
-                    <li>Quando un giocatore è <b>sul piatto</b>, tocca un importo (<b>+1 / +2 …</b>) per rilanciare.</li>
-                    <li>La <b>prima offerta avvia il timer</b>: chi è in testa allo scadere si aggiudica il giocatore.</li>
-                    <li>Tieni d'occhio <b>Crediti rimasti</b> e il <b>rilancio minimo</b>: non puoi superare i crediti disponibili.</li>
-                    <li><b>Asta alle buste</b>: al posto dei tasti compare un riquadro. Scrivi la tua cifra (almeno il <b>Minimo</b>) e tocca <b>Consegna</b>.
-                        Puoi riscriverla finché il tempo non scade; poi le buste si aprono tutte insieme e vince la più alta.
-                        Se c'è un pari merito si rifà, solo fra chi ha pareggiato.</li>
-                    <li>Se l'indicatore in alto dice <b>Offline</b> o <b>Connessione…</b> la tua offerta non parte: la pagina si ricollega da sola,
-                        aspetta che torni <b>Online</b> e tocca di nuovo. Se resta Offline, controlla il wifi o ricarica la pagina.</li>
-                    <li>In <b><svg class="ic"><use href="#i-users"/></svg> La mia rosa</b> vedi i tuoi giocatori e puoi svincolarli per liberare slot e crediti.</li>
-                </ol>
-                <div class="tip"><svg class="ic"><use href="#i-bulb"/></svg> L'indicatore in alto mostra se sei <b>Online</b>: le offerte sono vincolanti e gestite dal server.</div>
+    <div class="bd-main">
+        <section class="lo">
+            <div class="lo-card" id="block-player-wrap">
+                <div class="lo-kit" id="lot-kit">{% if auction.player %}{% maglia auction.player.team %}{% endif %}</div>
+                <div id="block-player" class="fm-live-player">
+                {% if auction.player %}
+                    <div class="pl-name">{{ auction.player.name }}</div>
+                    <div class="pl-meta">{% if auction.league.is_mantra %}{{ auction.player.roles_display }}{% else %}{{ auction.player.get_role_display }}{% endif %}, {{ auction.player.team }}</div>
+                {% else %}
+                    <div class="pl-name is-empty">In attesa del prossimo giocatore</div>
+                {% endif %}
+                </div>
+                <button type="button" id="watch-star" class="watch-star" title="Aggiungi ai tuoi obiettivi" aria-label="Aggiungi ai tuoi obiettivi"
+                        onclick="toggleWatchCurrent()" style="display:none">☆</button>
             </div>
-        </details>
-
-        <!-- Credits strip -->
-        <div class="p-credits">
-            <span class="p-credits-label">Crediti rimasti</span>
-            <span class="p-credits-value" id="participant-credits">{{ participant.remaining_credits|floatformat:0 }} FM</span>
-        </div>
-
-        <!-- Budget / slot planner -->
-        {% if plan %}
-        <div class="planner">
-            {% for r in plan.roles %}
-            {# No slot limits: show what is owned, with no cap to fill up. #}
-            <div class="pl-role role-{{ r.role }}{% if plan.slot_limits and r.free == 0 %} full{% endif %}">
-                <span class="pl-r">{{ r.label }}</span>
-                <span class="pl-n">{{ r.owned }}{% if plan.slot_limits %}/{{ r.slots }}{% endif %}</span>
-            </div>
-            {% endfor %}
-            <div class="pl-max">
-                <span class="pl-lbl">Max su questo</span>
-                <span class="pl-v">{{ plan.max_bid|floatformat:0 }} <small>FM</small></span>
-            </div>
-        </div>
-        {% endif %}
-
-        <!-- Player on the block -->
-        <div class="glass" id="block-player-wrap" style="position:relative;padding:14px;display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px">
-            <button type="button" id="watch-star" class="watch-star" title="Aggiungi ai tuoi obiettivi"
-                    onclick="toggleWatchCurrent()" style="display:none">☆</button>
-            <div id="block-player" style="display:flex;align-items:center;justify-content:center;gap:12px">
-            {% if auction.player %}
-                <span class="bp-ava role-{{ auction.player.role }}" aria-hidden="true"><svg class="ic"><use href="#i-shirt"/></svg></span>
-                <span style="text-align:left">
-                    {% if auction.league.is_mantra %}{% if auction.player.role_list %}<span class="bp-mroles">{% for r in auction.player.role_list %}<span class="bp-mrole">{{ r }}</span>{% endfor %}</span>{% endif %}{% else %}<span class="role-badge role-{{ auction.player.role }}">{{ auction.player.role }}</span>{% endif %}
-                    <span class="bp-name" style="font-family:var(--display);font-weight:800;font-size:20px">{{ auction.player.name }}</span>
-                    <span class="muted" style="font-size:13px;display:block">{{ auction.player.team }}</span>
-                </span>
-            {% else %}
-                <span class="muted" style="font-size:14px">In attesa del prossimo giocatore…</span>
-            {% endif %}
-            </div>
-        </div>
-        <div id="bp-stats" class="bp-stats"></div>
-
-        <!-- Timer + current price -->
-        <div class="p-grid2">
-            <div class="glass" style="padding:14px;text-align:center">
-                <div class="label" style="margin-bottom:8px">Timer</div>
-                <div class="ring-wrap" id="ring-wrap" style="width:110px;height:110px">
-                    <svg viewBox="0 0 168 168" aria-hidden="true">
-                        <circle class="ring-track" cx="84" cy="84" r="76" stroke-width="10"></circle>
-                        <circle class="ring-bar" id="ring-bar" cx="84" cy="84" r="76" stroke-width="10"
-                                data-circ="477.52" stroke-dasharray="477.52" stroke-dashoffset="0"></circle>
-                    </svg>
-                    <div class="ring-label">
-                        <div id="timer" class="timer" style="font-size:26px">--:--</div>
+            <div id="bp-stats" class="pl-stats"></div>
+            <div class="lo-figs">
+                <div>
+                    <span class="lo-k">Offerta attuale</span>
+                    <div id="price" class="lo-price"><span id="price-val">{{ auction.current_price|floatformat:0 }}</span> <small>FM</small></div>
+                    <div id="target-chip" class="target-chip" style="display:none"></div>
+                </div>
+                <div class="lo-time">
+                    <span class="lo-k">Tempo rimasto</span>
+                    <div class="ring-wrap lo-clock" id="ring-wrap">
+                        <div id="timer" class="timer">--:--</div>
+                        <svg class="lo-bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+                            <path class="ring-track" d="M0 2h100" stroke-width="4"></path>
+                            <path class="ring-bar" id="ring-bar" d="M0 2h100" stroke-width="4" data-circ="100" stroke-dasharray="100" stroke-dashoffset="0"></path>
+                        </svg>
                     </div>
                 </div>
             </div>
-
-            <div class="glass" style="padding:14px;text-align:center;display:flex;flex-direction:column;justify-content:center">
-                <div class="label" style="margin-bottom:6px">Offerta attuale</div>
-                <div id="price" class="price" style="font-size:clamp(42px,11vw,60px)">
-                    <span id="price-val">{{ auction.current_price|floatformat:0 }}</span>
-                </div>
-                <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.2em;color:var(--muted);margin-top:4px">FM</div>
-                <div id="target-chip" class="target-chip" style="display:none"></div>
+            <div class="lo-lead" id="best-card">
+                <img id="best-logo" src="" alt="" style="display:none">
+                <span id="best-logo-placeholder" hidden></span>
+                <div><span class="lo-k">Miglior offerente</span><b id="best">—</b></div>
+                <strong id="best-badge" style="display:none">In vantaggio</strong>
             </div>
-        </div>
-
-        <!-- Best bidder -->
-        <div class="glass" id="best-card">
-            <div class="p-best">
-                <div id="best-logo-wrap">
-                    <div class="p-best-placeholder" id="best-logo-placeholder"><svg class="ic" style="width:26px;height:26px"><use href="#i-trophy"/></svg></div>
-                    <img id="best-logo" src="" alt="" class="p-best-logo" style="display:none">
-                </div>
-                <div class="p-best-info">
-                    <div class="p-best-label">Miglior offerente</div>
-                    <div class="p-best-name" id="best">—</div>
-                    <div class="p-best-badge" id="best-badge" style="display:none">In vantaggio</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Min increment info -->
-        <div id="min-inc-row" style="text-align:center;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.2em;color:var(--muted)">
-            Rilancio minimo: <span style="color:var(--gold)">{{ auction.min_increment|floatformat:0 }} FM</span>
-        </div>
-
-        <!-- Bid panel: buttons + hint + reactions, kept together so the desktop
-             layout can pin them all in one prominent sidebar. -->
-        <div id="bid-panel">
-            <div class="bid-mini" aria-hidden="true">
-                <span class="bm-player" id="bm-player">—</span>
-                <span class="bm-price"><b id="bm-price">—</b> FM</span>
-                <span class="bm-timer" id="bm-timer">--:--</span>
-            </div>
-            <div id="buttons" class="bidgrid"></div>
-            <p id="hint" class="muted" style="text-align:center;font-size:13px;letter-spacing:0.12em;text-transform:uppercase;font-weight:700;margin:0"></p>
-
-            <!-- Reazioni live -->
-            <div class="react-bar" id="react-bar">
-                <button type="button" onclick="sendReaction('🔥')">🔥</button>
-                <button type="button" onclick="sendReaction('😱')">😱</button>
-                <button type="button" onclick="sendReaction('😂')">😂</button>
-                <button type="button" onclick="sendReaction('💰')">💰</button>
-                <button type="button" onclick="sendReaction('👏')">👏</button>
-                <button type="button" onclick="sendReaction('🤡')">🤡</button>
-            </div>
-        </div>
+            <p id="min-inc-row">Rilancio minimo: <b>{{ auction.min_increment|floatformat:0 }} FM</b></p>
+        </section>
 
         <!-- Asta alle buste: prende il posto dei tasti di rilancio finche'
              lo scrutinio e' aperto. Qui non si grida, si scrive. -->
-        <div id="sealed-panel" class="glass sealed-panel" style="display:none">
+        <div id="sealed-panel" class="sealed-panel" style="display:none">
             <div class="sealed-head">
                 <svg class="ic"><use href="#i-shield"/></svg>
                 <span id="sealed-title">Asta alle buste</span>
@@ -645,36 +234,71 @@
 
         <!-- Lo spoglio dell'ultimo giro: resta a schermo finche' non sale il
              giocatore successivo. -->
-        <div id="sealed-reveal" class="glass sealed-panel" style="display:none">
+        <div id="sealed-reveal" class="sealed-panel" style="display:none">
             <div class="sealed-head">
                 <svg class="ic"><use href="#i-trophy"/></svg> Buste aperte
             </div>
             <div id="sealed-reveal-list"></div>
         </div>
 
-        <!-- Disclaimer -->
-        <div class="p-disclaimer" id="p-disclaimer">
-            <svg class="ic"><use href="#i-shield"/></svg> Le offerte sono vincolanti e gestite dal server.
+        <div class="fc-nums bd-money">
+            <div><b id="participant-credits">{{ participant.remaining_credits|floatformat:0 }} FM</b>crediti rimasti</div>
+            {% if plan %}<div class="hi"><b>{{ plan.max_bid|floatformat:0 }} FM</b>al massimo su questo</div>{% endif %}
+        </div>
+        {% if plan %}
+        {# Senza limiti di posti: solo quanti ne ha. #}
+        <div class="fc-nums bd-money" style="margin-top:2px">
+            {% for r in plan.roles %}<div{% if plan.slot_limits and r.free == 0 %} class="full" title="Reparto completo"{% endif %}><b>{{ r.owned }}{% if plan.slot_limits %}/{{ r.slots }}{% endif %}</b>{{ r.label }}</div>{% endfor %}
+        </div>
+        {% endif %}
+
+        <details class="howto">
+            <summary><svg class="ic"><use href="#i-info"/></svg> Come si fa offerta <span class="chev">▼</span></summary>
+            <div class="howto-body">
+                <ol>
+                    <li>Quando un giocatore è <b>sul piatto</b>, tocca un importo (<b>+1 / +2 …</b>) per rilanciare.</li>
+                    <li>La <b>prima offerta avvia il timer</b>: chi è in testa allo scadere si aggiudica il giocatore.</li>
+                    <li>Tieni d'occhio <b>Crediti rimasti</b> e il <b>rilancio minimo</b>: non puoi superare i crediti disponibili.</li>
+                    <li><b>Asta alle buste</b>: al posto dei tasti compare un riquadro. Scrivi la tua cifra (almeno il <b>Minimo</b>) e tocca <b>Consegna</b>.
+                        Puoi riscriverla finché il tempo non scade; poi le buste si aprono tutte insieme e vince la più alta.
+                        Se c'è un pari merito si rifà, solo fra chi ha pareggiato.</li>
+                    <li>Se l'indicatore in alto dice <b>Offline</b> o <b>Connessione…</b> la tua offerta non parte: la pagina si ricollega da sola,
+                        aspetta che torni <b>Online</b> e tocca di nuovo. Se resta Offline, controlla il wifi o ricarica la pagina.</li>
+                    <li>In <b><svg class="ic"><use href="#i-users"/></svg> La mia rosa</b> vedi i tuoi giocatori e puoi svincolarli per liberare slot e crediti.</li>
+                </ol>
+                <div class="tip"><svg class="ic"><use href="#i-bulb"/></svg> L'indicatore in alto mostra se sei <b>Online</b>: le offerte sono vincolanti e gestite dal server.</div>
+            </div>
+        </details>
+        <p class="p-disclaimer" id="p-disclaimer">Le offerte sono vincolanti e gestite dal server.</p>
+    </div>
+
+        <!-- Bid panel: buttons + hint + reactions, kept together so the desktop
+             layout can pin them all in one prominent sidebar. -->
+        <div id="bid-panel">
+            <div class="bid-mini" aria-hidden="true">
+                <span class="bm-player" id="bm-player">—</span>
+                <span class="bm-price"><b id="bm-price">—</b> FM</span>
+                <span class="bm-timer" id="bm-timer">--:--</span>
+            </div>
+            <div id="buttons" class="bidgrid"></div>
+            <p id="hint"></p>
+
+            <!-- Reazioni live -->
+            <div class="react-bar" id="react-bar">
+                <button type="button" onclick="sendReaction('🔥')">🔥</button>
+                <button type="button" onclick="sendReaction('😱')">😱</button>
+                <button type="button" onclick="sendReaction('😂')">😂</button>
+                <button type="button" onclick="sendReaction('💰')">💰</button>
+                <button type="button" onclick="sendReaction('👏')">👏</button>
+                <button type="button" onclick="sendReaction('🤡')">🤡</button>
+            </div>
         </div>
 
-        <!-- I miei obiettivi (watchlist) -->
-        <details class="glass" id="watch-panel" style="padding:0;overflow:hidden;margin-bottom:12px">
-            <summary style="cursor:pointer;list-style:none;padding:12px 16px;display:flex;
-                            align-items:center;justify-content:space-between;gap:8px;
-                            font-family:var(--display);font-weight:800;font-size:13px;
-                            text-transform:uppercase;letter-spacing:0.12em;color:var(--accent, var(--fm-sky))">
-                <span><svg class="ic"><use href="#i-target"/></svg> I miei obiettivi · <span id="watch-count">{{ watches|length }}</span></span>
-                <span style="font-size:13px;color:var(--muted)">▼</span>
-            </summary>
-            <div style="padding:4px 12px 12px">
-                <p style="font-size:13px;color:var(--muted);margin:4px 2px 10px;line-height:1.4">
-                    Segna i giocatori che vuoi e un <b>prezzo massimo</b> mentale: nota privata, non influenza le offerte.
-                </p>
-                <div style="display:flex;gap:6px;margin-bottom:8px">
-                    <input id="watch-search" placeholder="Cerca un giocatore da seguire…" autocomplete="off"
-                           oninput="watchSearch()" style="flex:1;min-width:0;padding:9px 11px;font-size:14px;border-radius:10px;
-                           background:rgba(var(--fm-tint-rgb),.04);border:1px solid rgba(var(--fm-tint-rgb),.12);color:var(--ink)">
-                </div>
+    <div class="bd-side">
+        <section id="watch-panel">
+            <h2 class="fc-h">I miei obiettivi <small><span id="watch-count">{{ watches|length }}</span></small></h2>
+            <p class="fc-note" style="margin:0 0 8px">Segna chi vuoi e il prezzo massimo che ti sei dato: li vedi solo tu, non cambiano le offerte.</p>
+            <input id="watch-search" placeholder="Cerca un giocatore da seguire…" aria-label="Cerca un giocatore da seguire" autocomplete="off" oninput="watchSearch()" style="margin-bottom:8px">
                 <div id="watch-results"></div>
                 <div id="watch-list">
                     {% for w in watches %}
@@ -686,52 +310,27 @@
                         <button type="button" class="wi-del" title="Rimuovi" onclick="watchToggle({{ w.player_id }})">✕</button>
                     </div>
                     {% empty %}
-                    <p id="watch-empty" style="text-align:center;color:var(--muted);font-size:13px;padding:8px 0">
-                        Nessun obiettivo. Usa la <svg class="ic" style="color:var(--fm-yellow-400)"><use href="#i-star"/></svg> sul giocatore o cerca qui sopra.
-                    </p>
+                    <p id="watch-empty" class="wk-box" style="padding:14px;margin:0">Nessun obiettivo: tocca la stella sul giocatore all'asta o cercalo qui sopra.</p>
                     {% endfor %}
                 </div>
-            </div>
-        </details>
+        </section>
 
-        <!-- La mia rosa (svincoli) -->
-        <details class="glass" id="roster-panel" style="padding:0;overflow:hidden">
-            <summary style="cursor:pointer;list-style:none;padding:12px 16px;display:flex;
-                            align-items:center;justify-content:space-between;gap:8px;
-                            font-family:var(--display);font-weight:800;font-size:13px;
-                            text-transform:uppercase;letter-spacing:0.12em;color:var(--gold)">
-                <span><svg class="ic"><use href="#i-users"/></svg> La mia rosa{% if participant.roster.all %} · {{ participant.roster.all|length }}{% endif %}</span>
-                <span style="font-size:13px;color:var(--muted)">▼</span>
-            </summary>
-            <div style="padding:4px 12px 12px">
-                <p style="font-size:13px;color:var(--muted);margin:4px 2px 10px;line-height:1.4">
-                    Svincolando un giocatore liberi lo slot. Rimborso:
-                    <b style="color:var(--gold)">{{ auction.get_release_refund_mode_display }}</b>.
-                </p>
-                {% regroup participant.roster.all by get_role_display as roster_groups %}
-                {% for group in roster_groups %}
-                <div style="font-size:13px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);
-                            font-weight:800;margin:10px 2px 4px">{{ group.grouper }}</div>
-                {% for pl in group.list %}
-                <div style="display:flex;align-items:center;gap:8px;padding:7px 2px;
-                            border-bottom:1px solid rgba(var(--fm-tint-rgb),.05)">
-                    <div style="flex:1;min-width:0">
-                        <div style="font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ pl.name }}</div>
-                        <div style="font-size:13px;color:var(--muted)">
-                            {{ pl.team }} · acq. {{ pl.cost|floatformat:0 }} · quot. {{ pl.initial_price|floatformat:0 }} FM
-                        </div>
-                    </div>
-                    <button type="button" class="btn-bad" style="padding:7px 12px;font-size:13px;white-space:nowrap"
-                            onclick="releaseMyPlayer({{ pl.id }}, '{{ pl.name|escapejs }}')">Svincola</button>
-                </div>
-                {% endfor %}
-                {% empty %}
-                <p style="text-align:center;color:var(--muted);font-size:13px;padding:10px 0">
-                    Nessun giocatore in rosa.
-                </p>
-                {% endfor %}
+        <section id="roster-panel">
+            <h2 class="fc-h">La mia rosa <small>{{ participant.roster.all|length }}</small></h2>
+            <p class="fc-note" style="margin:0 0 8px">Svincolando un giocatore liberi il posto. Rimborso: <b>{{ auction.get_release_refund_mode_display }}</b>.</p>
+            {% regroup participant.roster.all by get_role_display as roster_groups %}
+            {% for group in roster_groups %}
+            <h3 class="pn-h">{{ group.grouper }}</h3>
+            {% for pl in group.list %}
+            <div class="bd-pl">{% maglia pl.team %}
+                <div>{{ pl.name }}<small>{{ pl.team }}, pagato {{ pl.cost|floatformat:0 }}, quotato {{ pl.initial_price|floatformat:0 }} FM</small></div>
+                <button type="button" class="fm-btn fm-btn-secondary fm-btn-sm" onclick="releaseMyPlayer({{ pl.id }}, '{{ pl.name|escapejs }}')">Svincola</button>
             </div>
-        </details>
+            {% endfor %}
+            {% empty %}
+            <p class="wk-box" style="padding:14px;margin:0">Nessun giocatore in rosa: i giocatori che vinci compaiono qui.</p>
+            {% endfor %}
+        </section>
 
         <!-- Exit / app links -->
         <div id="exit-links" style="display:flex;gap:8px;padding-top:4px">
@@ -748,6 +347,7 @@
                 <svg class="ic"><use href="#i-swap"/></svg> Cambia / esci
             </a>
         </div>
+    </div>
 
     </div>
 </div>
@@ -884,7 +484,7 @@
         (state.quick_increments || []).forEach((inc) => {
             const b = document.createElement("button");
             b.className = "bidbtn";
-            b.innerHTML = `+${fmEsc(money(inc))}<small>FM</small>`;
+            b.innerHTML = `+${fmEsc(money(inc))}<small>a ${fmEsc(money(Number(state.current_price) + Number(inc)))} FM</small>`;
             b.onclick = () => sendBid(inc);
             $buttons.appendChild(b);
         });
@@ -1057,6 +657,8 @@
     }
 
     // Decision-support stat pills (fantamedia highlighted). Only present values render.
+    const MY_TEAM = "{{ participant.display_name|escapejs }}";
+    const ROLE_NAME = { P: "Portiere", D: "Difensore", C: "Centrocampista", A: "Attaccante" };
     function statPills(stats) {
         if (!stats) return "";
         const defs = [
@@ -1070,7 +672,7 @@
         return defs
             .filter(([k]) => stats[k] !== undefined && stats[k] !== null)
             .map(([k, label, key]) =>
-                `<span class="stat${key ? " key" : ""}"><b>${fmEsc(stats[k])}</b><span>${label}</span></span>`)
+                `<span class="pl-stat${key ? " is-key" : ""}"><b>${fmEsc(stats[k])}</b><i>${label}</i></span>`)
             .join("");
     }
 
@@ -1083,7 +685,7 @@
             const mine = s.turn && s.turn.participant_id === {{ participant.id|default:"null" }};
             const waiting = s.status !== "LIVE" && s.status !== "PAUSED";
             $turn.style.display = s.turn && waiting ? "" : "none";
-            if (s.turn) $turn.textContent = mine ? "📣 Tocca a te chiamare il prossimo giocatore!" : `Tocca a ${s.turn.name} chiamare`;
+            if (s.turn) $turn.textContent = mine ? "Tocca a te chiamare il prossimo giocatore!" : `Tocca a ${s.turn.name} chiamare`;
         }
         // Lo stato è partito dal server un attimo fa: il timer parte da allora.
         timerBase = { remaining: s.remaining_seconds, at: performance.now() - (live ? live.lagMs() : 0) };
@@ -1094,24 +696,16 @@
         }
         lastPrice = s.current_price;
 
+        fmKit(document.getElementById("lot-kit"), s.player ? s.player.kit : "");
         const $bp = document.getElementById("block-player");
         if ($bp) {
             if (s.player) {
-                // No photos: the card is name + role + club, with a jersey mark.
-                const ava = `<svg class="ic"><use href="#i-shirt"/></svg>`;
                 const mr = s.player.mantra_roles || [];
-                const roleTag = mr.length
-                    ? `<span class="bp-mroles">` + mr.map(r => `<span class="bp-mrole">${fmEsc(r)}</span>`).join("") + `</span>`
-                    : `<span class="role-badge role-${fmRole(s.player.role)}">${fmEsc(s.player.role)}</span>`;
-                $bp.innerHTML =
-                    `<span class="bp-ava role-${fmRole(s.player.role)}">${ava}</span>` +
-                    `<span style="text-align:left">` +
-                      roleTag +
-                      `<span class="bp-name" style="font-family:var(--display);font-weight:800;font-size:20px">${fmEsc(s.player.name)}</span>` +
-                      `<span class="muted" style="font-size:13px;display:block">${fmEsc(s.player.team)}</span>` +
-                    `</span>`;
+                const role = mr.length ? mr.join("/") : (ROLE_NAME[s.player.role] || s.player.role);
+                $bp.innerHTML = `<div class="pl-name">${fmEsc(s.player.name)}</div>` +
+                    `<div class="pl-meta">${fmEsc(role)}, ${fmEsc(s.player.team)}</div>`;
             } else {
-                $bp.innerHTML = `<span class="muted" style="font-size:14px">In attesa del prossimo giocatore…</span>`;
+                $bp.innerHTML = `<div class="pl-name is-empty">In attesa del prossimo giocatore</div>`;
             }
         }
         const $bpStats = document.getElementById("bp-stats");
@@ -1119,6 +713,7 @@
         curPlayerId = s.player ? s.player.id : null;
         refreshWatchStar();
 
+        document.getElementById("best-card").classList.toggle("is-me", !!s.best_bidder && s.best_bidder === MY_TEAM);
         if (s.best_bidder) {
             $best.textContent = s.best_bidder;
             $bestBadge.style.display = "inline-block";

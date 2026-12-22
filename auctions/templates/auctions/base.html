@@ -211,6 +211,16 @@
     <script>
         // HTML escape for every value from league/user data that ends up in
         // innerHTML or a template string (player and team names, messages…).
+        // La maglia del club (SVG mandato dal server: solo colori e disegni suoi,
+        // vedi {% templatetag openblock %} maglia {% templatetag closeblock %}) dentro un elemento, senza innerHTML.
+        function fmKit(el, svg) {
+            if (!el || el.dataset.kit === (svg || "")) return;
+            el.dataset.kit = svg || "";
+            el.replaceChildren();
+            if (!svg) return;
+            const doc = new DOMParser().parseFromString(svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '), "image/svg+xml");
+            if (doc.documentElement.nodeName === "svg") el.append(document.importNode(doc.documentElement, true));
+        }
         function fmEsc(s) {
             return String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
         }

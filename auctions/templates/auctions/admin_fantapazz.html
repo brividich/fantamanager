@@ -2,38 +2,14 @@
 {% block title %}Importa rose — FantaManager{% endblock %}
 
 {% block page %}
-<style>
-    code { background:rgba(var(--fm-tint-rgb),.07); padding:2px 8px; border-radius:5px; font-size:13px; font-family:monospace; }
-    .fp-target {
-        display:flex; align-items:center; gap:10px; margin-top:14px; padding:10px 12px;
-        border-radius:var(--fm-radius-sm); border:1px solid var(--fm-border);
-        background:rgba(var(--fm-accent-rgb),.07); font-size:13px;
-    }
-    .fp-target .k { font-size:13px; letter-spacing:.14em; text-transform:uppercase;
-        color:var(--fm-text-muted); font-weight:700; }
-    .fp-target select { height:32px; width:auto; min-width:170px; }
-    .pg-head { display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap; margin:6px 0 14px; }
-    .pg-head h1 { margin:0; font-size:26px; letter-spacing:.02em; }
-    .pg-head .sub { font-size:13px; color:var(--fm-text-secondary); }
-    .preview-table { max-height:360px; overflow-y:auto; }
-    .role-pill {
-        display:inline-block; width:22px; height:22px; border-radius:4px; text-align:center;
-        line-height:22px; font-size:13px; font-weight:800;
-        background:rgba(var(--fm-accent-rgb),.16); color:var(--fm-primary-light);
-    }
-</style>
-
-
-<div class="pg-head">
-    <div>
-        <h1>Importa rose</h1>
-        <div class="sub">Squadre, giocatori assegnati e crediti residui da un file della tua lega</div>
-    </div>
-</div>
+<div class="wk-head"><div>
+    <h1>Importa rose</h1>
+    <p>Squadre, giocatori assegnati e crediti residui da un file della tua lega</p>
+</div></div>
 {% include "auctions/_page_tabs.html" with tabs="rose" active="import" lg=current_league %}
 
 <details class="howto">
-    <summary>↓ Cosa fare in questa pagina <span class="chev">▼</span></summary>
+    <summary>Cosa fare in questa pagina <span class="chev">▼</span></summary>
     <div class="howto-body">
         <ol>
             <li>Sul sito della tua lega scarica l'export delle rose di <b>tutta la lega</b>: il formato si riconosce da solo
@@ -48,21 +24,17 @@
     </div>
 </details>
 
-<div class="panel" style="padding:10px 12px;margin-bottom:12px">
-    <div class="fp-target" style="margin-top:0">
-        <span class="k">Destinazione</span>
-        <b>{% if current_league %}{{ current_league.name }}{% else %}— nessuna lega —{% endif %}</b>
-        {% if leagues|length > 1 %}
-        <form method="get" style="margin-left:auto">
-            <select name="league" onchange="this.form.submit()">
-                {% for l in leagues %}
-                <option value="{{ l.id }}" {% if current_league.id == l.id %}selected{% endif %}>{{ l.name }}</option>
-                {% endfor %}
-            </select>
-        </form>
-        {% endif %}
-    </div>
-</div>
-
+{% if not current_league %}<p class="pn-note is-ask">Nessuna lega scelta: sceglila dal menu, poi carica il file.</p>{% endif %}
+<div class="pn-cols">
+<div>
 {% include "auctions/_rose_import.html" with rose_league=current_league %}
+</div>
+<aside>
+    <h2 class="fc-h">Altri file</h2>
+    <div class="ln-rows">
+        <a href="{% purl 'admin_footballers' %}{% if current_league %}?league={{ current_league.id }}{% endif %}"><span>Listone, schede e statistiche<small>Quotazioni, giocatori liberi, schede squadra: in Calciatori, Strumenti listone</small></span></a>
+        <a href="{% purl 'admin_export' %}{% if current_league %}?league={{ current_league.id }}{% endif %}"><span>Riepilogo ed export<small>Le rose di adesso in Excel, CSV o da stampare</small></span></a>
+    </div>
+</aside>
+</div>
 {% endblock %}

@@ -1,0 +1,38 @@
+<!-- ═══════ 4. SQUADRE · ATTIVITÀ · ANNUNCI ───────── -->
+<section data-msec="squadre">
+    <h2 class="fc-h">Classifica squadre</h2>
+    <div class="wk-box fm-scroll-x">
+        <table class="classifica">
+            <thead><tr><th>#</th><th>Squadra</th><th class="r">Crediti</th><th class="r">Spesi</th><th class="r">Rosa</th></tr></thead>
+            <tbody id="classifica-tbody">
+                {% include "auctions/_classifica_rows.html" %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section data-msec="log">
+    <h2 class="fc-h">Attività live <a href="#bidlog-panel">Visualizza storico completo</a></h2>
+    <div class="fm-activity" id="live-activity" aria-live="polite" aria-label="Ultimi rilanci">
+            {% for b in recent_bids %}
+            <div class="act-row">
+                <span class="act-t">{{ b.server_received_at|date:"H:i:s" }}</span>
+                <span class="act-w">{{ b.participant.display_name }}</span>
+                <span class="act-a">rilancia a</span>
+                <span class="act-amt">{{ b.amount|floatformat:0 }} FM</span>
+            </div>
+            {% empty %}
+            <div class="fm-empty" id="activity-empty">Ancora nessun rilancio.</div>
+            {% endfor %}
+    </div>
+</section>
+
+<section data-msec="asta">
+    <h2 class="fc-h">Annuncio alla sala</h2>
+    <div class="lv-say">
+        <input id="announce-text" type="text" maxlength="140" placeholder="Annuncio alla sala…" aria-label="Annuncio alla sala"
+            onkeydown="if(event.key==='Enter')announce()">
+        <button type="button" class="fm-btn fm-btn-secondary" onclick="announce()">Invia</button>
+        <button type="button" class="fm-btn fm-btn-secondary" onclick="announce('Ultima chiamata!', 'call')">Ultima chiamata</button>
+    </div>
+</section>

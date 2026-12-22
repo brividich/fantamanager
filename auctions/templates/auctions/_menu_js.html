@@ -1,0 +1,21 @@
+{# Il tasto ☰ del menu a sinistra: console (_console_head.html) e Supervisor (_supervisor_head.html). #}
+<script>
+// Schermo stretto (e regia dell'asta): il menu si apre a tutto schermo.
+function fmToggleMenu(force) {
+    var chrome = document.getElementById("fm-chrome");
+    var open = typeof force === "boolean" ? force : !chrome.classList.contains("is-open");
+    chrome.classList.toggle("is-open", open);
+    document.documentElement.classList.toggle("fm-menu-open", open);
+    var btn = chrome.querySelector(".fm-menu-btn");
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    btn.setAttribute("aria-label", open ? "Chiudi il menu" : "Apri il menu");
+}
+(function () {
+    // La pagina attiva resta in vista anche se il menu è più alto dello schermo.
+    var on = document.querySelector(".fm-nav .is-active"), box = document.querySelector(".fm-rail");
+    if (on && box && on.offsetTop + 60 > box.clientHeight) box.scrollTop = on.offsetTop - box.clientHeight / 2;
+})();
+document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && document.documentElement.classList.contains("fm-menu-open")) fmToggleMenu(false);
+});
+</script>
