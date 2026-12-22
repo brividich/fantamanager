@@ -332,6 +332,8 @@ giornata `LIVE` non conta in classifiche, coppe, premi e storico** (nelle coppe:
 `knockout.is_final`). La redazione scelta sta in `Season.rules["file_source"]`
 (`VOTE_FILE_SOURCES`, `services/voti.py`). Voti e totali si scrivono con
 `|punti` (`fm_calcio`), mai `floatformat:1`: esistono i quarti di punto.
+Lo «Scarica voti» di Fantapazz ha i titoli su due righe (`_split_newsrooms`:
+redazione sopra, sue colonne sotto) e i rigori segnati **fuori** dai gol segnati.
 Dai siti dei voti nessun download automatico: i loro termini lo vietano.
 
 ## Punteggi a mano

@@ -88,9 +88,12 @@ def file_round(file_bytes: bytes, filename: str) -> Optional[int]:
         if len(filled) == 1 and isinstance(filled[0], str):
             texts.insert(0, filled[0])
     for text in texts:
-        m = re.search(r"giornata\s*n?[°.]?\s*(\d{1,2})(?!\d)|(?<!\d)(\d{1,2})\s*[°ªa^]?\s*giornata", text, re.I)
+        # Prima «Giornata 16», poi «16° giornata»: in «2026-27 Giornata 16» il 27
+        # è l'anno.
+        m = (re.search(r"giornata\s*n?[°.]?\s*(\d{1,2})(?!\d)", text, re.I)
+             or re.search(r"(?<!\d)(\d{1,2})\s*[°ªa^]?\s*giornata", text, re.I))
         if m:
-            return int(m.group(1) or m.group(2))
+            return int(m.group(1))
     return None
 
 
@@ -111,7 +114,10 @@ def _sheet_rows(file_bytes: bytes, fname: str, words=()) -> List[tuple]:
         return rows
     if fname.endswith(".xls"):
         import xlrd
-        book = xlrd.open_workbook(file_contents=file_bytes)
+        # I .xls di Fantapazz (scritti da PHPExcel) hanno un indice fuori standard:
+        # Excel li apre, xlrd solo se gli si dice di non fermarsi lì.
+        book = xlrd.open_workbook(file_contents=file_bytes, logfile=io.StringIO(),
+                                  ignore_workbook_corruption=True)
         sheet = book.sheet_by_index(_sheet_index(book.sheet_names(), words) if words else 0)
         return [tuple(sheet.row_values(i)) for i in range(min(sheet.nrows, MAX_IMPORT_ROWS))]
     if fname.endswith(".csv"):
@@ -147,6 +153,40 @@ def _club_row(row) -> str:
     return text
 
 
+def _newsroom(text) -> str:
+    return next((key for key, words in _SOURCE_WORDS.items() if _has_word(text, words)), "")
+
+
+def _split_newsrooms(top, under) -> Optional[List[tuple]]:
+    """I titoli su due righe dello «Scarica voti» di Fantapazz: sopra la redazione
+    (una cella unita), sotto le sue colonne (Voto, Ammonizione, Gol segnati…).
+    Una coppia ``(redazione, colonna)`` per colonna, o None se il file non è così."""
+    if "voto" not in under or not any(_newsroom(c) for c in top):
+        return None
+    out, group = [], ""
+    for i in range(max(len(top), len(under))):
+        above = top[i] if i < len(top) else ""
+        below = under[i] if i < len(under) else ""
+        if above:
+            group = _newsroom(above) if below else ""
+        out.append((group, below) if below else ("", above))
+    return out
+
+
+def _source_names(keys) -> str:
+    return ", ".join(FILE_SOURCE_NAMES[k] for k in FILE_SOURCE_NAMES if k in keys)
+
+
+def _missing_source(source, there) -> str:
+    return (f"nel file non ci sono i voti {FILE_SOURCE_NAMES[source]}, ma quelli di: {_source_names(there)}. "
+            "Scegli una di queste in «Voti da usare» e ricarica il file")
+
+
+def _choose_source(there) -> str:
+    return (f"il file contiene i voti di più redazioni ({_source_names(there)}). "
+            "Scegli quali usare in «Voti da usare» e ricarica il file")
+
+
 def parse_voti_file(file_bytes: bytes, filename: str, source: str = "") -> List[Dict[str, Any]]:
     """Rows of a votes file: one sheet with a header row (Nome, Voto, Gf, Gs, Ass…)
     or the per-club layout, where each club's block starts with a row holding
@@ -163,11 +203,32 @@ def parse_voti_file(file_bytes: bytes, filename: str, source: str = "") -> List[
     headers: List[str] = []
     club = ""
     vote_columns = set()
-    for raw in _sheet_rows(file_bytes, filename.lower(), words):
+    grouped: List[tuple] = []            # titoli su due righe: (redazione, colonna)
+    sheet = _sheet_rows(file_bytes, filename.lower(), words)
+    lines = [[_clean_str(c).lower() for c in raw] for raw in sheet]
+    skip = False
+    for i, raw in enumerate(sheet):
+        if skip:
+            skip = False
+            continue
         if not raw or all(c is None or str(c).strip() == "" for c in raw):
             continue
-        cells = [_clean_str(c).lower() for c in raw]
+        cells = lines[i]
         if _is_header(cells):
+            grouped = _split_newsrooms(cells, lines[i + 1]) if i + 1 < len(lines) else None
+            if grouped:
+                skip = True
+                headers = cells
+                there = {g for g, _c in grouped if g}
+                if len(there) == 1:
+                    group = next(iter(there))
+                elif source in there:
+                    group = source
+                elif source:
+                    raise VoteFileError(_missing_source(source, there))
+                else:
+                    raise VoteFileError(_choose_source(there))
+                continue
             headers = cells
             vote_columns |= {c for c in cells for w in _SOURCE_WORDS.values() if _has_word(c, w)}
             vote_columns |= {c for c in cells if c.startswith("voto")}
@@ -176,6 +237,14 @@ def parse_voti_file(file_bytes: bytes, filename: str, source: str = "") -> List[
             club = _club_row(raw)
             continue
         if not headers:
+            continue
+        if grouped:
+            row = {c: v for (g, c), v in zip(grouped, raw) if c and g in ("", group)}
+            parsed = _normalize_vote_row(row)
+            if parsed and parsed.get("name"):
+                # Qui i rigori segnati non sono compresi nei gol segnati.
+                parsed["goals"] += parsed["pen_scored"]
+                rows.append(parsed)
             continue
         row = dict(zip(headers, raw))
         chosen = next((c for c in headers if words and _has_word(c, words)), "")
@@ -186,13 +255,9 @@ def parse_voti_file(file_bytes: bytes, filename: str, source: str = "") -> List[
             rows.append(parsed)
     named = {key for key, w in _SOURCE_WORDS.items() if any(_has_word(c, w) for c in vote_columns)}
     if words and source not in named and len(named) > 1:
-        found = ", ".join(FILE_SOURCE_NAMES[k] for k in FILE_SOURCE_NAMES if k in named)
-        raise VoteFileError(f"nel file non ci sono i voti {FILE_SOURCE_NAMES[source]}, ma quelli di: {found}. "
-                            "Scegli una di queste in «Voti da usare» e ricarica il file")
+        raise VoteFileError(_missing_source(source, named))
     if not words and len(named) > 1 and "voto" not in vote_columns:
-        found = ", ".join(FILE_SOURCE_NAMES[k] for k in FILE_SOURCE_NAMES if k in named)
-        raise VoteFileError(f"il file contiene i voti di più redazioni ({found}). "
-                            "Scegli quali usare in «Voti da usare» e ricarica il file")
+        raise VoteFileError(_choose_source(named))
     return rows
 
 
@@ -206,9 +271,15 @@ def _normalize_vote_row(d: Dict[str, Any], vote_column: str = "") -> Optional[Di
                 if k == actual_key:
                     if val is not None and str(val).strip() != "":
                         return val
+        # La colonna c'è ed è vuota: vale zero, non si cerca altrove (con «Gol
+        # segnati» vuoto un portiere prendeva i «Gol subiti»).
+        if any(k in d for k in keys):
+            return None
         # 2. Second pass: substring matches (skipping columns that only look
         #    like the one wanted, e.g. «Fantavoto» when looking for «Voto»)
         for k in keys:
+            if len(k) < 3:
+                continue                             # «r» o «as» stanno in troppe parole
             for actual_key, val in d.items():
                 if k in actual_key and not any(x in actual_key for x in exclude):
                     if val is not None and str(val).strip() != "":
@@ -224,13 +295,16 @@ def _normalize_vote_row(d: Dict[str, Any], vote_column: str = "") -> Optional[Di
     vote_val = d.get(vote_column) if vote_column else get_first("voto italia", "v.i.", "vi", "voto statistico", "voto puro", "voto",
                          exclude=("fanta", "fv"))
     vote = _parse_dec(vote_val)
+    if vote is not None and vote.as_tuple().exponent < -2:
+        vote = vote.quantize(Decimal("0.01"))        # 5.8999999999999995 è 5,9
 
     return {
         "name": _clean_str(name),
         "team": _clean_str(get_first("squadra", "sq", "club", "team")),
         "role": _clean_str(get_first("ruolo", "r", "role")),
         "vote": vote,
-        "goals": _parse_int(get_first("gol", "gol fatti", "gol segnati", "gf", "goals", "reti")),
+        "goals": _parse_int(get_first("gol", "gol fatti", "gol segnati", "gf", "goals", "reti",
+                                      exclude=("subit", "conced", "auto", "own", "rigor"))),
         "assists": _parse_int(get_first("assist", "ass", "as")),
         "own_goals": _parse_int(get_first("autogol", "autoreti", "autorete", "au", "ag")),
         "pen_scored": _parse_int(get_first("rigori segnati", "rigore segnato", "rf")),

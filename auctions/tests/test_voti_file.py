@@ -36,6 +36,7 @@ class ParserTests(SimpleTestCase):
         self.assertEqual(file_round(b"Voti Fantacalcio Giornata 16\nNome;Voto\n", "v.csv"), 16)
         self.assertEqual(file_round(b"Nome;Voto\nRossi;6\n", "voti_16_giornata_2026-27.csv"), 16)
         self.assertEqual(file_round("Voti ufficiali - 16°giornata\n".encode(), "v.csv"), 16)
+        self.assertEqual(file_round(b"Nome;Voto\nRossi;6\n", "Voti_Serie_A_2026-27_Giornata_16.csv"), 16)
         self.assertIsNone(file_round(b"Nome;Voto\nRossi;6\n", "voti 2026-27.csv"))
 
     def test_columns_of_more_newsrooms(self):
@@ -47,6 +48,42 @@ class ParserTests(SimpleTestCase):
             parse_voti_file(text, "v.csv")
         with self.assertRaisesMessage(VoteFileError, "non ci sono i voti Italia"):
             parse_voti_file(text, "v.csv", "italia")
+
+    def _fantapazz(self):
+        """Lo «Scarica voti» di Fantapazz: redazioni sopra, le loro colonne sotto."""
+        import openpyxl
+        cols = ["Voto", "Ammonizione", "Espulsione", "Assist", "Autogol", "Gol segnati", "Rigori segnati",
+                "Gol subiti", "Rigori sbagliati", "Rigori parati", "Portiere imbattuto"]
+        blank = [None] * 10
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.append(["ID_Calciatore", "Ruolo", "Calciatore", "Club", "Fantapazz", *blank, "Statistico", *blank])
+        ws.append([None] * 4 + cols * 2)
+        ws.append([1, "P", "Portiere", "Bologna", 6, *[None] * 6, 2, None, None, None,
+                   6.3999999999999995, *[None] * 6, 2, None, None, None])
+        ws.append([2, "C", "Kessie", "Atalanta", 6.25, 1, None, None, None, 1, 1, *[None] * 4,
+                   6, 1, None, 1, None, 1, 1, *[None] * 4])
+        ws.append([3, "D", "Kolasinac", "Atalanta", "SV", *blank, "SV", *blank])
+        buf = io.BytesIO()
+        wb.save(buf)
+        return buf.getvalue()
+
+    def test_fantapazz_two_header_rows(self):
+        keeper, mid, bench = parse_voti_file(self._fantapazz(), "v.xlsx", "fantapazz")
+        self.assertEqual((keeper["goals"], keeper["goals_conceded"], keeper["team"]), (0, 2, "Bologna"))
+        self.assertEqual(mid["vote"], Decimal("6.25"))
+        self.assertEqual((mid["goals"], mid["pen_scored"], mid["assists"]), (2, 1, 0))   # rigori a parte
+        self.assertTrue(mid["yellow"])
+        self.assertIsNone(bench["vote"])
+        keeper, mid, _ = parse_voti_file(self._fantapazz(), "v.xlsx", "statistico")
+        self.assertEqual(keeper["vote"], Decimal("6.40"))
+        self.assertEqual(mid["assists"], 1)
+
+    def test_fantapazz_asks_which_newsroom(self):
+        with self.assertRaisesMessage(VoteFileError, "Fantapazz, Statistico"):
+            parse_voti_file(self._fantapazz(), "v.xlsx")
+        with self.assertRaisesMessage(VoteFileError, "non ci sono i voti Corriere"):
+            parse_voti_file(self._fantapazz(), "v.xlsx", "corriere")
 
     def test_sheets_of_more_newsrooms(self):
         import openpyxl
