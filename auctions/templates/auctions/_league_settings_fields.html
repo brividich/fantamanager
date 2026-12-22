@@ -76,6 +76,10 @@ _league_settings_assets.html, incluso una volta per pagina.
         <span class="txt"><b>Stessi ruoli da una parte e dall'altra</b><span>Ogni scambio sposta lo stesso numero di giocatori per ruolo (reg. 5.3).</span></span>
     </label>
     <label class="sw-row">
+        <span class="sw"><input type="checkbox" name="lineups_public" value="1" {% if lg.lineups_public %}checked{% endif %}><i></i></span>
+        <span class="txt"><b>Formazioni visibili a tutti</b><span>Se è spento, la formazione degli altri si vede solo quando la giornata parte.</span></span>
+    </label>
+    <label class="sw-row">
         <span class="sw"><input type="checkbox" name="contracts_enabled" value="1" {% if lg.contracts_enabled %}checked{% endif %}><i></i></span>
         <span class="txt"><b>Contratti di permanenza</b><span>Dadi dei contratti e rinnovi a fine stagione. <a href="{% purl 'admin_contracts' %}?league={{ lg.id }}">Dadi e soglie ›</a></span></span>
     </label>

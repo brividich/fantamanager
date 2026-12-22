@@ -131,6 +131,10 @@ stessi testi**.
   `RosePanelParityTests` e `LeagueSettingsPageTests` in
   `auctions/tests/test_rose_settings.py`.
 
+`PlayedLeaguePagesTests` (`test_giornata_rules.py`) apre ogni pagina senza
+parametri, app e console, su una lega con sei giornate calcolate: una pagina
+nuova ci entra da sola.
+
 ## Asta live: una sola connessione
 
 Offerte (`bid.html`), maxischermo (`screen.html`) e regia
@@ -253,6 +257,17 @@ cambia più: i ricalcoli usano quella, anche se la rosa poi cambia. L'ordine
 della panchina lo sceglie il manager ed è la priorità dei cambi. Capitano e vice
 (`captain_id`/`vice_id`) stanno fra i titolari e seguono la copia della giornata;
 valgono solo se la lega accende `captain_enabled` nelle Regole di punteggio.
+Un titolare che lascia la rosa dopo il salvataggio lascia il posto **vuoto**
+(`vacant`, gli indici dei posti): la panchina lo copre come un senza voto
+(conta fra i cambi) e il manager lo legge in Home e in Formazione; un posto
+lasciato vuoto dal manager resta vuoto. Nel Mantra entra solo chi può stare
+nel posto del modulo (`scoring.can_replace`). Le due regole valgono per le
+copie scritte al blocco (`MatchdayFormation.vacant`, `slot_subs`): quelle di
+prima si ricalcolano con i cambi di allora. **Una nuova regola dei cambi non
+deve cambiare le giornate già calcolate.**
+La formazione degli altri si vede solo a giornata partita: chi la mostra
+passa da `lineup_visible` (`services/formation.py`); la lega può tenerle
+pubbliche (`League.lineups_public`, in Impostazioni lega).
 L'admin della lega modifica la formazione di ogni squadra per qualsiasi
 giornata dalla pagina Giornate (`admin_save_matchday_formation`): tocca solo
 la copia di quella giornata e, se la giornata ha già punteggi dai voti, li

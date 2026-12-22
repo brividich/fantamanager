@@ -14,6 +14,7 @@ from django.db import transaction
 
 from ..models import Competition, Fixture, Giornata, GiornataScore, Player, PlayerPerformance, Season
 from .. import scoring
+from .formation import lineup_visible
 from .scoring import lineup_captains, lineup_io, giornata_perf_map
 from .voti import compute_coppa_italia_battle_royale
 
@@ -611,11 +612,8 @@ def _compute_battle_royale_standings(competition):
                 c = cum_standings[pid]
                 c["battle_points"] += res["battle_points"]
                 c["total_fantapunti"] += res["fantapunti"]
-                rec = res.get("record", "0-0-0").split("-")
-                if len(rec) == 3:
-                    c["won"] += int(rec[0])
-                    c["drawn"] += int(rec[1])
-                    c["lost"] += int(rec[2])
+                for key in ("won", "drawn", "lost"):
+                    c[key] += res[key]
 
     table = [d for d in cum_standings.values() if d["team"]]
     table.sort(key=lambda x: (x["battle_points"], x["total_fantapunti"]), reverse=True)
@@ -720,12 +718,13 @@ def ensure_league_season_and_competitions(league):
     return season, competitions
 
 
-def get_fixture_details(fixture):
+def get_fixture_details(fixture, viewer=None, manages=False):
     """Retrieve full match sheet details for a fixture:
     - Starters with votes, fantavoti, bonuses, subentri
     - Bench with votes, subbed-in flags
     - Defensive modifier, total fantapunti, converted goals
     - Scorers & cards list
+    A lineup that ``viewer`` (a team) can't see yet comes back empty, ``hidden``.
     """
     giornata = fixture.giornata
     season = giornata.season
@@ -745,6 +744,11 @@ def get_fixture_details(fixture):
     def _team_detail(part, fx_total=None, fx_goals=None, bonus=0.0):
         if not part:
             return None
+        if not lineup_visible(part, giornata, viewer, manages):
+            return {"participant_id": part.id, "name": part.display_name, "hidden": True,
+                    "total": None, "goals": 0, "modificatore": 0, "home_bonus": bonus,
+                    "captain_id": None, "captain_bonus": 0, "subs_count": 0, "scorers": [],
+                    "assists": [], "yellows": [], "reds": [], "starters": [], "bench": []}
         starters, bench = lineup_io(part, giornata=giornata)
         captain_id, vice_id = lineup_captains(part, giornata)
         res = scoring.score_lineup(starters, bench, perf_map, rules,
@@ -789,14 +793,14 @@ def get_fixture_details(fixture):
 
             detailed_starters.append({
                 "id": active_p.id if active_p else l["id"],
-                "name": active_p.name if active_p else "Giocatore",
+                "name": active_p.name if active_p else "Posto vuoto",
                 "team": active_p.team if active_p else "",
                 "role": l["role"],
                 "vote": float(l["vote"]) if l["vote"] is not None else None,
                 "fantavoto": float(l["fantavoto"]) if l["fantavoto"] is not None else None,
                 "has_vote": l["has_vote"],
                 "is_subbed": bool(sub_p),
-                "starter_name": starter_p.name if starter_p else "",
+                "starter_name": starter_p.name if starter_p else "un titolare ceduto",
                 "why": why_map.get(active_p.id) if (active_p and l["has_vote"]) else None,
                 "goals": goals,
                 "assists": ast,

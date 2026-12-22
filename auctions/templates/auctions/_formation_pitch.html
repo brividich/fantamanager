@@ -27,6 +27,7 @@ panchina. Stile in static/css/calcio.css.
     <span>Vinci giocatori all'asta per poter schierare una formazione.</span>
 </div>
 {% else %}
+{% if gone_starters %}<p class="fz-note" role="alert"><b>{{ gone_starters|join:", " }}</b> {% if gone_starters|length == 1 %}non è più in rosa: il suo posto è vuoto{% else %}non sono più in rosa: i loro posti sono vuoti{% endif %}. Tocca il posto vuoto, scegli chi gioca e premi <b>Salva</b>; se non lo fai entra la panchina, come per un senza voto.</p>{% endif %}
 <div class="fz-grid fit-body" id="fz">
 <form method="post" id="fm-form">
     {% csrf_token %}

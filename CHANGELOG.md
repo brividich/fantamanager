@@ -29,6 +29,16 @@ Prima versione numerata (prima l'etichetta era 1.2.0, senza rilasci).
 - «Nuova asta» nella console: i dati della lega scelta compaiono di nuovo
   appena si apre la pagina.
 
+### Giornata
+- Storico e Battle Royale non vanno più in errore dopo la prima giornata
+  calcolata.
+- Un titolare ceduto dopo il salvataggio non lascia più la squadra in dieci:
+  entra la panchina, e Home e Formazione avvisano di scegliere chi gioca.
+- Mantra: dalla panchina entra solo chi può stare in quel posto del modulo.
+- La formazione dell'avversario si vede solo quando la giornata parte. Chi la
+  vuole pubblica lo sceglie in Impostazioni lega.
+- Le giornate già calcolate tengono il loro punteggio.
+
 ### Sicurezza
 - «Collega account» non collega né modifica account di altri (superuser,
   staff, presidenti di altre leghe, iscritti che non giocano nelle tue leghe).

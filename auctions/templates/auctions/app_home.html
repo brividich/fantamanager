@@ -15,7 +15,7 @@
     <div class="fc-foot">
         {% if roster_count %}
         <a class="fc-go" href="{% url 'app_formazione' %}">{% if lineup_incomplete %}Schiera la formazione{% else %}Controlla la formazione{% endif %}</a>
-        <p>{% if match and not match.opponent %}In questa giornata riposi. {% endif %}{% if lineup_incomplete %}<b>Hai {{ lineup_done }} titolari su {{ lineup_target }}.</b>{% else %}Formazione salvata.{% endif %}{% if next_giornata.starts_at %} Si chiude {{ next_giornata.starts_at|date:"l j F, H:i"|lower }}.{% endif %}</p>
+        <p>{% if match and not match.opponent %}In questa giornata riposi. {% endif %}{% if gone_starters %}<b>{{ gone_starters|join:", " }} non {% if gone_starters|length == 1 %}è{% else %}sono{% endif %} più in rosa: scegli chi gioca.</b> {% endif %}{% if lineup_incomplete %}<b>Hai {{ lineup_done }} titolari su {{ lineup_target }}.</b>{% else %}Formazione salvata.{% endif %}{% if next_giornata.starts_at %} Si chiude {{ next_giornata.starts_at|date:"l j F, H:i"|lower }}.{% endif %}</p>
         {% else %}
         <a class="fc-go" href="{% url 'app_mercato' %}">Vai al mercato</a>
         <p>La rosa è vuota: i giocatori arrivano dall'asta e dal mercato.</p>

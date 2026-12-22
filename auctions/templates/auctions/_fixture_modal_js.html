@@ -87,8 +87,9 @@ diventa una classe CSS solo se è P/D/C/A.
         document.getElementById('fix-' + side + '-mod').textContent = (team.modificatore > 0 ? '+' : '') + fixNum(team.modificatore, 1);
         document.getElementById('fix-' + side + '-subs').textContent = team.subs_count;
         document.getElementById('fix-tab-' + side + '-label').textContent = team.name;
-        renderPlayersList('fix-' + side + '-starters-list', team.starters, true);
-        renderPlayersList('fix-' + side + '-bench-list', team.bench, false);
+        const empty = team.hidden ? 'La formazione si vede quando la giornata parte.' : '';
+        renderPlayersList('fix-' + side + '-starters-list', team.starters, true, empty);
+        renderPlayersList('fix-' + side + '-bench-list', team.bench, false, empty);
     }
 
     function renderFixtureDetail(fix) {
@@ -150,11 +151,11 @@ diventa una classe CSS solo se è P/D/C/A.
         switchFixModalTab('home');
     }
 
-    function renderPlayersList(containerId, players, isStarters) {
+    function renderPlayersList(containerId, players, isStarters, empty) {
         const cont = document.getElementById(containerId);
         if (!cont) return;
         if (!players || players.length === 0) {
-            cont.innerHTML = '<div style="padding:10px;text-align:center;color:var(--muted);font-size:12px;">Nessun giocatore registrato.</div>';
+            cont.innerHTML = '<div style="padding:10px;text-align:center;color:var(--muted);font-size:12px;">' + fmEsc(empty || 'Nessun giocatore registrato.') + '</div>';
             return;
         }
 

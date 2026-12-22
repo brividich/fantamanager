@@ -62,6 +62,9 @@ class League(models.Model):
     # gli stessi ruoli da una parte all'altra.
     trades_same_roles = models.BooleanField(default=False)
 
+    # Le formazioni degli altri si vedono anche prima che la giornata parta.
+    lineups_public = models.BooleanField(default=False)
+
     # Contratti di permanenza (regolamento 4). Disattivi di default: le leghe
     # che non li usano non vedono né dadi né scadenze.
     contracts_enabled = models.BooleanField(default=False)

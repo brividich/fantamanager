@@ -274,7 +274,7 @@ def admin_config_action(request):
         # The rule switches only move when the form actually carried them (an
         # unchecked box is simply absent from a POST).
         if request.POST.get("rules_present") == "1":
-            for flag in ("trades_enabled", "trades_need_approval", "trades_same_roles",
+            for flag in ("trades_enabled", "trades_need_approval", "trades_same_roles", "lineups_public",
                          "contracts_enabled", "salary_cap_enabled", "decree_mid_enabled", "decree_final_enabled"):
                 setattr(league, flag, request.POST.get(flag) == "1")
         league.save()

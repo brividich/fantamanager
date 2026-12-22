@@ -28,6 +28,7 @@ from ..models import (
 from .. import scoring, services, throttle
 from ..models.participant import AMBIGUOUS_CODE_MESSAGE, custom_code_error, find_team_by_code
 from ..services import mail, onboarding, sala
+from ..services.formation import lineup_visible
 from ..services.matchday_view import (
     current_season,
     goal_progress,
@@ -117,6 +118,7 @@ def app_home(request):
         "standings": [] if table else _app_standings(participant.league, participant.id)[:5],
         "lineup_done": fstate["starters_count"],
         "lineup_target": fstate["starters_target"],
+        "gone_starters": fstate["gone_starters"],
         "lineup_incomplete": plan["owned"] > 0 and fstate["starters_count"] < fstate["starters_target"],
         "co_invites": onboarding.pending_co_invites(request.user),
     })
@@ -273,6 +275,9 @@ def app_live(request):
                       if (gs.breakdown or {}).get("manual")}
 
             def _get_team_live(part):
+                if not lineup_visible(part, current_giornata, viewer=participant):
+                    return {"participant": part, "hidden": True, "total": 0, "goals": 0, "modificatore": 0,
+                            "captain_bonus": 0, "subs": 0, "starters": [], "bench": []}
                 starters, bench = services.lineup_io(part, giornata=current_giornata)
                 captain_id, vice_id = services.lineup_captains(part, current_giornata)
                 res = scoring.score_lineup(starters, bench, perf_map, rules,
@@ -1519,7 +1524,13 @@ def app_fixture_detail(request, fixture_id):
     season = fixture.competition.season if fixture.competition_id else fixture.giornata.season
     if not _can_see_league(request, season.league if season else None):
         return JsonResponse({"success": False, "error": "Partita non disponibile."}, status=404)
-    details = get_fixture_details(fixture)
+    league = season.league
+    viewer = _session_participant(request)
+    if viewer is None or viewer.league_id != league.id:
+        user = request.user
+        viewer = (Participant.objects.of_user(user).filter(league=league, is_active=True).first()
+                  if user.is_authenticated else None)
+    details = get_fixture_details(fixture, viewer=viewer, manages=user_can_manage_league(request.user, league))
     return JsonResponse({"success": True, "fixture": details})
 
 
