@@ -1,4 +1,4 @@
-{% comment %}
+{% load fm_calcio %}{% comment %}
 Storico della lega (albo d'oro per stagione e classifica di sempre): lo
 stesso nella console (admin_storico.html) e nell'app (app_storico.html).
 Dati da ``services.history.league_history``.
@@ -50,7 +50,7 @@ Dati da ``services.history.league_history``.
             <tbody>
             {% for r in history.alltime %}
             <tr><td>{{ r.team.display_name }}</td><td>{{ r.titles }}</td><td>{{ r.giornate }}</td>
-                <td>{{ r.fantapunti|floatformat:1 }}</td><td>{{ r.media|floatformat:2 }}</td></tr>
+                <td>{{ r.fantapunti|punti }}</td><td>{{ r.media|floatformat:2 }}</td></tr>
             {% endfor %}
             </tbody>
         </table>

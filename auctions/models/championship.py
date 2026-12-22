@@ -119,7 +119,7 @@ class PlayerPerformance(models.Model):
     the scoring engine, never stored here."""
     giornata        = models.ForeignKey(Giornata, on_delete=models.CASCADE, related_name="performances")
     player          = models.ForeignKey("Player", on_delete=models.CASCADE, related_name="performances")
-    vote            = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
+    vote            = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     goals           = models.PositiveSmallIntegerField(default=0)
     assists         = models.PositiveSmallIntegerField(default=0)
     own_goals       = models.PositiveSmallIntegerField(default=0)
@@ -161,9 +161,9 @@ class GiornataScore(models.Model):
     and a JSON breakdown (per-slot lines + subs) for the Live/Lega views."""
     giornata     = models.ForeignKey(Giornata, on_delete=models.CASCADE, related_name="scores")
     participant  = models.ForeignKey("Participant", on_delete=models.CASCADE, related_name="giornata_scores")
-    total        = models.DecimalField(max_digits=6, decimal_places=1, default=Decimal("0"))
+    total        = models.DecimalField(max_digits=7, decimal_places=2, default=Decimal("0"))
     goals        = models.PositiveSmallIntegerField(default=0)
-    modificatore = models.DecimalField(max_digits=4, decimal_places=1, default=Decimal("0"))
+    modificatore = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("0"))
     breakdown    = models.JSONField(default=dict, blank=True)
     computed_at  = models.DateTimeField(auto_now=True)
 
@@ -171,6 +171,11 @@ class GiornataScore(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["giornata", "participant"], name="uniq_giornata_participant_score"),
         ]
+
+    @property
+    def waiting(self):
+        """Quanti titolari devono ancora giocare (solo a giornata in corso)."""
+        return sum(1 for l in (self.breakdown or {}).get("lines") or [] if l.get("pending"))
 
     def __str__(self):
         return f"{self.participant_id} G{self.giornata_id}: {self.total} ({self.goals})"

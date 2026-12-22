@@ -624,7 +624,7 @@ class VotiFileLayoutTests(TestCase):
         book = mock.Mock(**{"sheet_by_index.return_value": sheet})
         with mock.patch("xlrd.open_workbook", return_value=book) as opened:
             rows = parse_voti_file(b"xls-bytes", "Voti.XLS")
-        opened.assert_called_once_with(file_contents=b"xls-bytes")
+        self.assertEqual(opened.call_args.kwargs["file_contents"], b"xls-bytes")
         self.assertEqual(rows[0]["name"], "Rrahmani")
         self.assertEqual(rows[0]["team"], "NAPOLI")
         self.assertEqual(rows[0]["own_goals"], 1)

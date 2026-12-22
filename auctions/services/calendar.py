@@ -68,7 +68,8 @@ def standings(season):
             "gf": 0, "ga": 0, "points": 0, "fantapunti": Decimal("0"),
         })
 
-    fixtures = Fixture.objects.filter(giornata__season=season, computed=True, away__isnull=False)
+    fixtures = Fixture.objects.filter(giornata__season=season, computed=True, away__isnull=False).exclude(
+        giornata__status=Giornata.Status.LIVE)
     for fx in fixtures:
         h, a = row(fx.home_id), row(fx.away_id)
         h["played"] += 1; a["played"] += 1
@@ -79,7 +80,8 @@ def standings(season):
         elif fx.away_goals > fx.home_goals: a["won"] += 1; h["lost"] += 1
         else: h["drawn"] += 1; a["drawn"] += 1
 
-    for gs in GiornataScore.objects.filter(giornata__season=season):
+    for gs in GiornataScore.objects.filter(giornata__season=season).exclude(
+            giornata__status=Giornata.Status.LIVE):
         if gs.participant_id in rows:
             rows[gs.participant_id]["fantapunti"] += gs.total
 

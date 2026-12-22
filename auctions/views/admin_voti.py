@@ -15,10 +15,12 @@ from ..providers.apifootball import status as apifootball_status
 from ..services import voto_algo
 from ..services.competitions import season_name
 from .. import scoring as scoring_engine
-from ..services.scoring import recompute_season, set_manual_scores
+from ..services.scoring import clubs_to_play, recompute_season, set_manual_scores
 from ..services.formation import (admin_save_matchday_formation, formation_state, is_editable,
                                   lock_formations, target_giornata)
-from ..services.voti import compute_coppa_italia_battle_royale, import_voti_giornata, parse_voti_file
+from ..services.voti import (FILE_SOURCE_NAMES, VOTE_FILE_SOURCES, VoteFileError, compute_coppa_italia_battle_royale,
+                             file_round, import_voti_giornata, parse_voti_file)
+from ..services.voti_live import FILE_SOURCE
 from .admin_market import _back
 from .common import (current_league, form_int, manageable_leagues, staff_member_required,
                      user_can_manage_league)
@@ -159,6 +161,9 @@ def admin_giornate(request):
         **_giornata_status(current_giornata, is_live, live_count, official_count, manual_scored, scores),
         "performances_count": performances_count,
         "is_live": is_live,
+        "to_play": _club_list(clubs_to_play(current_giornata)) if is_live else "",
+        "file_sources": VOTE_FILE_SOURCES,
+        "file_source": (season.rules or {}).get("file_source", ""),
         "live_count": live_count,
         "official_count": official_count,
         "lineups_editable": bool(current_giornata and is_editable(current_giornata)),
@@ -185,7 +190,8 @@ def _giornata_status(giornata, is_live, live_count, official_count, manual_score
     if giornata is None:
         return {"gv_status": "", "gv_tone": "", "gv_votes": "", "gv_tab": "formazioni"}
     if is_live:
-        status, tone = f"Live provvisorio · {live_count} voti", "yellow"
+        status, tone = (f"Live provvisorio · {live_count} voti" if live_count
+                        else f"In corso · {official_count} voti dal file"), "yellow"
     elif giornata.status == Giornata.Status.SCORED:
         status = "Calcolata · punteggi a mano" if manual_scored else f"Calcolata · {official_count} voti ufficiali"
         tone = "green"
@@ -392,7 +398,7 @@ _RULE_LIMITS = {"conv_base": (1, 200), "conv_step": (Decimal("0.5"), 50), "max_s
 
 # Chiavi di Season.rules che non sono bonus/malus: la fonte del voto base e i
 # ritocchi della lega all'algoritmo (sezione «Voto base» dello stesso form).
-VOTE_BASE_KEYS = ("vote_source", "algo")
+VOTE_BASE_KEYS = ("vote_source", "algo", "file_source")
 
 
 def _rules_form(season):
@@ -577,26 +583,57 @@ def admin_upload_voti(request):
         messages.error(request, "Nessun file selezionato per il caricamento dei voti.")
         return redirect(back)
 
+    season = giornata.season
+    source = request.POST.get("file_source")
+    if source is None:
+        source = (season.rules or {}).get("file_source", "")
+    elif source and source not in FILE_SOURCE_NAMES:
+        source = ""
     try:
         content = file_obj.read()
-        parsed_rows = parse_voti_file(content, file_obj.name)
-        if not parsed_rows:
-            messages.error(request, "Il file caricato non contiene righe di voti riconoscibili o è vuoto.")
+        found, expected = file_round(content, file_obj.name), giornata.serie_a_matchday or giornata.number
+        if found and found != expected:
+            messages.error(request, f"Il file è della giornata {found} di Serie A, qui serve la {expected}: non ho "
+                           "caricato nulla. Scegli il file giusto, oppure apri la giornata giusta dalla fila in alto "
+                           "(o correggi «Giornata di Serie A» nelle impostazioni della giornata).")
+            return redirect(back)
+        parsed_rows = parse_voti_file(content, file_obj.name, source)
+        if not any(r["vote"] is not None for r in parsed_rows):
+            messages.error(request, "Il file caricato non contiene righe di voti riconoscibili o è vuoto. Serve una "
+                           "riga con i nomi delle colonne (Nome, Voto, Gf…): riscaricalo dal sito e riprova.")
             return redirect(back)
 
-        season = giornata.season
         if voto_algo.vote_source_for(season) == "algoritmico" and not request.POST.get("replace_algo"):
             messages.error(request, "La lega usa il voto algoritmico come definitivo: per sostituirlo con i voti "
                            "del file spunta «Sostituisci i voti algoritmici con quelli del file».")
             return redirect(back)
-        report = import_voti_giornata(parsed_rows, giornata, league=league, recompute=True)
+        if source != (season.rules or {}).get("file_source", ""):
+            season.rules = {**(season.rules or {}), "file_source": source}
+            season.save(update_fields=["rules"])
+        report = import_voti_giornata(parsed_rows, giornata, league=league, final=None)
         # Mark as official
-        giornata.performances.filter(giornata=giornata).update(is_live=False, live_source="official_upload")
-        messages.success(
-            request,
-            f"Voti Ufficiali Giornata {giornata_num} importati con successo: "
-            f"{report['total_imported']} calciatori consolidati in via definitiva."
-        )
+        giornata.performances.update(is_live=False,
+                                     live_source="official_upload" if report["final"] else FILE_SOURCE)
+        if report["final"]:
+            messages.success(
+                request,
+                f"Voti Ufficiali Giornata {giornata_num} importati con successo: "
+                f"{report['total_imported']} calciatori consolidati in via definitiva."
+            )
+        else:
+            messages.success(
+                request,
+                f"Voti della Giornata {giornata_num} caricati: {report['total_imported']} calciatori. La giornata "
+                f"resta in corso, mancano {_club_list(report['to_play'])}: carica di nuovo il file quando hanno "
+                "giocato, o premi «Chiudi la giornata» se sono rinviate."
+            )
+        names = report["unmatched_names"]
+        if names:
+            more = f" e altri {len(names) - 8}" if len(names) > 8 else ""
+            messages.warning(request, f"Non sono nel listone della lega: {', '.join(names[:8])}{more}. Se qualcuno è in "
+                             "una rosa, correggi il nome in Calciatori → Listone e ricarica il file.")
+    except VoteFileError as e:
+        messages.error(request, f"Voti non caricati: {e}.")
     except Exception as e:
         logger.exception("Errore durante l'importazione dei voti: %s", e)
         messages.error(request, f"Errore durante l'importazione del file voti: {e}")
@@ -605,6 +642,10 @@ def admin_upload_voti(request):
 
 
 admin_voti_import = admin_upload_voti
+
+
+def _club_list(clubs):
+    return ", ".join(clubs[:-1]) + f" e {clubs[-1]}" if len(clubs) > 1 else "".join(clubs)
 
 
 def _live_league(request):
@@ -671,7 +712,7 @@ def admin_live_voti_consolidate(request):
         return HttpResponseForbidden("Non hai i permessi per gestire questa lega.")
     giornata_num = form_int(request.POST.get("giornata_number"), 1, min_value=1)
     res = LiveSyncManager.get_instance().consolidate_official(giornata_num, leagues=[league])
-    messages.success(request, f"✅ Giornata {giornata_num} consolidata ufficialmente su voti definitivi ({res.get('giornate_count')} leghe chiuse).")
+    messages.success(request, f"Giornata {giornata_num} chiusa: punteggi e classifica sono definitivi.")
     return redirect(_back(request, _giornate_url(request, giornata_num)))
 
 

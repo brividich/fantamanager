@@ -804,6 +804,8 @@ body:not(.role-tv) .wrap .sup :is(.super-table-title, .sup-card-title) { margin:
 body:not(.role-tv) .wrap .va :is(.va-card, .va-state) { border: 0; background: var(--panel); box-shadow: none; } body:not(.role-tv) .wrap .va .va-card > summary { font: 700 22px/1.1 var(--display); color: var(--fm-strong); }
 .va-head { margin: 0 0 12px !important; } .va-head h1 { font-size: inherit; }
 
+.drop-zone { position: relative; } .drop-zone.is-over { outline: 3px solid var(--accent); outline-offset: -3px; }
+.fc-line .vo.wait { grid-column: span 2; width: auto; font: 500 14px/1.2 var(--sans); color: var(--muted); white-space: nowrap; } .fc-line .vo.wait + .fv { display: none; }
 /* Portale e accessi */
 body:not(.role-tv) .wrap :is(.hp-door-card, .hp-footbar, .hp-login-box) { background: var(--panel); border: 0; padding: 20px; }
 body:not(.role-tv) .wrap .hp-door-card::before, body:not(.role-tv) .wrap .hp-door-card::after { display: none; }

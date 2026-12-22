@@ -1,4 +1,5 @@
 {% extends "auctions/app_base.html" %}
+{% load fm_calcio %}
 {% block title %}Live risultati — FantaManager{% endblock %}
 {% block app %}
 <style>
@@ -71,7 +72,7 @@
         <span>{% if giornata.starts_at %}Si comincia {{ giornata.starts_at|date:"l j F, H:i"|lower }}.{% else %}Ancora da giocare.{% endif %}</span>
         <a class="fc-go" href="{% url 'app_formazione' %}">Vai alla formazione</a>
     {% else %}
-        <span>{% if opponent and opp_live %}<b>{% if my_live.goals > opp_live.goals %}{% if fixture.computed %}Vittoria{% else %}In vantaggio{% endif %}{% elif my_live.goals < opp_live.goals %}{% if fixture.computed %}Sconfitta{% else %}In svantaggio{% endif %}{% else %}Pareggio{% endif %}.</b> {% endif %}{% if goal_next %}Mancano {{ goal_next.missing|floatformat:1 }} fantapunti al prossimo gol di {{ active_team.display_name }}.{% endif %}</span>
+        <span>{% if opponent and opp_live %}<b>{% if my_live.goals > opp_live.goals %}{% if giornata.status == 'SCORED' %}Vittoria{% else %}In vantaggio{% endif %}{% elif my_live.goals < opp_live.goals %}{% if giornata.status == 'SCORED' %}Sconfitta{% else %}In svantaggio{% endif %}{% elif giornata.status == 'SCORED' %}Pareggio{% else %}In parità{% endif %}.</b> {% endif %}{% if goal_next %}Mancano {{ goal_next.missing|punti }} fantapunti al prossimo gol di {{ active_team.display_name }}.{% endif %}</span>
         <a href="?giornata={{ giornata.number }}">↻ Aggiorna</a>
     {% endif %}
     </div>
@@ -99,7 +100,7 @@
         <tr class="{% if r.is_me %}me{% endif %}">
             <td class="pos">{{ forloop.counter }}</td>
             <td class="t">{{ r.participant.display_name }}{% if r.is_me %} (tu){% endif %}<small>{{ r.goals }} gol</small></td>
-            <td class="pt">{{ r.total|floatformat:1 }}</td>
+            <td class="pt">{{ r.total|punti }}</td>
         </tr>
         {% endfor %}
         </tbody></table></div>
