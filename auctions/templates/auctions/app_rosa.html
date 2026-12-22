@@ -1,5 +1,5 @@
 {% extends "auctions/app_base.html" %}
-{% load fm_privacy %}
+{% load fm_privacy fm_calcio %}
 {% block title %}{% if is_mine %}Rosa{% else %}Rosa {{ viewed_participant.display_name }}{% endif %} — FantaManager{% endblock %}
 {% block mainclass %}fit{% endblock %}
 {% block app %}
@@ -33,7 +33,7 @@
         .rosa-kpi b { font-size: 18px; }
     }
 
-    .rosa-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .rosa-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
     .rosa-col { display: flex; flex-direction: column; padding: 0; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
     .rosa-col-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px;
                      border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 800;
@@ -57,6 +57,7 @@
     .pl-sub { display: block; font-size: 11px; color: var(--muted); font-weight: 600;
               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pl-sub .mr { color: var(--accent); }
+    .pl-id .fc-kit { width: 30px; height: 30px; }
     .pl-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .pl-fm { font-size: 12.5px; font-weight: 900; color: var(--accent); text-align: right; min-width: 34px;
              font-variant-numeric: tabular-nums; background: var(--accent-soft); padding: 3px 6px; border-radius: 6px; }
@@ -80,6 +81,19 @@
                   font-size: 13px; text-transform: none; letter-spacing: normal; color: var(--ink); margin: 0; }
     .renew-row:last-child { border-bottom: none; }
 
+    /* La rosa come un elenco: filetti, niente riquadri dentro riquadri. */
+    .rosa-kpis { border-top: 2px solid var(--fm-strong); border-bottom: 1px solid var(--line); gap: 0; }
+    .rosa-kpi { background: none; border: 0; border-right: 1px solid var(--line); padding: 10px 14px; }
+    .rosa-kpi b { font-size: 26px; } .rosa-kpi span { font-size: 13.5px; font-weight: 400; }
+    .rosa-kpi.cta { font-size: 16px; }
+    .rosa-col { background: none; border: 0; border-top: 2px solid var(--fm-strong); }
+    .rosa-col-head { background: none; padding: 9px 0; font: 800 21px/1.1 var(--display); color: var(--fm-strong); }
+    .rosa-col-head > .role-badge { display: none; }
+    .rosa-col-head .cnt { font: 600 14px/1.2 var(--sans); }
+    .pl-row { background: none; border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 7px 0; }
+    .pl-name { font-size: 15px; font-weight: 600; } .pl-sub { font-size: 13px; font-weight: 400; }
+    .pl-ct { background: none; border: 0; padding: 0; font-size: 13px; }
+    .pl-rel { background: none; border: 0; width: 34px; height: 34px; }
     @media (max-width: 640px) {
         .rosa-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; gap: 8px; margin-top: 6px; }
         .rosa-kpi { align-items: center; text-align: center; padding: 10px 8px; }
@@ -89,6 +103,13 @@
         .rosa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .rosa-seg { display: none !important; }
         .rosa-col.asec-off { display: flex !important; }
+    }
+    /* Quattro reparti affiancati: colonne strette, il nome resta intero. */
+    .rosa-col { container-type: inline-size; }
+    @container (max-width: 330px) {
+        .pl-name { white-space: normal; line-height: 1.15; overflow-wrap: anywhere; }
+        .pl-fm.none, .pl-cost small { display: none; }
+        .pl-right { gap: 5px; }
     }
     @media (min-width: 1240px) {
         .rosa-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -206,11 +227,11 @@
                     {% if pl.photo_url %}
                     <span class="pl-ava"><img src="{{ pl.photo_url|local_img }}" alt="" loading="lazy"></span>
                     {% else %}
-                    <span class="pl-ava"><span class="role-badge role-{{ pl.role }}" style="font-size:10px;padding:2px 4px;">{{ pl.role }}</span></span>
+                    {% maglia pl.team %}
                     {% endif %}
                     <span class="pl-txt">
                         <span class="pl-name">{{ pl.name }}</span>
-                        <span class="pl-sub">{{ pl.team }}{% if is_mantra and pl.roles_display %} · <span class="mr">{{ pl.roles_display }}</span>{% endif %}{% if pl.loan_from_id %} · <span style="color:var(--fm-yellow-500)">in prestito</span>{% endif %}{% if pl.goals %} · ⚽{{ pl.goals }}{% endif %}{% if pl.assists %} · A{{ pl.assists }}{% endif %}</span>
+                        <span class="pl-sub">{{ pl.team }}{% if is_mantra and pl.roles_display %} · <span class="mr">{{ pl.roles_display }}</span>{% endif %}{% if pl.loan_from_id %} · <span style="color:var(--fm-yellow-500)">in prestito</span>{% endif %}{% if pl.goals %} · {{ pl.goals }}{% endif %}{% if pl.assists %} · A{{ pl.assists }}{% endif %}</span>
                     </span>
                 </div>
                 <div class="pl-right">

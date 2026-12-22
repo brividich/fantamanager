@@ -28,6 +28,14 @@ from ..models import (
 from .. import scoring, services, throttle
 from ..models.participant import AMBIGUOUS_CODE_MESSAGE, custom_code_error, find_team_by_code
 from ..services import mail, onboarding, sala
+from ..services.matchday_view import (
+    current_season,
+    goal_progress,
+    league_table,
+    matchday_awards,
+    next_match,
+    short_table,
+)
 from ..services.market import buyout_price, fa_period_start, session_moves, waiver_order
 from ..services.reports import league_auctions_with_log
 from .admin_market import rule_choices, session_labels
@@ -94,13 +102,19 @@ def app_home(request):
     plan = services.roster_plan(participant)
     next_giornata = services.target_giornata(participant.league)
     fstate = services.formation_state(participant, giornata=next_giornata)
+    season = current_season(participant.league)
+    table = league_table(season, participant.id)
     ctx.update({
+        "table": table,
+        "table_rows": short_table(table),
+        "match": next_match(participant, next_giornata, table),
         "plan": plan,
         "next_giornata": next_giornata,
         "roster_count": plan["owned"],
         "slots_total": plan["total_slots"],
         "watch_count": participant.watches.count(),
-        "standings": _app_standings(participant.league, participant.id)[:5],
+        # Senza un campionato con classifica restano le rose della lega.
+        "standings": [] if table else _app_standings(participant.league, participant.id)[:5],
         "lineup_done": fstate["starters_count"],
         "lineup_target": fstate["starters_target"],
         "lineup_incomplete": plan["owned"] > 0 and fstate["starters_count"] < fstate["starters_target"],
@@ -233,6 +247,7 @@ def app_live(request):
     leaderboard = []
     manual = {}
     vote_why_map = {}
+    goal_next = None
 
     if season:
         all_giornate = list(season.giornate.all().order_by("number"))
@@ -380,6 +395,16 @@ def app_live(request):
                 })
             leaderboard.sort(key=lambda x: x["total"], reverse=True)
 
+            if match_fixture and match_fixture.computed and my_live and opp_live:
+                # Partita chiusa: il risultato ufficiale (col fattore campo).
+                home_side, away_side = ((opp_live, my_live) if team_me.id == match_fixture.away_id
+                                        else (my_live, opp_live))
+                home_side["goals"], away_side["goals"] = match_fixture.home_goals, match_fixture.away_goals
+                if match_fixture.home_total is not None and match_fixture.away_total is not None:
+                    home_side["total"], away_side["total"] = match_fixture.home_total, match_fixture.away_total
+            if my_live and current_giornata.status == Giornata.Status.LIVE:
+                goal_next = goal_progress(my_live["total"], rules)
+
     ctx.update({
         "season": season,
         "giornate": all_giornate,
@@ -391,6 +416,9 @@ def app_live(request):
         "opponent": opponent,
         "active_team": team_me if match_fixture else participant,
         "leaderboard": leaderboard,
+        "goal_next": goal_next,
+        "started": bool(current_giornata and current_giornata.status not in (
+            Giornata.Status.SCHEDULED, Giornata.Status.OPEN)),
         "lineup_performances": lineup_performances,
         "manual_scores": bool(current_giornata and manual),
         "vote_why_map": vote_why_map,
@@ -445,7 +473,7 @@ def app_lega(request):
                 participant_id=participant.id if participant else None,
             )
 
-    active_tab = request.GET.get("tab", "classifica")
+    comp_tab = request.GET.get("tab", "classifica")
     target_giornata = request.GET.get("giornata", "")
 
     teams = list(league.participants.filter(is_active=True).order_by("display_name")) if league else []
@@ -453,6 +481,8 @@ def app_lega(request):
 
     ctx.update({
         "standings": _app_standings(league, participant.id if participant else None),
+        "table": league_table(season, participant.id if participant else None),
+        "awards": matchday_awards(season),
         "auctions": auctions,
         "season": season,
         "competitions": competitions,
@@ -460,7 +490,7 @@ def app_lega(request):
         "goal_rules": scoring.effective_rules(season.rules if season else None),
         "competition_data": competition_data,
         "competition_matchdays": competition_matchdays,
-        "active_tab": active_tab,
+        "comp_tab": comp_tab,
         "target_giornata": target_giornata,
         "teams": teams,
         "giornate": giornate,

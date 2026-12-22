@@ -1,0 +1,9 @@
+{% comment %}
+Il tabellino: una riga per squadra, chi gioca in casa sopra. ``a``/``b`` le
+squadre; con ``started`` fantapunti (``pa``/``pb``) e gol (``ga``/``gb``),
+prima la posizione in classifica (``posa``/``posb``).
+{% endcomment %}
+<ul class="fc-sides">
+    <li><b>{% if a.logo %}<img class="logo" src="{{ a.logo.url }}" alt="">{% endif %}{{ a.display_name }}</b>{% if started %}<small>{{ pa|floatformat:1 }}</small><strong>{{ ga }}</strong>{% elif posa %}<small>{{ posa }}° in classifica</small>{% endif %}</li>
+    {% if b %}<li><b>{% if b.logo %}<img class="logo" src="{{ b.logo.url }}" alt="">{% endif %}{{ b.display_name }}</b>{% if started %}<small>{{ pb|floatformat:1 }}</small><strong>{{ gb }}</strong>{% elif posb %}<small>{{ posb }}° in classifica</small>{% endif %}</li>{% endif %}
+</ul>

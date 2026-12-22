@@ -3,24 +3,24 @@
 {% block app %}
 <div class="tab-head">
     <h1>{% if app_league %}{{ app_league.name }}{% else %}Lega{% endif %}</h1>
-    <p>{{ standings|length }} squadre · <a href="{% url 'app_storico' %}">🏆 Storico e albo d'oro</a> · <a href="{% url 'app_tabellone' %}">💰 Tabellone budget</a></p>
+    <p>{{ standings|length }} squadre · <a href="{% url 'app_storico' %}">Storico e albo d'oro</a> · <a href="{% url 'app_tabellone' %}">Tabellone budget</a></p>
 </div>
 
 <details class="howto noprint">
     <summary><svg class="ic"><use href="#i-trophy"/></svg> Cosa fare in questa pagina <span class="chev">▼</span></summary>
     <div class="howto-body">
-        Tutta la lega in due schede: le rose delle squadre e le competizioni con classifiche e calendario.
+        Tutta la lega in due schede: la classifica del campionato e le competizioni con classifiche e calendario.
         <ol>
-            <li><b>Classifica</b>: per ogni squadra giocatori in rosa, crediti spesi e crediti rimasti{% if auctions %}; sotto, le <b>Aste</b> della lega: toccane una per aprirla{% endif %}.</li>
+            <li><b>Classifica</b>: punti e ultime partite del campionato, i premi dell'ultima giornata e, in <b>Crediti e rose</b>, giocatori e crediti di ogni squadra{% if auctions %}; sotto, le <b>Aste</b> della lega: toccane una per aprirla{% endif %}.</li>
             <li><b>Competizioni</b>: {% if competitions %}scegli la competizione dai pulsanti col suo nome, poi passa fra <b>Classifica</b> e <b>Tutte le Giornate</b>.{% else %}qui compariranno campionato, coppe e tornei della lega quando verranno creati.{% endif %}</li>
             {% if competitions %}
-            <li>In <b>Tutte le Giornate</b> filtra con i chip delle giornate; su una partita tocca <b>📋 Dettagli Partita</b> per le formazioni o <b>📺 Live</b> per seguirla nel Live.</li>
+            <li>In <b>Tutte le Giornate</b> filtra con i chip delle giornate; su una partita tocca <b>Dettagli Partita</b> per le formazioni o <b>Live</b> per seguirla nel Live.</li>
             {% endif %}
             {% if manages_app_league or is_app_admin %}
             <li>Da admin: <b>Nuova Competizione</b> apre il wizard per crearne una{% if competitions %}, <b>Voti &amp; Giornate</b> porta a voti e calcolo delle giornate{% endif %}.</li>
             {% endif %}
         </ol>
-        <div class="tip"><svg class="ic"><use href="#i-bulb"/></svg> La tua squadra è segnata con <b>· tu</b>.</div>
+        <div class="tip"><svg class="ic"><use href="#i-bulb"/></svg> La tua squadra è segnata con <b>(tu)</b>.</div>
     </div>
 </details>
 
@@ -29,21 +29,37 @@
     <button type="button" data-asec-go="competizioni">Competizioni</button>
 </div>
 
-<div data-asec="classifica">
-
-<div class="a-card">
-    <div class="a-label"><svg class="ic"><use href="#i-trophy"/></svg> Classifica rose</div>
+<div data-asec="classifica" class="fc-cols">
+<div class="fc-col">
+{% if table %}
+<section class="fc-sec">
+    <h2 class="fc-h">{{ table.competition.name }}</h2>
+    {% include "auctions/_league_table.html" with rows=table.rows kind=table.kind me=participant.id %}
+    <p class="fc-note">{% if not table.started %}Si parte da zero: la classifica si muove dalla prima giornata calcolata.{% elif table.kind == "table" %}V vinte, P pareggiate, S perse. Nelle ultime, l'ultima partita è a destra.{% else %}Somma dei fantapunti di ogni giornata.{% endif %}</p>
+</section>
+{% endif %}
+<section class="fc-sec">
+    <h2 class="fc-h">Crediti e rose <a href="{% url 'app_tabellone' %}">Tabellone budget</a></h2>
     {% for row in standings %}
-    <div class="a-row">
-        <span class="a-rank {% if forloop.counter <= 3 %}top{% endif %}">{{ forloop.counter }}</span>
-        <span class="nm">{{ row.name }}{% if row.is_me %} <small style="display:inline;color:var(--accent)">· tu</small>{% endif %}<small>{{ row.owned }} gioc. · {{ row.spent|floatformat:0 }} FM spesi</small></span>
-        <span class="val">{{ row.remaining|floatformat:0 }} <span class="muted" style="font-weight:600;font-size:12px">FM</span></span>
-    </div>
+    {% if forloop.first %}<ul class="fc-rows">{% endif %}
+        <li><span>{{ row.name }}{% if row.is_me %} (tu){% endif %}<small>{{ row.owned }} giocatori, {{ row.spent|floatformat:0 }} FM spesi</small></span><span><strong>{{ row.remaining|floatformat:0 }}</strong> FM</span></li>
+    {% if forloop.last %}</ul>{% endif %}
     {% empty %}
-    <p class="muted" style="font-size:13px;text-align:center;padding:6px 0">Nessuna squadra in lega.</p>
+    <p class="fc-note">Nessuna squadra in lega.</p>
     {% endfor %}
+</section>
 </div>
-
+<div class="fc-col">
+{% if awards %}
+<section class="fc-sec">
+    <h2 class="fc-h">Premi della giornata {{ awards.giornata.number }}</h2>
+    <ul class="fc-rows">
+    <li><span>{{ awards.best.participant.display_name }}<small>Miglior punteggio</small></span><strong>{{ awards.best.total|floatformat:1 }}</strong></li>
+    {% if awards.unlucky %}<li><span>{{ awards.unlucky.participant.display_name }}<small>Sfortunato: il punteggio più alto fra chi ha perso</small></span><strong>{{ awards.unlucky.total|floatformat:1 }}</strong></li>{% endif %}
+    <li><span>{{ awards.worst.participant.display_name }}<small>Cucchiaio di legno</small></span><strong>{{ awards.worst.total|floatformat:1 }}</strong></li>
+    </ul>
+</section>
+{% endif %}
 {% if auctions %}
 <div class="a-card">
     <div class="a-label"><svg class="ic"><use href="#i-gavel"/></svg> Aste</div>
@@ -55,6 +71,7 @@
     {% endfor %}
 </div>
 {% endif %}
+</div>
 </div> <!-- fine classifica -->
 
 <div data-asec="competizioni">
@@ -75,7 +92,7 @@
     <!-- Competition selector pills -->
     <div style="display:flex;gap:8px;overflow-x:auto;padding:8px 0 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex-wrap:nowrap;align-items:center;">
         {% for c in competitions %}
-        <a href="?comp={{ c.id }}&tab={{ active_tab }}" class="fm-btn {% if c.id == current_competition.id %}fm-btn-primary{% else %}fm-btn-secondary{% endif %}" style="flex:0 0 auto;font-size:12.5px;font-weight:800;padding:8px 14px;border-radius:10px;text-decoration:none;white-space:nowrap;touch-action:manipulation;">
+        <a href="?comp={{ c.id }}&tab={{ comp_tab }}" class="fm-btn {% if c.id == current_competition.id %}fm-btn-primary{% else %}fm-btn-secondary{% endif %}" style="flex:0 0 auto;font-size:12.5px;font-weight:800;padding:8px 14px;border-radius:10px;text-decoration:none;white-space:nowrap;touch-action:manipulation;">
             {{ c.name }}
         </a>
         {% endfor %}
@@ -88,16 +105,16 @@
 
     <!-- Competition Sub-views Toggle (Classifica / Tutte le Giornate) -->
     <div style="display:flex;gap:8px;margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:10px;">
-        <button type="button" class="fm-btn {% if active_tab != 'giornate' %}fm-btn-primary{% else %}fm-btn-secondary{% endif %}" id="btn-comp-tab-classifica" onclick="switchCompTab('classifica')" style="font-size:12px;font-weight:800;padding:7px 14px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;">
+        <button type="button" class="fm-btn {% if comp_tab != 'giornate' %}fm-btn-primary{% else %}fm-btn-secondary{% endif %}" id="btn-comp-tab-classifica" onclick="switchCompTab('classifica')" style="font-size:12px;font-weight:800;padding:7px 14px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;">
             <svg class="ic"><use href="#i-table"/></svg> Classifica
         </button>
-        <button type="button" class="fm-btn {% if active_tab == 'giornate' %}fm-btn-primary{% else %}fm-btn-secondary{% endif %}" id="btn-comp-tab-giornate" onclick="switchCompTab('giornate')" style="font-size:12px;font-weight:800;padding:7px 14px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;">
+        <button type="button" class="fm-btn {% if comp_tab == 'giornate' %}fm-btn-primary{% else %}fm-btn-secondary{% endif %}" id="btn-comp-tab-giornate" onclick="switchCompTab('giornate')" style="font-size:12px;font-weight:800;padding:7px 14px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;">
             <svg class="ic"><use href="#i-calendar"/></svg> Tutte le Giornate {% if competition_matchdays %}<span style="background:rgba(var(--fm-tint-rgb),0.14);padding:1px 7px;border-radius:10px;font-size:11px;">{{ competition_matchdays|length }}</span>{% endif %}
         </button>
     </div>
 
     <!-- VIEW 1: CLASSIFICA -->
-    <div id="comp-view-classifica" style="display:{% if active_tab == 'giornate' %}none{% else %}block{% endif %};">
+    <div id="comp-view-classifica" style="display:{% if comp_tab == 'giornate' %}none{% else %}block{% endif %};">
 <style>
     @media (max-width: 580px) {
         .tbl-hide-mobile { display: none !important; }
@@ -114,7 +131,7 @@
     <details class="comp-rules-card" style="margin-bottom:14px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:12.5px;">
         <summary style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-weight:800;color:var(--ink);user-select:none;">
             <span style="display:flex;align-items:center;gap:8px;">
-                <span>📋</span>
+                <span></span>
                 <span>Regolamento: <b>{{ current_competition.name }}</b></span>
                 <span class="status-pill" style="font-size:10px;text-transform:uppercase;">{{ current_competition.get_kind_display }}</span>
             </span>
@@ -127,19 +144,19 @@
             <div><span class="muted" style="font-size:11px;display:block;">Fattore Campo</span><b>+{{ current_competition.settings.home_bonus|default:0.0 }} pt casa</b></div>
             {% if current_competition.kind == "FORMULA_1" %}
             <div style="grid-column: 1 / -1;background:rgba(var(--fm-tint-rgb),0.03);padding:8px 12px;border-radius:8px;">
-                <b style="color:var(--accent);">🏎️ Scala Punti Gran Premio (Formula 1):</b> 1°: 25pt · 2°: 18pt · 3°: 15pt · 4°: 12pt · 5°: 10pt · 6°: 8pt · 7°: 6pt · 8°: 4pt · 9°: 2pt · 10°: 1pt. Classifica generale su punti GP, con spareggio per podi e fantavoti totali.
+                <b style="color:var(--accent);">Scala Punti Gran Premio (Formula 1):</b> 1°: 25pt · 2°: 18pt · 3°: 15pt · 4°: 12pt · 5°: 10pt · 6°: 8pt · 7°: 6pt · 8°: 4pt · 9°: 2pt · 10°: 1pt. Classifica generale su punti GP, con spareggio per podi e fantavoti totali.
             </div>
             {% elif current_competition.kind == "SURVIVAL" %}
             <div style="grid-column: 1 / -1;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);padding:8px 12px;border-radius:8px;color:var(--fm-red-300);">
-                <b>💀 Regola Eliminazione Diretta (L'Uomo Morto):</b> Al termine di ogni turno calcolato, la squadra ancora in vita con il punteggio più basso viene eliminata. Chi resiste fino all'ultimo turno viene proclamato campione.
+                <b>Regola Eliminazione Diretta (L'Uomo Morto):</b> Al termine di ogni turno calcolato, la squadra ancora in vita con il punteggio più basso viene eliminata. Chi resiste fino all'ultimo turno viene proclamato campione.
             </div>
             {% elif current_competition.kind == "SWISS_LEAGUE" %}
             <div style="grid-column: 1 / -1;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);padding:8px 12px;border-radius:8px;">
-                <b style="color:var(--accent);">🌐 Girone Svizzero / Champions:</b> Tabella unica a girone unico. Prime 8 classificate qualificate direttamente agli Ottavi; posizioni 9-24 ai Play-off; posizioni 25+ eliminate.
+                <b style="color:var(--accent);">Girone Svizzero / Champions:</b> Tabella unica a girone unico. Prime 8 classificate qualificate direttamente agli Ottavi; posizioni 9-24 ai Play-off; posizioni 25+ eliminate.
             </div>
             {% elif current_competition.kind == "FANTA_DAVIS" %}
             <div style="grid-column: 1 / -1;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);padding:8px 12px;border-radius:8px;color:var(--fm-blue-300);">
-                <b>🎾 Formula Davis a Coppie (2vs2):</b> Le squadre competono accoppiate a due a due. Il punteggio della coppia è determinato dalla somma combinata delle prestazioni dei due manager.
+                <b>Formula Davis a Coppie (2vs2):</b> Le squadre competono accoppiate a due a due. Il punteggio della coppia è determinato dalla somma combinata delle prestazioni dei due manager.
             </div>
             {% endif %}
         </div>
@@ -147,45 +164,8 @@
     {% endif %}
 
     {% if competition_data.kind == "table" %}
-    <!-- Classic Head-to-head League Table -->
-    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;">
-        <table class="table" style="width:100%;font-size:13px;border-collapse:collapse;white-space:nowrap;">
-            <thead>
-                <tr style="border-bottom:1px solid var(--line);color:var(--muted);text-align:left;">
-                    <th style="padding:8px;width:28px;">#</th>
-                    <th style="padding:8px;">Squadra</th>
-                    <th class="tbl-hide-mobile" style="padding:8px;text-align:center;">G</th>
-                    <th class="tbl-hide-mobile" style="padding:8px;text-align:center;">V</th>
-                    <th class="tbl-hide-mobile" style="padding:8px;text-align:center;">P</th>
-                    <th class="tbl-hide-mobile" style="padding:8px;text-align:center;">S</th>
-                    <th class="tbl-hide-mobile" style="padding:8px;text-align:center;">Gol</th>
-                    <th style="padding:8px;text-align:right;">Pt</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for row in competition_data.standings %}
-                <tr style="border-bottom:1px solid var(--line-soft, rgba(var(--fm-tint-rgb),.05));">
-                    <td style="padding:8px;"><b {% if forloop.counter <= 3 %}style="color:var(--accent);"{% endif %}>{{ forloop.counter }}</b></td>
-                    <td style="padding:8px;">
-                        <b>{{ row.team.display_name }}</b>
-                        {% if participant and row.team.id == participant.id %}<small style="color:var(--accent);font-weight:700;"> · tu</small>{% endif %}
-                        <div class="tbl-record-mobile" style="display:none;">
-                            {{ row.played }}G · {{ row.won }}V {{ row.drawn }}P {{ row.lost }}S · Gol {{ row.goals_for }}:{{ row.goals_against }}
-                        </div>
-                    </td>
-                    <td class="tbl-hide-mobile" style="padding:8px;text-align:center;">{{ row.played }}</td>
-                    <td class="tbl-hide-mobile" style="padding:8px;text-align:center;">{{ row.won }}</td>
-                    <td class="tbl-hide-mobile" style="padding:8px;text-align:center;">{{ row.drawn }}</td>
-                    <td class="tbl-hide-mobile" style="padding:8px;text-align:center;">{{ row.lost }}</td>
-                    <td class="tbl-hide-mobile" style="padding:8px;text-align:center;"><small class="muted">{{ row.goals_for }}:{{ row.goals_against }}</small></td>
-                    <td style="padding:8px;text-align:right;"><b style="color:var(--accent);font-size:16px;font-family:var(--display);">{{ row.points }}</b></td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="8" style="padding:14px;text-align:center;" class="muted">Nessuna partita giocata ancora.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+    <!-- Classifica a scontri diretti: la stessa in console e app -->
+    {% include "auctions/_league_table.html" with rows=competition_data.standings kind="table" me=participant.id %}
 
     {% elif competition_data.kind == "formula_1" %}
     <!-- Formula 1 Grand Prix Standings Table -->
@@ -195,9 +175,9 @@
                 <tr style="border-bottom:1px solid var(--line);color:var(--muted);text-align:left;">
                     <th style="padding:8px;width:32px;">Pos</th>
                     <th style="padding:8px;">Squadra / Scuderia</th>
-                    <th style="padding:8px;text-align:center;" title="Gran Premi vinti">🥇 GP Vinti</th>
-                    <th style="padding:8px;text-align:center;" title="Podi conquistati (1°-3°)">🏆 Podi</th>
-                    <th style="padding:8px;text-align:center;" title="Miglior punteggio di giornata (Giro Veloce)">⚡ Best GP</th>
+                    <th style="padding:8px;text-align:center;" title="Gran Premi vinti">GP Vinti</th>
+                    <th style="padding:8px;text-align:center;" title="Podi conquistati (1°-3°)">Podi</th>
+                    <th style="padding:8px;text-align:center;" title="Miglior punteggio di giornata (Giro Veloce)">Best GP</th>
                     <th class="tbl-hide-mobile" style="padding:8px;text-align:center;">Totale Fantapunti</th>
                     <th style="padding:8px;text-align:right;">Punti GP</th>
                 </tr>
@@ -478,14 +458,14 @@
         {% if competition_matchdays %}
         <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);text-align:center;">
             <button type="button" class="fm-btn fm-btn-secondary" onclick="switchCompTab('giornate')" style="font-size:12px;font-weight:700;">
-                📅 Consulta il Calendario di Tutte le {{ competition_matchdays|length }} Giornate →
+                Consulta il Calendario di Tutte le {{ competition_matchdays|length }} Giornate →
             </button>
         </div>
         {% endif %}
     </div>
 
     <!-- VIEW 2: TUTTE LE GIORNATE -->
-    <div id="comp-view-giornate" style="display:{% if active_tab == 'giornate' %}block{% else %}none{% endif %};">
+    <div id="comp-view-giornate" style="display:{% if comp_tab == 'giornate' %}block{% else %}none{% endif %};">
         <!-- Quick Giornata Chip Selector -->
         <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;">
             <button type="button" class="fm-btn fm-btn-primary comp-g-chip" data-chip-g="all" onclick="filterCompGiornata('all')" style="flex:0 0 auto;font-size:11.5px;font-weight:800;padding:6px 12px;border-radius:8px;">
@@ -550,13 +530,13 @@
                                 {% if f.home_scorers %}
                                 <div style="font-size:11px;color:var(--ink);margin-top:3px;font-weight:600;">
                                     {% for sc in f.home_scorers %}
-                                    <span style="display:inline-block;white-space:nowrap;">⚽ {{ sc.name }}{% if sc.goals > 1 %} ({{ sc.goals }}){% endif %}</span>{% if not forloop.last %}, {% endif %}
+                                    <span style="display:inline-block;white-space:nowrap;">{{ sc.name }}{% if sc.goals > 1 %} ({{ sc.goals }}){% endif %}</span>{% if not forloop.last %}, {% endif %}
                                     {% endfor %}
                                 </div>
                                 {% endif %}
                                 {% if f.home_mod %}
                                 <div style="font-size:10px;color:var(--muted);font-weight:700;margin-top:2px;">
-                                    🛡️ Mod: {{ f.home_mod|floatformat:1 }}
+                                    Mod: {{ f.home_mod|floatformat:1 }}
                                 </div>
                                 {% endif %}
                             </div>
@@ -590,13 +570,13 @@
                                 {% if f.away_scorers %}
                                 <div style="font-size:11px;color:var(--ink);margin-top:3px;font-weight:600;">
                                     {% for sc in f.away_scorers %}
-                                    <span style="display:inline-block;white-space:nowrap;">⚽ {{ sc.name }}{% if sc.goals > 1 %} ({{ sc.goals }}){% endif %}</span>{% if not forloop.last %}, {% endif %}
+                                    <span style="display:inline-block;white-space:nowrap;">{{ sc.name }}{% if sc.goals > 1 %} ({{ sc.goals }}){% endif %}</span>{% if not forloop.last %}, {% endif %}
                                     {% endfor %}
                                 </div>
                                 {% endif %}
                                 {% if f.away_mod %}
                                 <div style="font-size:10px;color:var(--muted);font-weight:700;margin-top:2px;">
-                                    🛡️ Mod: {{ f.away_mod|floatformat:1 }}
+                                    Mod: {{ f.away_mod|floatformat:1 }}
                                 </div>
                                 {% endif %}
                             </div>
@@ -610,10 +590,10 @@
                             </span>
                             <div style="display:flex;gap:6px;">
                                 <a href="{% url 'app_live' %}?giornata={{ m.giornata.number }}&fixture={{ f.id }}" class="fm-btn fm-btn-secondary" style="font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:6px;text-decoration:none;" title="Apri nel Live 1vs1">
-                                    📺 Live
+                                    Live
                                 </a>
                                 <button type="button" class="fm-btn fm-btn-primary" onclick="openFixtureDetailModal('{{ f.id }}')" style="font-size:10.5px;font-weight:800;padding:3px 10px;border-radius:6px;">
-                                    📋 Dettagli Partita
+                                    Dettagli Partita
                                 </button>
                             </div>
                         </div>
@@ -641,12 +621,12 @@
                                     {% if sc.scorers %}
                                     <div style="font-size:10.5px;color:var(--ink);margin-top:2px;">
                                         {% for s in sc.scorers %}
-                                        <span>⚽ {{ s.name }}{% if s.goals > 1 %} ({{ s.goals }}){% endif %}</span>{% if not forloop.last %}, {% endif %}
+                                        <span>{{ s.name }}{% if s.goals > 1 %} ({{ s.goals }}){% endif %}</span>{% if not forloop.last %}, {% endif %}
                                         {% endfor %}
                                     </div>
                                     {% endif %}
                                     {% if sc.modificatore %}
-                                    <div style="font-size:9.5px;color:var(--muted);font-weight:700;">🛡️ Mod: {{ sc.modificatore|floatformat:1 }}</div>
+                                    <div style="font-size:9.5px;color:var(--muted);font-weight:700;">Mod: {{ sc.modificatore|floatformat:1 }}</div>
                                     {% endif %}
                                 </td>
                                 <td style="padding:8px 8px;text-align:right;">
@@ -764,7 +744,7 @@
     <span style="max-width:44ch;">Crea il Campionato a scontri diretti 1vs1, una Coppa a eliminazione, una Champions a gironi o un Gran Premio a somma punti con il Wizard guidato.</span>
     {% if manages_app_league or is_app_admin %}
     <button type="button" class="fm-btn fm-btn-primary" onclick="openCompWizard()" style="margin-top:12px;font-weight:800;font-size:13.5px;padding:12px 22px;border-radius:12px;cursor:pointer;box-shadow:0 0 16px -2px var(--accent-glow);">
-        <svg class="ic" style="width:16px;height:16px;"><use href="#i-plus"/></svg> Crea Competizione con il Wizard 🏆
+        <svg class="ic" style="width:16px;height:16px;"><use href="#i-plus"/></svg> Crea Competizione con il Wizard 
     </button>
     {% endif %}
 </div>
@@ -838,11 +818,11 @@
                 <!-- Modifiers and Subs Info Bar -->
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;font-size:11.5px;">
                     <div style="background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;">
-                        <div style="font-weight:800;color:var(--accent);">🛡️ Mod. Difesa: <span id="fix-home-mod">0.0</span></div>
+                        <div style="font-weight:800;color:var(--accent);">Mod. Difesa: <span id="fix-home-mod">0.0</span></div>
                         <div style="color:var(--muted);font-size:10.5px;">Subentri: <span id="fix-home-subs">0</span></div>
                     </div>
                     <div style="background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;text-align:right;">
-                        <div style="font-weight:800;color:var(--accent);">🛡️ Mod. Difesa: <span id="fix-away-mod">0.0</span></div>
+                        <div style="font-weight:800;color:var(--accent);">Mod. Difesa: <span id="fix-away-mod">0.0</span></div>
                         <div style="color:var(--muted);font-size:10.5px;">Subentri: <span id="fix-away-subs">0</span></div>
                     </div>
                 </div>
@@ -850,7 +830,7 @@
                 <!-- Team Switcher (Mobile Tabs) -->
                 <div class="fix-team-tabs" style="display:flex;gap:6px;background:var(--fm-well);padding:4px;border-radius:10px;margin-bottom:12px;">
                     <button type="button" id="btn-fix-tab-home" class="fm-btn fm-btn-primary" onclick="switchFixModalTab('home')" style="flex:1;font-size:12px;font-weight:800;padding:8px;border-radius:6px;">
-                        🛡️ <span id="fix-tab-home-label">Casa</span>
+                        <span id="fix-tab-home-label">Casa</span>
                     </button>
                     <button type="button" id="btn-fix-tab-away" class="fm-btn fm-btn-secondary" onclick="switchFixModalTab('away')" style="flex:1;font-size:12px;font-weight:800;padding:8px;border-radius:6px;">
                         ⚔️ <span id="fix-tab-away-label">Trasferta</span>
@@ -877,7 +857,7 @@
         <!-- Footer -->
         <div style="padding:12px 18px;border-top:1px solid var(--line);background:var(--panel-2);display:flex;justify-content:space-between;align-items:center;">
             <a id="fix-modal-live-link" href="#" class="fm-btn fm-btn-secondary" style="font-size:12px;font-weight:800;text-decoration:none;">
-                📺 Apri nel Live 1vs1 →
+                Apri nel Live 1vs1 →
             </a>
             <button type="button" class="fm-btn fm-btn-primary" onclick="closeFixtureDetailModal()" style="font-size:12px;font-weight:800;padding:7px 16px;">
                 Chiudi

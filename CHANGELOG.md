@@ -18,6 +18,15 @@ Docker Image» pubblica `ghcr.io/brividich/fantamanager:X.Y.Z` (e `:X.Y`,
 
 Prima versione numerata (prima l'etichetta era 1.2.0, senza rilasci).
 
+### Aspetto dell'app
+- L'app ha la veste di un quotidiano sportivo, su telefono e computer: carta
+  rosa e inchiostro (in negativo nel tema scuro), filetti al posto dei riquadri.
+- Home con la prossima sfida e la classifica, Live a tabellino con le due
+  squadre affiancate sul computer, Lega con la classifica vera (punti e ultime
+  partite) e i premi di giornata.
+- Formazione a figurine: un tocco su chi esce e uno su chi entra; il tasto
+  Salva resta sempre in vista e avvisa se ci sono modifiche non salvate.
+
 ### Sicurezza
 - «Collega account» non collega né modifica account di altri (superuser,
   staff, presidenti di altre leghe, iscritti che non giocano nelle tue leghe).

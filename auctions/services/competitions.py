@@ -503,7 +503,7 @@ def _compute_round_robin_standings(competition):
     teams = defaultdict(lambda: {
         "team": None, "played": 0, "won": 0, "drawn": 0, "lost": 0,
         "goals_for": 0, "goals_against": 0, "goal_diff": 0, "points": 0,
-        "total_fantapunti": Decimal("0")
+        "total_fantapunti": Decimal("0"), "results": [],
     })
 
     # Initialize all league participants
@@ -518,7 +518,7 @@ def _compute_round_robin_standings(competition):
         if sc.participant_id in teams:
             teams[sc.participant_id]["total_fantapunti"] += sc.total
 
-    for f in fixtures:
+    for f in sorted(fixtures, key=lambda f: (f.giornata.number, f.id)):
         if not f.computed or not f.away:
             continue
         h = teams[f.home_id]
@@ -537,17 +537,24 @@ def _compute_round_robin_standings(competition):
         if f.home_goals > f.away_goals:
             h["won"] += 1
             a["lost"] += 1
+            h["results"].append("V")
+            a["results"].append("S")
         elif f.home_goals < f.away_goals:
             a["won"] += 1
             h["lost"] += 1
+            h["results"].append("S")
+            a["results"].append("V")
         else:
             h["drawn"] += 1
             a["drawn"] += 1
+            h["results"].append("P")
+            a["results"].append("P")
 
     table = []
     for tid, data in teams.items():
         if data["team"]:
             data["goal_diff"] = data["goals_for"] - data["goals_against"]
+            data["form"] = data["results"][-6:]     # andamento: le ultime sei (V, P, S)
             table.append(data)
 
     table.sort(key=lambda x: (x["points"], x["goal_diff"], x["goals_for"], x["total_fantapunti"]), reverse=True)
