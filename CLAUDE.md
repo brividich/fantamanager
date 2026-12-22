@@ -48,6 +48,13 @@ stessi testi**.
   (il manager, prossima giornata) e nell'editor dell'admin per una giornata
   qualsiasi (`admin_formazione.html` console, `app_regia_formazione.html` app,
   testata `_formation_admin_head.html`; view `admin_formation_edit`).
+  Un tocco sulla figurina e uno su chi entra: le figurine le disegna lo script,
+  ma si salvano i `<select name="starter">` che stanno sotto.
+- La classifica del campionato: `_league_table.html`, in Home e Lega (app) e in
+  Competizioni (console). Prossima sfida, classifica e premi di giornata
+  vengono da `services/matchday_view.py`; il tabellino è `_match_sides.html`,
+  i voti di una squadra `_live_team.html`. Maglie e foto: `{% maglia club %}` e
+  `{% figura player %}` (`{% load fm_calcio %}`), mai l'indirizzo esterno.
 - Calciatori: `_footballers.html`, in `admin_footballers.html` (console) e
   `app_footballers.html` (app); dati da `footballers_context`
   (`views/footballers.py`). Due schede: **Listone della lega** (la prima,
@@ -123,6 +130,10 @@ stessi testi**.
   `TabelloneTests` in `auctions/tests/test_tabellone.py`,
   `RosePanelParityTests` e `LeagueSettingsPageTests` in
   `auctions/tests/test_rose_settings.py`.
+
+`PlayedLeaguePagesTests` (`test_giornata_rules.py`) apre ogni pagina senza
+parametri, app e console, su una lega con sei giornate calcolate: una pagina
+nuova ci entra da sola.
 
 ## Asta live: una sola connessione
 
@@ -246,6 +257,17 @@ cambia più: i ricalcoli usano quella, anche se la rosa poi cambia. L'ordine
 della panchina lo sceglie il manager ed è la priorità dei cambi. Capitano e vice
 (`captain_id`/`vice_id`) stanno fra i titolari e seguono la copia della giornata;
 valgono solo se la lega accende `captain_enabled` nelle Regole di punteggio.
+Un titolare che lascia la rosa dopo il salvataggio lascia il posto **vuoto**
+(`vacant`, gli indici dei posti): la panchina lo copre come un senza voto
+(conta fra i cambi) e il manager lo legge in Home e in Formazione; un posto
+lasciato vuoto dal manager resta vuoto. Nel Mantra entra solo chi può stare
+nel posto del modulo (`scoring.can_replace`). Le due regole valgono per le
+copie scritte al blocco (`MatchdayFormation.vacant`, `slot_subs`): quelle di
+prima si ricalcolano con i cambi di allora. **Una nuova regola dei cambi non
+deve cambiare le giornate già calcolate.**
+La formazione degli altri si vede solo a giornata partita: chi la mostra
+passa da `lineup_visible` (`services/formation.py`); la lega può tenerle
+pubbliche (`League.lineups_public`, in Impostazioni lega).
 L'admin della lega modifica la formazione di ogni squadra per qualsiasi
 giornata dalla pagina Giornate (`admin_save_matchday_formation`): tocca solo
 la copia di quella giornata e, se la giornata ha già punteggi dai voti, li
@@ -343,9 +365,18 @@ disegno, insieme al colore della barra del telefono.
   `--fm-green-500`, `--fm-amber-500`… (sul chiaro diventano più scuri).
   Il bianco resta bianco solo sopra un pieno colorato (tasto primario, badge
   rosso); sul colore dell'accento il testo è `--fm-on-accent`.
-- L'app tiene il suo verde: `app_base.html` cambia solo accento e fondo menta.
+- **La veste di app e console è un quotidiano sportivo**: carta rosa e
+  inchiostro nel tema chiaro, la stessa pagina in negativo nello scuro; i
+  colori solo nei token di `static/css/console.css` (l'app non ne ha di suoi),
+  il resto in fondo a `static/css/calcio.css`. Veli dell'accento:
+  `rgba(var(--fm-accent-rgb), a)`, mai un blu scritto a mano. Una barra di
+  schede nuova entra nell'elenco di «Schede» in `calcio.css`. Un accento solo (l'inchiostro), sezioni divise da filetti (`fc-sec`, `fc-h`, `fc-rows`)
+  e non da riquadri, angoli vivi, niente ombre, sfumature, pillole, maiuscole
+  spaziate o emoji. Il carattere è Archivo (`static/fonts/`, serviti dal sito).
+  Il colore vero lo portano solo maglie, foto e campo. Sul computer le sezioni
+  stanno in riga sotto la testata e le pagine vanno su due o tre colonne.
 - Restano fuori dal tema le stampe (fondo bianco loro), le email, il
-  maxischermo (`data-theme-fixed="dark"`) e l'erba del campo della formazione.
+  maxischermo (`data-theme-fixed="dark"`, token suoi in `body.role-tv`) e l'erba del campo della formazione.
 
 ## Ogni lega è separata
 

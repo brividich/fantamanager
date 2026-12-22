@@ -15,7 +15,7 @@
     .fmd-title { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #8fb4ff; }
     .fmd-subtitle { margin-top: 4px; font-size: 19px; font-weight: 800; }
     .fmd-table { position: relative; height: 170px; margin: 14px 0 6px; display: flex; align-items: center; justify-content: center; gap: 34px;
-                 border-radius: 14px; background: radial-gradient(ellipse at 50% 75%, rgba(30, 165, 255, .16), transparent 70%); }
+                 border-radius: 14px; background: radial-gradient(ellipse at 50% 75%, rgba(var(--fm-accent-rgb), .16), transparent 70%); }
     .fmd-scene { width: 92px; height: 92px; perspective: 600px; position: relative; }
     .fmd-scene::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -26px; height: 14px; border-radius: 50%;
                         background: rgba(0, 0, 0, .45); filter: blur(6px); }
@@ -39,7 +39,7 @@
     .fmd-face.fmd-green .fmd-num, .fmd-face.fmd-red .fmd-num { color: #fff; text-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
     .fmd-scene.fmd-shake .fmd-cube { animation: fmd-shake .38s ease-in-out infinite; }
     .fmd-scene.fmd-throw { animation: fmd-throw 1.7s cubic-bezier(.2, .7, .3, 1) both; }
-    .fmd-scene.fmd-landed .fmd-face.fmd-up { box-shadow: inset 0 0 14px rgba(0, 0, 0, .14), 0 0 0 3px var(--fm-sky-400), 0 0 26px rgba(56, 189, 248, .7); }
+    .fmd-scene.fmd-landed .fmd-face.fmd-up { box-shadow: inset 0 0 14px rgba(0, 0, 0, .14), 0 0 0 3px var(--fm-sky-400), 0 0 26px rgba(var(--fm-accent-rgb), .7); }
     @keyframes fmd-shake {
         0%, 100% { transform: rotateX(-22deg) rotateY(28deg) translateY(0); }
         25% { transform: rotateX(-14deg) rotateY(40deg) translateY(-6px); }
@@ -61,11 +61,11 @@
     .fmd-result .fmd-note { color: #9fb3d1; font-size: 13px; }
     .fmd-actions { margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .fmd-btn { min-width: 150px; padding: 10px 18px; border: 0; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer;
-               background: #1ea5ff; color: #04111f; visibility: hidden; }
+               background: var(--fm-primary-light); color: var(--fm-on-accent); visibility: hidden; }
     .fmd-btn.fmd-show { visibility: visible; }
     .fmd-bar { width: 150px; height: 3px; border-radius: 2px; background: rgba(var(--fm-tint-rgb), .12); overflow: hidden; visibility: hidden; }
     .fmd-bar.fmd-show { visibility: visible; }
-    .fmd-bar i { display: block; height: 100%; width: 100%; background: #1ea5ff; transform-origin: left; }
+    .fmd-bar i { display: block; height: 100%; width: 100%; background: var(--fm-primary-light); transform-origin: left; }
     .fmd-bar.fmd-run i { animation: fmd-bar 4s linear forwards; }
     @keyframes fmd-bar { to { transform: scaleX(0); } }
     @media (prefers-reduced-motion: reduce) {

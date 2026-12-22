@@ -28,6 +28,15 @@ from ..models import (
 from .. import scoring, services, throttle
 from ..models.participant import AMBIGUOUS_CODE_MESSAGE, custom_code_error, find_team_by_code
 from ..services import mail, onboarding, sala
+from ..services.formation import lineup_visible
+from ..services.matchday_view import (
+    current_season,
+    goal_progress,
+    league_table,
+    matchday_awards,
+    next_match,
+    short_table,
+)
 from ..services.market import buyout_price, fa_period_start, session_moves, waiver_order
 from ..services.reports import league_auctions_with_log
 from .admin_market import rule_choices, session_labels
@@ -94,15 +103,22 @@ def app_home(request):
     plan = services.roster_plan(participant)
     next_giornata = services.target_giornata(participant.league)
     fstate = services.formation_state(participant, giornata=next_giornata)
+    season = current_season(participant.league)
+    table = league_table(season, participant.id)
     ctx.update({
+        "table": table,
+        "table_rows": short_table(table),
+        "match": next_match(participant, next_giornata, table),
         "plan": plan,
         "next_giornata": next_giornata,
         "roster_count": plan["owned"],
         "slots_total": plan["total_slots"],
         "watch_count": participant.watches.count(),
-        "standings": _app_standings(participant.league, participant.id)[:5],
+        # Senza un campionato con classifica restano le rose della lega.
+        "standings": [] if table else _app_standings(participant.league, participant.id)[:5],
         "lineup_done": fstate["starters_count"],
         "lineup_target": fstate["starters_target"],
+        "gone_starters": fstate["gone_starters"],
         "lineup_incomplete": plan["owned"] > 0 and fstate["starters_count"] < fstate["starters_target"],
         "co_invites": onboarding.pending_co_invites(request.user),
     })
@@ -233,6 +249,7 @@ def app_live(request):
     leaderboard = []
     manual = {}
     vote_why_map = {}
+    goal_next = None
 
     if season:
         all_giornate = list(season.giornate.all().order_by("number"))
@@ -258,6 +275,9 @@ def app_live(request):
                       if (gs.breakdown or {}).get("manual")}
 
             def _get_team_live(part):
+                if not lineup_visible(part, current_giornata, viewer=participant):
+                    return {"participant": part, "hidden": True, "total": 0, "goals": 0, "modificatore": 0,
+                            "captain_bonus": 0, "subs": 0, "starters": [], "bench": []}
                 starters, bench = services.lineup_io(part, giornata=current_giornata)
                 captain_id, vice_id = services.lineup_captains(part, current_giornata)
                 res = scoring.score_lineup(starters, bench, perf_map, rules,
@@ -380,6 +400,16 @@ def app_live(request):
                 })
             leaderboard.sort(key=lambda x: x["total"], reverse=True)
 
+            if match_fixture and match_fixture.computed and my_live and opp_live:
+                # Partita chiusa: il risultato ufficiale (col fattore campo).
+                home_side, away_side = ((opp_live, my_live) if team_me.id == match_fixture.away_id
+                                        else (my_live, opp_live))
+                home_side["goals"], away_side["goals"] = match_fixture.home_goals, match_fixture.away_goals
+                if match_fixture.home_total is not None and match_fixture.away_total is not None:
+                    home_side["total"], away_side["total"] = match_fixture.home_total, match_fixture.away_total
+            if my_live and current_giornata.status == Giornata.Status.LIVE:
+                goal_next = goal_progress(my_live["total"], rules)
+
     ctx.update({
         "season": season,
         "giornate": all_giornate,
@@ -391,6 +421,9 @@ def app_live(request):
         "opponent": opponent,
         "active_team": team_me if match_fixture else participant,
         "leaderboard": leaderboard,
+        "goal_next": goal_next,
+        "started": bool(current_giornata and current_giornata.status not in (
+            Giornata.Status.SCHEDULED, Giornata.Status.OPEN)),
         "lineup_performances": lineup_performances,
         "manual_scores": bool(current_giornata and manual),
         "vote_why_map": vote_why_map,
@@ -445,7 +478,7 @@ def app_lega(request):
                 participant_id=participant.id if participant else None,
             )
 
-    active_tab = request.GET.get("tab", "classifica")
+    comp_tab = request.GET.get("tab", "classifica")
     target_giornata = request.GET.get("giornata", "")
 
     teams = list(league.participants.filter(is_active=True).order_by("display_name")) if league else []
@@ -453,6 +486,8 @@ def app_lega(request):
 
     ctx.update({
         "standings": _app_standings(league, participant.id if participant else None),
+        "table": league_table(season, participant.id if participant else None),
+        "awards": matchday_awards(season),
         "auctions": auctions,
         "season": season,
         "competitions": competitions,
@@ -460,7 +495,7 @@ def app_lega(request):
         "goal_rules": scoring.effective_rules(season.rules if season else None),
         "competition_data": competition_data,
         "competition_matchdays": competition_matchdays,
-        "active_tab": active_tab,
+        "comp_tab": comp_tab,
         "target_giornata": target_giornata,
         "teams": teams,
         "giornate": giornate,
@@ -1489,7 +1524,13 @@ def app_fixture_detail(request, fixture_id):
     season = fixture.competition.season if fixture.competition_id else fixture.giornata.season
     if not _can_see_league(request, season.league if season else None):
         return JsonResponse({"success": False, "error": "Partita non disponibile."}, status=404)
-    details = get_fixture_details(fixture)
+    league = season.league
+    viewer = _session_participant(request)
+    if viewer is None or viewer.league_id != league.id:
+        user = request.user
+        viewer = (Participant.objects.of_user(user).filter(league=league, is_active=True).first()
+                  if user.is_authenticated else None)
+    details = get_fixture_details(fixture, viewer=viewer, manages=user_can_manage_league(request.user, league))
     return JsonResponse({"success": True, "fixture": details})
 
 

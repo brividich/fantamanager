@@ -5,7 +5,8 @@ from django.utils import timezone
 
 from .. import scoring
 from ..models import Giornata, GiornataScore, Participant, Player, PlayerPerformance
-from .formation import _ordered_bench, _owned, _saved_lineup, lock_formations
+from .formation import (_is_mantra, _module_slots, _ordered_bench, _owned, _saved_lineup,
+                        _slot_role_class, _vacant_slots, is_editable, lock_formations)
 
 
 def lineup_io(participant, giornata=None):
@@ -16,32 +17,41 @@ def lineup_io(participant, giornata=None):
     Otherwise the saved lineup against the current roster — starters in slot
     order, bench in the manager's order, then the rest by role and name."""
     saved = _saved_lineup(participant, giornata)
+    is_mantra = _is_mantra(participant)
+    slots = _module_slots(saved["module"], is_mantra)
+    by_slot = is_mantra and saved["slot_subs"]       # Mantra: subs must fit the slot
     if saved["frozen"]:
         ids = [pid for pid in saved["starter_ids"] + saved["bench_ids"] if pid]
-        players = {p.id: p for p in Player.objects.filter(id__in=ids)}
-        starters, seen = [], set()
-        for pid in saved["starter_ids"]:
-            p = players.get(pid) if pid else None
-            if p and pid not in seen:
-                starters.append({"id": p.id, "role": p.role})
-                seen.add(pid)
-        bench = []
-        for pid in saved["bench_ids"]:
-            p = players.get(pid)
-            if p and pid not in seen:
-                bench.append({"id": p.id, "role": p.role})
-                seen.add(pid)
-        return starters, bench
+        by_id = {p.id: p for p in Player.objects.filter(id__in=ids)}
+        vacant = set(saved["vacant"])
+    else:
+        owned = _owned(participant)
+        by_id = {p.id: p for p in owned}
+        # Una giornata gia' calcolata senza copia resta come fu calcolata.
+        vacant = set(_vacant_slots(saved, set(by_id))) if is_editable(giornata) else set()
 
-    owned = _owned(participant)
-    by_id = {p.id: p for p in owned}
     starters, seen = [], set()
-    for pid in saved["starter_ids"]:
-        p = by_id.get(pid) if pid else None      # slot vuoto = None nella lista
+    for i, pid in enumerate(saved["starter_ids"]):
+        slot = slots[i] if i < len(slots) else None
+        p = by_id.get(pid) if pid else None          # slot vuoto = None nella lista
         if p and pid not in seen:
             starters.append({"id": p.id, "role": p.role})
             seen.add(pid)
-    bench = [{"id": p.id, "role": p.role} for p in _ordered_bench(owned, list(seen), saved["bench_ids"])]
+        elif p is None and i in vacant and slot:
+            starters.append({"id": None, "role": _slot_role_class(slot, is_mantra)})
+        else:
+            continue
+        if by_slot and slot:
+            starters[-1]["slot"] = slot
+
+    if saved["frozen"]:
+        bench_players = [by_id[pid] for pid in dict.fromkeys(saved["bench_ids"]) if pid in by_id and pid not in seen]
+    else:
+        bench_players = _ordered_bench(owned, list(seen), saved["bench_ids"])
+    bench = [{"id": p.id, "role": p.role} for p in bench_players]
+    if by_slot:
+        for entry, p in zip(bench, bench_players):
+            entry["roles"] = p.role_list
     return starters, bench
 
 

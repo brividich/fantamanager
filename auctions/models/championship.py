@@ -24,6 +24,9 @@ class Formation(models.Model):
     # armband when the captain gets no vote). Null = none chosen.
     captain_id  = models.PositiveIntegerField(null=True, blank=True)
     vice_id     = models.PositiveIntegerField(null=True, blank=True)
+    # Slots (indexes in starter_ids) left empty by a starter who left the
+    # roster: the bench covers them like a player without a vote.
+    vacant      = models.JSONField(default=list, blank=True)
     updated_at  = models.DateTimeField(auto_now=True)
 
     def __str__(self):
@@ -214,6 +217,10 @@ class MatchdayFormation(models.Model):
     bench_ids   = models.JSONField(default=list, blank=True)
     captain_id  = models.PositiveIntegerField(null=True, blank=True)
     vice_id     = models.PositiveIntegerField(null=True, blank=True)
+    vacant      = models.JSONField(default=list, blank=True)     # see Formation.vacant
+    # Mantra: substitutes must fit the slot. False on the copies made before
+    # this rule existed, so recomputing an old giornata never changes it.
+    slot_subs   = models.BooleanField(default=False)
     updated_at  = models.DateTimeField(auto_now=True)
 
     class Meta:

@@ -39,11 +39,11 @@
         height: 38px;
         border-radius: 10px;
         background: var(--fm-gradient);
-        color: #fff;
+        color: var(--fm-on-accent);
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 0 16px rgba(8,124,240,.4);
+        box-shadow: 0 0 16px rgba(var(--fm-accent-rgb),.4);
     }
     .hp-brand .brand-icon .ic { width: 22px; height: 22px; }
     .hp-brand-text {
@@ -71,9 +71,9 @@
         letter-spacing: .1em;
         padding: 3px 8px;
         border-radius: 6px;
-        background: linear-gradient(135deg, #087cf0, #00d2ff);
-        color: #fff;
-        box-shadow: 0 0 12px rgba(0,210,255,.45);
+        background: var(--fm-gradient);
+        color: var(--fm-on-accent);
+        box-shadow: 0 0 12px rgba(var(--fm-accent-rgb),.45);
         margin-left: 6px;
     }
     .hp-meta {
@@ -109,7 +109,7 @@
         justify-content: space-between;
         gap: 16px;
         padding: 16px 24px;
-        background: linear-gradient(90deg, rgba(22,217,104,.18), rgba(8,124,240,.15));
+        background: linear-gradient(90deg, rgba(22,217,104,.18), rgba(var(--fm-accent-rgb),.15));
         border: 1px solid rgba(22,217,104,.55);
         border-radius: var(--fm-radius-lg);
         box-shadow: 0 10px 30px rgba(22,217,104,.15);
@@ -184,8 +184,8 @@
         letter-spacing: .18em;
         text-transform: uppercase;
         color: var(--fm-cyan);
-        background: rgba(24,213,255,.12);
-        border: 1px solid rgba(24,213,255,.3);
+        background: rgba(var(--fm-accent-rgb),.12);
+        border: 1px solid rgba(var(--fm-accent-rgb),.3);
         padding: 5px 14px;
         border-radius: 999px;
         margin-bottom: 14px;
@@ -245,12 +245,12 @@
         box-shadow: 0 28px 65px rgba(22,217,104,.15), 0 20px 45px rgba(0,6,18,.6);
     }
     .hp-door-admin {
-        border-color: rgba(30,165,255,.35);
-        background: linear-gradient(155deg, rgba(8,124,240,.12) 0%, rgba(var(--fm-navy-rgb),.97) 50%, rgba(var(--fm-navy-rgb),.99) 100%);
+        border-color: rgba(var(--fm-accent-rgb),.35);
+        background: linear-gradient(155deg, rgba(var(--fm-accent-rgb),.12) 0%, rgba(var(--fm-navy-rgb),.97) 50%, rgba(var(--fm-navy-rgb),.99) 100%);
     }
     .hp-door-admin:hover {
-        border-color: rgba(30,165,255,.7);
-        box-shadow: 0 28px 65px rgba(8,124,240,.18), 0 20px 45px rgba(0,6,18,.6);
+        border-color: rgba(var(--fm-accent-rgb),.7);
+        box-shadow: 0 28px 65px rgba(var(--fm-accent-rgb),.18), 0 20px 45px rgba(0,6,18,.6);
     }
 
     .hp-door-head {
@@ -273,8 +273,8 @@
         color: var(--fm-success);
     }
     .hp-door-admin .hp-door-badge {
-        background: rgba(8,124,240,.18);
-        border: 1px solid rgba(30,165,255,.4);
+        background: rgba(var(--fm-accent-rgb),.18);
+        border: 1px solid rgba(var(--fm-accent-rgb),.4);
         color: var(--fm-cyan);
     }
     .hp-door-icon {
@@ -292,9 +292,9 @@
         box-shadow: 0 0 20px rgba(22,217,104,.3);
     }
     .hp-door-admin .hp-door-icon {
-        background: rgba(8,124,240,.2);
+        background: rgba(var(--fm-accent-rgb),.2);
         color: var(--fm-primary-light);
-        box-shadow: 0 0 20px rgba(8,124,240,.35);
+        box-shadow: 0 0 20px rgba(var(--fm-accent-rgb),.35);
     }
     .hp-door-icon .ic { width: 28px; height: 28px; }
 
@@ -346,7 +346,7 @@
         color: var(--fm-success);
     }
     .hp-door-admin .hp-bullet-check {
-        background: rgba(8,124,240,.2);
+        background: rgba(var(--fm-accent-rgb),.2);
         color: var(--fm-cyan);
     }
 
@@ -378,26 +378,26 @@
         transform: translateY(0);
     }
     .hp-btn-emerald {
-        background: linear-gradient(135deg, var(--fm-success), #0ea84d);
-        color: #031226;
+        background: var(--fm-primary);
+        color: var(--fm-on-accent);
         box-shadow: 0 4px 18px rgba(22,217,104,.4);
         border: none;
     }
     .hp-btn-emerald:hover {
-        background: linear-gradient(135deg, #22e877, #13be58);
-        color: #031226;
+        background: var(--fm-primary);
+        color: var(--fm-on-accent);
         box-shadow: 0 6px 24px rgba(22,217,104,.55);
     }
     .hp-btn-cyan {
-        background: linear-gradient(135deg, #087cf0, var(--fm-sky));
-        color: #fff;
-        box-shadow: 0 4px 20px rgba(8,124,240,.45);
+        background: var(--fm-gradient);
+        color: var(--fm-on-accent);
+        box-shadow: 0 4px 20px rgba(var(--fm-accent-rgb),.45);
         border: none;
     }
     .hp-btn-cyan:hover {
-        background: linear-gradient(135deg, #138aff, #2cd0ff);
-        color: #fff;
-        box-shadow: 0 6px 26px rgba(8,124,240,.6);
+        background: var(--fm-gradient);
+        color: var(--fm-on-accent);
+        box-shadow: 0 6px 26px rgba(var(--fm-accent-rgb),.6);
     }
 
     /* Managerial Login Box */
@@ -438,7 +438,7 @@
     }
     .hp-pin-input:focus {
         border-color: var(--fm-primary-light);
-        box-shadow: 0 0 12px rgba(8,124,240,.3);
+        box-shadow: 0 0 12px rgba(var(--fm-accent-rgb),.3);
     }
     .hp-pin-hint {
         font-size: 11px;
@@ -515,7 +515,7 @@
                 <div class="bottom">MANAGER</div>
             </div>
             <span class="hp-pro-tag">PRO</span>
-            <span class="hp-pro-tag" style="background:rgba(56,189,248,0.12);color:var(--fm-sky-400);border:1px solid rgba(56,189,248,0.3);letter-spacing:0.04em">v{{ app_version }}</span>
+            <span class="hp-pro-tag" style="background:rgba(var(--fm-accent-rgb),0.12);color:var(--fm-sky-400);border:1px solid rgba(var(--fm-accent-rgb),0.3);letter-spacing:0.04em">v{{ app_version }}</span>
         </div>
 
         <div class="hp-meta fm-onerow">

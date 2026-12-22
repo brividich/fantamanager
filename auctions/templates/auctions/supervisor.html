@@ -97,9 +97,9 @@
         background: rgba(var(--fm-tint-rgb), 0.04);
     }
     .super-tab-link.active {
-        background: var(--accent, #2563eb);
-        color: #ffffff;
-        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+        background: var(--accent, var(--fm-primary-light));
+        color: var(--fm-on-accent);
+        box-shadow: 0 4px 12px rgba(var(--fm-accent-rgb), 0.35);
     }
 
     /* Cards Grid */
@@ -147,7 +147,7 @@
     }
     .storage-bar-fill {
         height: 100%;
-        background: linear-gradient(90deg, #3b82f6, var(--fm-blue-400));
+        background: var(--fm-gradient);
         border-radius: 999px;
     }
 
@@ -309,9 +309,9 @@
     }
     .sup-provider-label input { position: absolute; opacity: 0; pointer-events: none; }
     .sup-provider-label:has(input:checked) {
-        border-color: #3b82f6;
-        background: rgba(59, 130, 246, 0.16);
-        box-shadow: inset 0 0 0 1px #3b82f6;
+        border-color: var(--fm-primary-light);
+        background: rgba(var(--fm-accent-rgb), 0.16);
+        box-shadow: inset 0 0 0 1px var(--fm-primary-light);
         color: var(--fm-blue-300);
     }
     .sup-form-grid {
@@ -337,8 +337,8 @@
     }
     .sup-input:focus {
         outline: none;
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+        border-color: var(--fm-primary-light);
+        box-shadow: 0 0 0 2px rgba(var(--fm-accent-rgb), 0.25);
     }
     .sup-label {
         display: block;
@@ -430,16 +430,16 @@
 <!-- Tabs Navigation -->
 <div class="super-tabs">
     <a href="?tab=health" class="super-tab-link {% if tab == 'health' %}active{% endif %}">
-        📊 Info Server & Health
+        Info Server & Health
     </a>
     <a href="?tab=users" class="super-tab-link {% if tab == 'users' %}active{% endif %}">
-        👥 Gestione Utenti ({{ users|length }})
+        Gestione Utenti ({{ users|length }})
     </a>
     <a href="?tab=leagues" class="super-tab-link {% if tab == 'leagues' %}active{% endif %}">
-        🏆 Gestione Leghe ({{ leagues|length }})
+        Gestione Leghe ({{ leagues|length }})
     </a>
     <a href="?tab=mail" class="super-tab-link {% if tab == 'mail' %}active{% endif %}" style="position:relative">
-        ✉️ Server SMTP & Posta
+        Server SMTP & Posta
         {% if mail_ready and mail_cfg.enabled %}
             <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--fm-green-500);box-shadow:0 0 6px var(--fm-green-500)" title="Posta Operativa"></span>
         {% elif mail_cfg.enabled %}
@@ -447,22 +447,22 @@
         {% endif %}
     </a>
     <a href="?tab=reports" class="super-tab-link {% if tab == 'reports' %}active{% endif %}">
-        ⚙️ Piattaforma & Manutenzione
+        Piattaforma & Manutenzione
     </a>
     <a href="?tab=logs" class="super-tab-link {% if tab == 'logs' %}active{% endif %}">
-        📜 Log di Sistema & Lega
+        Log di Sistema & Lega
     </a>
     <a href="?tab=live_sync" class="super-tab-link {% if tab == 'live_sync' %}active{% endif %}" style="border:1px solid rgba(234,179,8,0.3)">
-        ⚡ Live Matchday & Voti
+        Live Matchday & Voti
     </a>
     <a href="?tab=prove" class="super-tab-link {% if tab == 'prove' %}active{% endif %}">
-        🧪 Prove dei mercati
+        Prove dei mercati
     </a>
     <a href="?tab=audit" class="super-tab-link {% if tab == 'audit' %}active{% endif %}">
-        🛡️ Registro privacy
+        Registro privacy
     </a>
     <a href="{% url 'supervisor_algo' %}" class="super-tab-link">
-        🎚️ Voto algoritmico
+        Voto algoritmico
     </a>
 </div>
 
@@ -479,7 +479,7 @@
             {% elif tab == 'users' %}
             <li>Cerca un utente o filtra per ruolo e stato; <b>+ Crea Nuovo Utente</b> ne aggiunge uno.</li>
             <li><b>Gestisci</b> cambia dati, email, password e ruolo; <b>Accedi come</b> ti fa vedere la piattaforma con il suo account;
-                <b>Disattiva</b> gli blocca l'accesso; 🗑️ lo elimina.</li>
+                <b>Disattiva</b> gli blocca l'accesso; lo elimina.</li>
             {% elif tab == 'leagues' %}
             <li><b>Gestisci</b> apre la console di una lega, <b>+ Nuova Lega</b> ne crea una, <b>Elimina</b> la cancella con tutti i suoi dati.</li>
             {% elif tab == 'mail' %}
@@ -531,7 +531,7 @@
                         {% csrf_token %}
                         <input type="hidden" name="action" value="recover_auction">
                         <input type="hidden" name="auction_id" value="{{ a.id }}">
-                        <button type="submit" class="btn-super-action" style="background:#ca8a04;color:#fff;border:none;padding:4px 12px;font-size:12px;font-weight:700">▶ Riprendi</button>
+                        <button type="submit" class="btn-super-action" style="background:#8a5a00;color:#fff;border:none;padding:4px 12px;font-size:12px;font-weight:700">▶ Riprendi</button>
                     </form>
                 </td>
             </tr>
@@ -610,7 +610,7 @@
             {{ metrics.mail_status }}
         </div>
         <div class="metric-sub">
-            <a href="?tab=mail" style="color:var(--fm-blue-400);text-decoration:none;font-weight:700">Configura server SMTP &rarr;</a>
+            <a href="?tab=mail" style="color:var(--fm-strong);text-decoration:none;font-weight:700">Configura server SMTP &rarr;</a>
         </div>
     </div>
 </div>
@@ -629,7 +629,7 @@
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
             <!-- Search input -->
             <div style="position:relative">
-                <input type="text" id="super-user-search" oninput="filterSupervisorUsers()" placeholder="🔍 Cerca per username, email, lega..." style="background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.15);color:var(--fm-strong);padding:7px 12px 7px 30px;border-radius:7px;font-size:12px;width:240px">
+                <input type="text" id="super-user-search" oninput="filterSupervisorUsers()" placeholder="Cerca per username, email, lega..." style="background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.15);color:var(--fm-strong);padding:7px 12px 7px 30px;border-radius:7px;font-size:12px;width:240px">
                 <span style="position:absolute;left:9px;top:7px;opacity:0.5;font-size:13px">🔍</span>
             </div>
             <!-- Role filter -->
@@ -645,7 +645,7 @@
                 <option value="1">Solo Attivi</option>
                 <option value="0">Solo Disattivati</option>
             </select>
-            <button onclick="document.getElementById('modal-create-user').style.display='block'" class="btn-super-action" style="background:#2563eb;color:#fff;border:none;padding:8px 14px;font-weight:700">
+            <button onclick="document.getElementById('modal-create-user').style.display='block'" class="btn-super-action" style="background:var(--fm-primary-light);color: var(--fm-on-accent);border:none;padding:8px 14px;font-weight:700">
                 + Crea Nuovo Utente
             </button>
         </div>
@@ -678,7 +678,7 @@
                 <td>
                     <b>{{ u.username }}</b>
                     {% if u == request.user %}
-                        <span style="background:rgba(59,130,246,0.25);color:var(--fm-blue-300);font-size:10px;font-weight:800;padding:1px 5px;border-radius:4px;margin-left:4px">TU</span>
+                        <span style="background:rgba(var(--fm-accent-rgb),0.25);color:var(--fm-blue-300);font-size:10px;font-weight:800;padding:1px 5px;border-radius:4px;margin-left:4px">TU</span>
                     {% endif %}
                     {% if u.first_name or u.last_name %}
                         <div style="font-size:11px;color:var(--muted)">{{ u.first_name }} {{ u.last_name }}</div>
@@ -689,9 +689,9 @@
                     {% if u.is_superuser %}
                         <span style="background:rgba(239,68,68,0.2);color:var(--fm-red-400);padding:3px 8px;border-radius:4px;font-weight:800;font-size:11px">SUPERADMIN</span>
                     {% elif u.owned_leagues_count > 0 %}
-                        <span style="background:rgba(37,99,235,0.2);color:var(--fm-blue-400);padding:3px 8px;border-radius:4px;font-weight:800;font-size:11px">ADMIN LEGA</span>
+                        <span style="background:rgba(var(--fm-accent-rgb),0.2);color:var(--fm-strong);padding:3px 8px;border-radius:4px;font-weight:800;font-size:11px">ADMIN LEGA</span>
                     {% elif u.managed_leagues.all %}
-                        <span style="background:rgba(14,165,233,0.2);color:var(--fm-sky-400);padding:3px 8px;border-radius:4px;font-weight:800;font-size:11px">CO-ADMIN</span>
+                        <span style="background:rgba(var(--fm-accent-rgb),0.2);color:var(--fm-sky-400);padding:3px 8px;border-radius:4px;font-weight:800;font-size:11px">CO-ADMIN</span>
                     {% else %}
                         <span style="background:rgba(var(--fm-tint-rgb),0.06);color:var(--muted);padding:3px 8px;border-radius:4px;font-weight:700;font-size:11px">COACH / MANAGER</span>
                     {% endif %}
@@ -701,16 +701,16 @@
                         <div style="display:flex;flex-direction:column;gap:3px">
                         {% for lg in u.leagues.all %}
                             <a href="{% url 'dashboard_league' lg.id %}" style="text-decoration:none;display:inline-block" title="Presidente">
-                                <span style="background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.3);color:var(--fm-blue-300);padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600">
-                                    🏆 {{ lg.name }}
+                                <span style="background:rgba(var(--fm-accent-rgb),0.18);border:1px solid rgba(var(--fm-accent-rgb),0.3);color:var(--fm-blue-300);padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600">
+                                    {{ lg.name }}
                                 </span>
                             </a>
                         {% endfor %}
                         {% for lg in u.managed_leagues.all %}
                             {% if lg not in u.leagues.all %}
                             <a href="{% url 'dashboard_league' lg.id %}" style="text-decoration:none;display:inline-block" title="Co-Amministratore">
-                                <span style="background:rgba(14,165,233,0.15);border:1px solid rgba(14,165,233,0.3);color:var(--fm-sky-300);padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600">
-                                    🛡️ {{ lg.name }}
+                                <span style="background:rgba(var(--fm-accent-rgb),0.15);border:1px solid rgba(var(--fm-accent-rgb),0.3);color:var(--fm-sky-300);padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600">
+                                    {{ lg.name }}
                                 </span>
                             </a>
                             {% endif %}
@@ -725,12 +725,12 @@
                         <div style="display:flex;flex-direction:column;gap:3px">
                         {% for t in u.teams.all %}
                             <span style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:var(--fm-emerald-300);padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600;display:inline-block">
-                                ⚽ {{ t.display_name }}{% if t.league %} <span style="opacity:0.75;font-weight:400">({{ t.league.name }})</span>{% endif %}
+                                {{ t.display_name }}{% if t.league %} <span style="opacity:0.75;font-weight:400">({{ t.league.name }})</span>{% endif %}
                             </span>
                         {% endfor %}
                         {% for t in u.co_teams.all %}
                             <span style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:var(--fm-emerald-300);padding:2px 7px;border-radius:4px;font-size:11px;font-weight:600;display:inline-block">
-                                ⚽ {{ t.display_name }} <span style="opacity:0.75;font-weight:400">(secondo account{% if t.league %} · {{ t.league.name }}{% endif %})</span>
+                                {{ t.display_name }} <span style="opacity:0.75;font-weight:400">(secondo account{% if t.league %} · {{ t.league.name }}{% endif %})</span>
                             </span>
                         {% endfor %}
                         </div>
@@ -761,16 +761,16 @@
                         <input type="hidden" name="action" value="impersonate_user">
                         <input type="hidden" name="user_id" value="{{ u.id }}">
                         <button type="submit" class="btn-super-action" style="background:rgba(16,185,129,0.15);color:var(--fm-emerald-400);border:1px solid rgba(16,185,129,0.3);margin-right:3px" title="Accedi come questo utente">
-                            👁️ Accedi come
+                            Accedi come
                         </button>
                     </form>
                     {% endif %}
 
                     <!-- Edit modal -->
-                    <button type="button" class="btn-super-action" style="background:rgba(59,130,246,0.2);color:var(--fm-blue-300);border:1px solid rgba(59,130,246,0.3);margin-right:3px"
+                    <button type="button" class="btn-super-action" style="background:rgba(var(--fm-accent-rgb),0.2);color:var(--fm-blue-300);border:1px solid rgba(var(--fm-accent-rgb),0.3);margin-right:3px"
                         onclick="openSupervisorEditUser({{ u.id }}, '{{ u.username|escapejs }}', '{{ u.email|default:''|escapejs }}', '{{ u.first_name|default:''|escapejs }}', '{{ u.last_name|default:''|escapejs }}', '{% if u.is_superuser %}superadmin{% elif u.is_staff %}staff{% else %}user{% endif %}', {{ u.is_active|lower }}, {% if u == request.user %}true{% else %}false{% endif %})"
                         title="Modifica anagrafica, email, reset password e ruolo">
-                        ⚙️ Gestisci
+                        Gestisci
                     </button>
 
                     {% if u != request.user %}
@@ -845,7 +845,7 @@
             <!-- Sezione 2: Assegnazione Lega (SaaS Multi-tenant) -->
             <div style="padding-top:14px;border-top:1px solid rgba(var(--fm-tint-rgb),0.1);margin-bottom:14px">
                 <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;color:var(--fm-blue-300)">
-                    🏆 Inserisci in una Lega (Opzionale)
+                    Inserisci in una Lega (Opzionale)
                 </label>
                 <select name="league_id" id="create-user-league" onchange="onLeagueChange(this.value)" style="width:100%;padding:9px 12px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.15);color:var(--fm-strong);border-radius:6px;font-size:13px">
                     <option value="">-- Nessuna Lega (Onboarding autonomo) --</option>
@@ -861,18 +861,18 @@
             </div>
 
             <!-- Sezione 3: Configurazione Ruoli & Squadra nella Lega -->
-            <div id="league-options-container" style="display:none;background:rgba(30,36,48,0.5);border:1px solid rgba(59,130,246,0.25);border-radius:8px;padding:14px;margin-bottom:18px">
+            <div id="league-options-container" style="display:none;background:rgba(30,36,48,0.5);border:1px solid rgba(var(--fm-accent-rgb),0.25);border-radius:8px;padding:14px;margin-bottom:18px">
                 <!-- Ruolo Amministratore / Owner -->
                 <div style="margin-bottom:12px">
                     <label style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer">
                         <input type="checkbox" name="is_league_owner" id="chk-league-owner">
-                        👑 Imposta come Amministratore / Owner della Lega
+                        Imposta come Amministratore / Owner della Lega
                     </label>
                     <div style="font-size:11px;color:var(--muted);padding-left:24px;margin-top:2px">
                         Consente all'utente di gestire impostazioni, liste e aste per questa lega nella regia.
                     </div>
                     <div id="owner-warning-msg" style="display:none;margin-top:6px;font-size:11px;color:var(--fm-yellow-400);padding:6px 10px;background:rgba(234,179,8,0.12);border-radius:4px;border:1px solid rgba(234,179,8,0.25)">
-                        ⚠️ Nota: Questa lega ha già un proprietario (<b id="current-owner-name"></b>). Selezionando questa opzione, la proprietà passerà a questo nuovo utente.
+                        Nota: Questa lega ha già un proprietario (<b id="current-owner-name"></b>). Selezionando questa opzione, la proprietà passerà a questo nuovo utente.
                     </div>
                 </div>
 
@@ -880,7 +880,7 @@
                 <div style="border-top:1px solid rgba(var(--fm-tint-rgb),0.08);padding-top:12px">
                     <label style="font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer">
                         <input type="checkbox" name="assign_team" id="chk-assign-team" checked onchange="toggleTeamSection(this.checked)">
-                        ⚽ Inserisci come Manager di Squadra
+                        Inserisci come Manager di Squadra
                     </label>
 
                     <div id="team-assignment-box" style="margin-top:10px;padding-left:24px">
@@ -928,7 +928,7 @@
                 <button type="button" onclick="document.getElementById('modal-create-user').style.display='none'" class="btn-super-action" style="padding:8px 14px">
                     Annulla
                 </button>
-                <button type="submit" class="btn-super-action" style="background:#2563eb;color:#fff;border:none;padding:8px 18px;font-weight:700">
+                <button type="submit" class="btn-super-action" style="background:var(--fm-primary-light);color: var(--fm-on-accent);border:none;padding:8px 18px;font-weight:700">
                     Crea Utente
                 </button>
             </div>
@@ -977,15 +977,15 @@
             <!-- Password Reset -->
             <div style="background:rgba(var(--fm-tint-rgb),0.03);border:1px solid rgba(var(--fm-tint-rgb),0.08);border-radius:8px;padding:12px;margin-bottom:14px">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-                    <label style="font-size:12px;font-weight:700;margin:0">🔑 Nuova Password / Reset</label>
-                    <button type="button" class="btn-super-action" style="padding:3px 8px;font-size:11px;background:rgba(59,130,246,0.15);color:var(--fm-blue-400)" onclick="generateSupervisorPassword()">
-                        ⚡ Genera Casuale
+                    <label style="font-size:12px;font-weight:700;margin:0">Nuova Password / Reset</label>
+                    <button type="button" class="btn-super-action" style="padding:3px 8px;font-size:11px;background:rgba(var(--fm-accent-rgb),0.15);color:var(--fm-strong)" onclick="generateSupervisorPassword()">
+                        Genera Casuale
                     </button>
                 </div>
                 <div style="display:flex;gap:6px">
                     <input type="text" name="password" id="sup-edit-password" style="width:100%;padding:8px 12px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);border-radius:6px;font-size:13px" placeholder="Lascia vuoto per non cambiare la password" autocomplete="new-password">
                     <button type="button" id="sup-edit-copy-btn" class="btn-super-action" style="display:none;padding:8px 12px;white-space:nowrap" onclick="copySupPassword()">
-                        📋 Copia
+                        Copia
                     </button>
                 </div>
                 <div style="font-size:11px;color:var(--muted);margin-top:4px">
@@ -997,9 +997,9 @@
             <div style="margin-bottom:14px">
                 <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Ruolo Piattaforma</label>
                 <select name="role" id="sup-edit-role" style="width:100%;padding:9px 12px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.15);color:var(--fm-strong);border-radius:6px;font-size:13px">
-                    <option value="superadmin">👑 SUPERADMIN (Controllo totale piattaforma e Cockpit)</option>
-                    <option value="staff">🛡️ STAFF (Amministratore tecnico)</option>
-                    <option value="user">⚽ UTENTE / MANAGER REGOLARE</option>
+                    <option value="superadmin">SUPERADMIN (Controllo totale piattaforma e Cockpit)</option>
+                    <option value="staff">STAFF (Amministratore tecnico)</option>
+                    <option value="user">UTENTE / MANAGER REGOLARE</option>
                 </select>
                 <div id="sup-edit-self-warning" style="display:none;font-size:11px;color:var(--fm-red-400);margin-top:4px">
                     Stai modificando il tuo account personale: non puoi revocarti il ruolo Superadmin né disattivarti.
@@ -1008,7 +1008,7 @@
 
             <!-- Assegnazione Proprietà Lega (Opzionale) -->
             <div style="margin-bottom:14px">
-                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">🏆 Trasferisci / Assegna Presidenza Lega (Opzionale)</label>
+                <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px">Trasferisci / Assegna Presidenza Lega (Opzionale)</label>
                 <select name="assign_owner_league_id" style="width:100%;padding:9px 12px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.15);color:var(--fm-strong);border-radius:6px;font-size:13px">
                     <option value="">-- Nessuna modifica presidenza lega --</option>
                     {% for lg in leagues %}
@@ -1031,7 +1031,7 @@
                 <button type="button" onclick="document.getElementById('modal-supervisor-edit-user').style.display='none'" class="btn-super-action" style="padding:8px 14px">
                     Annulla
                 </button>
-                <button type="submit" class="btn-super-action" style="background:#2563eb;color:#fff;border:none;padding:8px 18px;font-weight:700">
+                <button type="submit" class="btn-super-action" style="background:var(--fm-primary-light);color: var(--fm-on-accent);border:none;padding:8px 18px;font-weight:700">
                     Salva Modifiche
                 </button>
             </div>
@@ -1245,7 +1245,7 @@
 <div class="super-table-wrap">
     <div class="super-table-head">
         <h2 class="super-table-title">Tutte le Leghe della Piattaforma</h2>
-        <a href="{% url 'admin_setup' %}" class="btn-super-action" style="background:#2563eb;color:#fff;border:none;padding:8px 14px;text-decoration:none">
+        <a href="{% url 'admin_setup' %}" class="btn-super-action" style="background:var(--fm-primary-light);color: var(--fm-on-accent);border:none;padding:8px 14px;text-decoration:none">
             + Nuova Lega
         </a>
     </div>
@@ -1269,7 +1269,7 @@
                 <td><b>{{ lg.name }}</b></td>
                 <td>
                     {% if lg.owner %}
-                        <span style="color:var(--fm-blue-400);font-weight:700">{{ lg.owner.username }}</span>
+                        <span style="color:var(--fm-strong);font-weight:700">{{ lg.owner.username }}</span>
                     {% else %}
                         <span style="color:var(--muted)">Nessun owner (Globale)</span>
                     {% endif %}
@@ -1280,7 +1280,7 @@
                 <td>{{ lg.auctions_count }}</td>
                 <td>
                     {% if lg.active_auction %}
-                        <span style="color:var(--fm-green-500);font-weight:800">🟢 LIVE: {{ lg.active_auction.title }}</span>
+                        <span style="color:var(--fm-green-500);font-weight:800">LIVE: {{ lg.active_auction.title }}</span>
                     {% else %}
                         <span style="color:var(--muted)">Inattiva</span>
                     {% endif %}
@@ -1326,7 +1326,7 @@
             <select name="stage" required style="width:100%;padding:9px 12px;background:var(--fm-input-bg);border:1px solid rgba(var(--fm-tint-rgb),0.15);color:var(--fm-strong);border-radius:6px;font-size:13px">
                 {% for value, label in demo.stages %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
             </select></label>
-        <div><button type="submit" class="btn-super-action" style="background:#2563eb;color:#fff;border:none;padding:9px 16px">3. Crea la prova</button></div>
+        <div><button type="submit" class="btn-super-action" style="background:var(--fm-primary-light);color: var(--fm-on-accent);border:none;padding:9px 16px">3. Crea la prova</button></div>
     </form>
 </div>
 {% if demo.log %}
@@ -1508,7 +1508,7 @@
                     {% endfor %}
                 </div>
 
-                <div id="sup-mail-hint" style="margin-top:12px;padding:10px 14px;border-radius:8px;font-size:12.5px;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.25);color:var(--fm-blue-300)"></div>
+                <div id="sup-mail-hint" style="margin-top:12px;padding:10px 14px;border-radius:8px;font-size:12.5px;background:rgba(var(--fm-accent-rgb),0.1);border:1px solid rgba(var(--fm-accent-rgb),0.25);color:var(--fm-blue-300)"></div>
             </div>
 
             <!-- Card 2: Server e Credenziali -->
@@ -1544,7 +1544,7 @@
                     <div>
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
                             <label class="sup-label" for="sup-pass" style="margin:0">Password / Chiave API</label>
-                            <button type="button" onclick="togglePasswordVisibility('sup-pass', this)" style="background:transparent;border:none;color:var(--fm-blue-400);font-size:11px;cursor:pointer;padding:0">👁️ Mostra</button>
+                            <button type="button" onclick="togglePasswordVisibility('sup-pass', this)" style="background:transparent;border:none;color:var(--fm-strong);font-size:11px;cursor:pointer;padding:0">Mostra</button>
                         </div>
                         <input class="sup-input" id="sup-pass" type="password" name="password" autocomplete="new-password" placeholder="{% if mail_cfg.password %}•••••••• salvata (lascia vuoto per mantenerla){% else %}Nessuna password salvata{% endif %}">
                         {% if mail_cfg.password %}
@@ -1587,8 +1587,8 @@
                 </div>
 
                 <div style="display:flex;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid rgba(var(--fm-tint-rgb),0.08)">
-                    <button type="submit" class="btn-super-action" style="background:#2563eb;color:#fff;border:none;padding:10px 22px;font-size:13px;font-weight:700">
-                        💾 Salva Configurazione SMTP
+                    <button type="submit" class="btn-super-action" style="background:var(--fm-primary-light);color: var(--fm-on-accent);border:none;padding:10px 22px;font-size:13px;font-weight:700">
+                        Salva Configurazione SMTP
                     </button>
                 </div>
             </div>
@@ -1598,8 +1598,8 @@
     <!-- Sidebar Column -->
     <div>
         <!-- Invia Email di Prova -->
-        <div class="sup-card" style="border-color:rgba(59,130,246,0.3)">
-            <h3 class="sup-card-title" style="color:var(--fm-blue-400)">
+        <div class="sup-card" style="border-color:rgba(var(--fm-accent-rgb),0.3)">
+            <h3 class="sup-card-title" style="color:var(--fm-strong)">
                 <span>✉️</span> Invia Email di Prova
             </h3>
             <div style="font-size:12px;color:var(--muted);margin-bottom:12px">
@@ -1612,8 +1612,8 @@
                 <label class="sup-label" for="test-to-input">Invia a:</label>
                 <input class="sup-input" id="test-to-input" type="email" name="test_to" value="{{ request.user.email }}" placeholder="tuamail@dominio.it" required style="margin-bottom:12px">
 
-                <button type="submit" class="btn-super-action" style="width:100%;padding:10px;background:#2563eb;color:#fff;border:none;font-weight:700">
-                    🚀 Invia Email di Test
+                <button type="submit" class="btn-super-action" style="width:100%;padding:10px;background:var(--fm-primary-light);color: var(--fm-on-accent);border:none;font-weight:700">
+                    Invia Email di Test
                 </button>
             </form>
 
@@ -1718,10 +1718,10 @@ function togglePasswordVisibility(inputId, btn) {
     if (!input) return;
     if (input.type === "password") {
         input.type = "text";
-        btn.textContent = "🙈 Nascondi";
+        btn.textContent = "Nascondi";
     } else {
         input.type = "password";
-        btn.textContent = "👁️ Mostra";
+        btn.textContent = "Mostra";
     }
 }
 </script>
@@ -1781,9 +1781,9 @@ function togglePasswordVisibility(inputId, btn) {
                 <span class="sup-param-label">Modalità Runtime (DEBUG):</span>
                 <span class="sup-param-val">
                     {% if system_settings.debug %}
-                        <span style="background:rgba(234,179,8,0.2);color:var(--fm-yellow-400);padding:2px 8px;border-radius:4px;font-size:11px">🟡 SVILUPPO (Debug Attivo)</span>
+                        <span style="background:rgba(234,179,8,0.2);color:var(--fm-yellow-400);padding:2px 8px;border-radius:4px;font-size:11px">SVILUPPO (Debug Attivo)</span>
                     {% else %}
-                        <span style="background:rgba(34,197,94,0.2);color:var(--fm-green-400);padding:2px 8px;border-radius:4px;font-size:11px">🟢 PRODUZIONE SICURA</span>
+                        <span style="background:rgba(34,197,94,0.2);color:var(--fm-green-400);padding:2px 8px;border-radius:4px;font-size:11px">PRODUZIONE SICURA</span>
                     {% endif %}
                 </span>
             </div>
@@ -1793,7 +1793,7 @@ function togglePasswordVisibility(inputId, btn) {
                     {% if system_settings.secret_key_safe %}
                         <span style="color:var(--fm-green-400)">✓ Personalizzata & Crittografica</span>
                     {% else %}
-                        <span style="color:var(--fm-red-400)">⚠️ Default Dev (Imposta DJANGO_SECRET_KEY)</span>
+                        <span style="color:var(--fm-red-400)">Default Dev (Imposta DJANGO_SECRET_KEY)</span>
                     {% endif %}
                 </span>
             </div>
@@ -1878,11 +1878,11 @@ function togglePasswordVisibility(inputId, btn) {
                     {% csrf_token %}
                     <input type="hidden" name="action" value="manual_backup">
                     <button type="submit" class="btn-super-action" style="width:100%;padding:9px;background:rgba(34,197,94,0.18);border-color:var(--fm-green-500);color:var(--fm-green-400);font-weight:700">
-                        💾 Crea Snapshot
+                        Crea Snapshot
                     </button>
                 </form>
-                <a href="{% url 'supervisor_backup_download' %}" class="btn-super-action" style="flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:9px;background:rgba(59,130,246,0.22);border-color:#3b82f6;color:var(--fm-blue-300);font-weight:700">
-                    📥 Scarica Ora
+                <a href="{% url 'supervisor_backup_download' %}" class="btn-super-action" style="flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:9px;background:rgba(var(--fm-accent-rgb),0.22);border-color:var(--fm-primary-light);color:var(--fm-blue-300);font-weight:700">
+                    Scarica Ora
                 </a>
             </div>
         </div>
@@ -1900,8 +1900,8 @@ function togglePasswordVisibility(inputId, btn) {
             <form method="post" style="margin:0">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="clear_cache">
-                <button type="submit" class="btn-super-action" style="width:100%;padding:9px;background:rgba(59,130,246,0.18);border-color:#3b82f6;color:var(--fm-blue-400);font-weight:700">
-                    ⚡ Svuota Cache Ora
+                <button type="submit" class="btn-super-action" style="width:100%;padding:9px;background:rgba(var(--fm-accent-rgb),0.18);border-color:var(--fm-primary-light);color:var(--fm-strong);font-weight:700">
+                    Svuota Cache Ora
                 </button>
             </form>
         </div>
@@ -1920,7 +1920,7 @@ function togglePasswordVisibility(inputId, btn) {
                 {% csrf_token %}
                 <input type="hidden" name="action" value="vacuum_db">
                 <button type="submit" class="btn-super-action" style="width:100%;padding:9px;background:rgba(234,179,8,0.18);border-color:var(--fm-yellow-500);color:var(--fm-yellow-400);font-weight:700">
-                    🧹 Esegui VACUUM
+                    Esegui VACUUM
                 </button>
             </form>
         </div>
@@ -1939,7 +1939,7 @@ function togglePasswordVisibility(inputId, btn) {
                 {% csrf_token %}
                 <input type="hidden" name="action" value="clear_sessions">
                 <button type="submit" class="btn-super-action" style="width:100%;padding:9px;background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.4);color:var(--fm-red-400);font-weight:700">
-                    🗑️ Elimina Sessioni
+                    Elimina Sessioni
                 </button>
             </form>
         </div>
@@ -1959,12 +1959,12 @@ function togglePasswordVisibility(inputId, btn) {
         </div>
         <div style="display:flex;gap:8px;align-items:center">
             <a href="{% url 'supervisor_backup_download' %}" class="btn-super-action" style="background:#059669;color:#fff;text-decoration:none;padding:7px 14px;font-weight:700;display:inline-flex;align-items:center;gap:6px">
-                📥 Scarica Ultimo Snapshot
+                Scarica Ultimo Snapshot
             </a>
             <form method="post" style="margin:0">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="manual_backup">
-                <button type="submit" class="btn-super-action" style="background:#2563eb;color:#fff;border:none;padding:7px 14px;font-weight:700">
+                <button type="submit" class="btn-super-action" style="background:var(--fm-primary-light);color: var(--fm-on-accent);border:none;padding:7px 14px;font-weight:700">
                     + Nuovo Snapshot
                 </button>
             </form>
@@ -1973,16 +1973,16 @@ function togglePasswordVisibility(inputId, btn) {
 
     {% if pg_status.problem %}
     <div class="fm-backup-status" style="margin:0 0 12px;padding:10px 12px;border-radius:8px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);color:var(--fm-red-300);font-size:13px;line-height:1.5">
-        ⚠️ {{ pg_status.problem }}
+        {{ pg_status.problem }}
     </div>
     {% elif pg_status.running %}
-    <div class="fm-backup-status" data-pending="1" style="margin:0 0 12px;padding:10px 12px;border-radius:8px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.4);color:var(--fm-blue-300);font-size:13px;line-height:1.5">
+    <div class="fm-backup-status" data-pending="1" style="margin:0 0 12px;padding:10px 12px;border-radius:8px;background:rgba(var(--fm-accent-rgb),0.12);border:1px solid rgba(var(--fm-accent-rgb),0.4);color:var(--fm-blue-300);font-size:13px;line-height:1.5">
         ⏳ Backup in corso dalle {{ pg_status.running|date:"H:i" }}: il servizio backup sta scrivendo il dump,
         che compare qui in elenco appena finito. La pagina si aggiorna da sola.
     </div>
     <script>setTimeout(function () { location.reload(); }, 20000);</script>
     {% elif pg_status.pending %}
-    <div class="fm-backup-status" data-pending="1" style="margin:0 0 12px;padding:10px 12px;border-radius:8px;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.4);color:var(--fm-blue-300);font-size:13px;line-height:1.5">
+    <div class="fm-backup-status" data-pending="1" style="margin:0 0 12px;padding:10px 12px;border-radius:8px;background:rgba(var(--fm-accent-rgb),0.12);border:1px solid rgba(var(--fm-accent-rgb),0.4);color:var(--fm-blue-300);font-size:13px;line-height:1.5">
         ⏳ Backup richiesto alle {{ pg_status.pending|date:"H:i" }}: il servizio backup lo esegue entro un minuto e
         compare qui in elenco. La pagina si aggiorna da sola.
     </div>
@@ -2005,7 +2005,7 @@ function togglePasswordVisibility(inputId, btn) {
                 <td>
                     <b style="color:var(--fm-strong);font-family:monospace">{{ b.name }}</b>
                 </td>
-                <td style="color:var(--fm-blue-400);font-weight:700">{{ b.size_str }}</td>
+                <td style="color:var(--fm-strong);font-weight:700">{{ b.size_str }}</td>
                 <td style="color:var(--muted)">{{ b.mtime|date:"d/m/Y H:i:s" }}</td>
                 <td>
                     {% if forloop.first %}
@@ -2015,8 +2015,8 @@ function togglePasswordVisibility(inputId, btn) {
                     {% endif %}
                 </td>
                 <td style="text-align:right">
-                    <a href="{% url 'supervisor_backup_download' %}?file={{ b.name }}" class="btn-super-action" style="background:#2563eb;color:#fff;text-decoration:none;padding:4px 10px;font-size:12px;display:inline-flex;align-items:center;gap:4px">
-                        📥 Scarica
+                    <a href="{% url 'supervisor_backup_download' %}?file={{ b.name }}" class="btn-super-action" style="background:var(--fm-primary-light);color: var(--fm-on-accent);text-decoration:none;padding:4px 10px;font-size:12px;display:inline-flex;align-items:center;gap:4px">
+                        Scarica
                     </a>
                     {% if is_sqlite or is_postgres %}
                     <form method="post" style="display:inline;margin:0" onsubmit="return confirm('{% if is_postgres and pg_restore_pending != b.name %}Passo 1 di 2: salvo lo stato attuale. Tra un minuto premi di nuovo Ripristina su {{ b.name }} per rimettere quella copia.{% elif is_postgres %}Ripristinare {{ b.name }}? Tutto quello che è successo dopo verrà sostituito; lo stato attuale è già salvato in una copia.{% else %}Ripristinare {{ b.name }}? Tutto quello che è successo dopo verrà sostituito. Lo stato attuale viene prima salvato in una copia «prima del ripristino».{% endif %}');">
@@ -2073,11 +2073,11 @@ function togglePasswordVisibility(inputId, btn) {
     </div>
     <div class="metric-card">
         <div class="metric-label">Provider Attivo</div>
-        <div class="metric-value" style="font-size:20px;color:var(--fm-blue-400)">
+        <div class="metric-value" style="font-size:20px;color:var(--fm-strong)">
             {% if live_sync.provider == 'apifootball' %}
-                ⚽ API-Football
+                API-Football
             {% elif live_sync.provider == 'simulation' %}
-                🧪 Simulazione Test
+                Simulazione Test
             {% else %}
                 {{ live_sync.provider }}
             {% endif %}
@@ -2149,7 +2149,7 @@ function togglePasswordVisibility(inputId, btn) {
                 </select>
             </div>
             <div>
-                <button type="submit" class="btn-super-action" style="width:100%;padding:9px 16px;background:#2563eb;color:#fff;border:none;font-weight:700">
+                <button type="submit" class="btn-super-action" style="width:100%;padding:9px 16px;background:var(--fm-primary-light);color: var(--fm-on-accent);border:none;font-weight:700">
                     ▶️ Avvia Background Sync (Ogni 1 min)
                 </button>
             </div>
@@ -2163,12 +2163,12 @@ function togglePasswordVisibility(inputId, btn) {
 
     {% if live_sync.history %}
     <div style="margin-top:14px">
-        <h4 style="font-size:12.5px;margin:0 0 8px;color:var(--fm-slate-400);font-weight:700">📜 Registro Attività Live Sync (Ultime Esecuzioni)</h4>
+        <h4 style="font-size:12.5px;margin:0 0 8px;color:var(--fm-slate-400);font-weight:700">Registro Attività Live Sync (Ultime Esecuzioni)</h4>
         <div style="background:#0f172a;border:1px solid rgba(var(--fm-tint-rgb),0.08);border-radius:8px;max-height:220px;overflow-y:auto;font-family:monospace;font-size:11.5px;padding:8px 12px">
             {% for ev in live_sync.history %}
                 <div style="padding:5px 0;border-bottom:1px solid rgba(var(--fm-tint-rgb),0.04);display:flex;gap:10px;align-items:center">
                     <span style="color:var(--muted);white-space:nowrap">{{ ev.time }}</span>
-                    <span style="font-weight:700;font-size:10px;padding:2px 6px;border-radius:4px;background:{% if ev.status == 'SUCCESS' %}rgba(34,197,94,0.2);color:var(--fm-green-400){% elif ev.status == 'ERROR' %}rgba(239,68,68,0.2);color:var(--fm-red-400){% else %}rgba(59,130,246,0.2);color:var(--fm-blue-400){% endif %}">
+                    <span style="font-weight:700;font-size:10px;padding:2px 6px;border-radius:4px;background:{% if ev.status == 'SUCCESS' %}rgba(34,197,94,0.2);color:var(--fm-green-400){% elif ev.status == 'ERROR' %}rgba(239,68,68,0.2);color:var(--fm-red-400){% else %}rgba(var(--fm-accent-rgb),0.2);color:var(--fm-strong){% endif %}">
                         {{ ev.status }}
                     </span>
                     <span style="color:var(--fm-slate-300);flex:1">{{ ev.message }}</span>
@@ -2188,7 +2188,7 @@ function togglePasswordVisibility(inputId, btn) {
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
         <!-- Manual Sync Now -->
         <div style="background:var(--fm-well);border:1px solid rgba(var(--fm-tint-rgb),0.08);border-radius:10px;padding:16px">
-            <h4 style="margin:0 0 6px;font-size:14px;color:var(--fm-blue-400)">⚡ Sincronizza Subito Adesso (Provvisorio LIVE)</h4>
+            <h4 style="margin:0 0 6px;font-size:14px;color:var(--fm-strong)">Sincronizza Subito Adesso (Provvisorio LIVE)</h4>
             <div style="font-size:11.5px;color:var(--muted);margin-bottom:12px">
                 Esegue immediatamente una richiesta al provider e aggiorna le formazioni live senza attendere il ticker.
             </div>
@@ -2211,8 +2211,8 @@ function togglePasswordVisibility(inputId, btn) {
                         <option value="simulation">Simulazione</option>
                     </select>
                 </div>
-                <button type="submit" class="btn-super-action" style="padding:8px 14px;background:rgba(59,130,246,0.2);border-color:#3b82f6;color:var(--fm-blue-300);font-weight:700;white-space:nowrap">
-                    ⚡ Esegui Ora
+                <button type="submit" class="btn-super-action" style="padding:8px 14px;background:rgba(var(--fm-accent-rgb),0.2);border-color:var(--fm-primary-light);color:var(--fm-blue-300);font-weight:700;white-space:nowrap">
+                    Esegui Ora
                 </button>
             </form>
         </div>

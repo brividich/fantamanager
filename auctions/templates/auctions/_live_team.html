@@ -1,0 +1,37 @@
+{% comment %}
+I voti di una squadra nel Live, come nel tabellino: ruolo, nome, voto, fantavoto.
+Parametri: ``live`` (da app_live), ``team``, ``empty`` (testo senza formazione).
+{% endcomment %}
+<section class="fc-sec">
+    <h2 class="fc-h">{{ team.display_name }} <small>voto e fantavoto</small></h2>
+    {% for item in live.starters %}
+    <div class="fc-line">
+        <span class="ro">{{ item.role }}</span>
+        {% if not item.player %}<span class="who" style="cursor:default">Posto vuoto<small>Titolare ceduto, nessuna riserva adatta con un voto</small></span>{% else %}
+        <button type="button" class="who" onclick="openPlayerModal('{{ item.player.name|escapejs }}', '{{ item.role }}', '{{ item.player.team|escapejs }}', '{{ item.vote|floatformat:1|default:'' }}', '{{ item.goals|default:0 }}', '{{ item.assists|default:0 }}', '{{ item.player.initial_price|floatformat:0 }}')">
+            {{ item.player.name }}{% if item.is_captain %} (C){% endif %}
+            <small>{{ item.player.team }}{% if item.goals %}, {{ item.goals }} gol{% endif %}{% if item.assists %}, {{ item.assists }} assist{% endif %}{% if item.yellow %}, ammonito{% endif %}{% if item.red %}, espulso{% endif %}{% if item.is_subbed %}. Entra per {% if item.starter_player %}{{ item.starter_player.name }} (s.v.){% else %}un titolare ceduto{% endif %}{% endif %}</small>
+        </button>
+        {% endif %}
+        {% if item.has_vote %}
+        <span class="vo"{% if item.player.id in vote_why_map %} data-why-pid="{{ item.player.id }}" data-why-name="{{ item.player.name }}" role="button" tabindex="0" title="Perché questo voto"{% endif %}>{{ item.vote|floatformat:1 }}</span><span class="fv">{{ item.fantavoto|default:item.vote|floatformat:1 }}</span>
+        {% else %}<span class="vo">s.v.</span><span class="fv"></span>{% endif %}
+    </div>
+    {% empty %}
+    <p class="fc-note">{% if live.hidden %}La formazione di {{ team.display_name }} si vede quando la giornata parte.{% else %}{{ empty }}{% endif %}</p>
+    {% endfor %}
+    {% if live.bench %}
+    <details>
+        <summary style="cursor:pointer;padding:12px 0;font-weight:600;font-size:15px">Panchina a disposizione ({{ live.bench|length }})</summary>
+        {% for b in live.bench %}
+        <div class="fc-line">
+            <span class="ro">{{ b.role }}</span>
+            <span class="who" style="cursor:default">{{ b.player.name }}<small>{{ b.player.team }}{% if b.subbed_in %}, <b>IN CAMPO</b>{% endif %}</small></span>
+            {% if b.has_vote %}
+            <span class="vo"{% if b.player.id in vote_why_map %} data-why-pid="{{ b.player.id }}" data-why-name="{{ b.player.name }}" role="button" tabindex="0" title="Perché questo voto"{% endif %}>{{ b.vote|floatformat:1 }}</span><span class="fv">{{ b.fantavoto|default:b.vote|floatformat:1 }}</span>
+            {% else %}<span class="vo">s.v.</span><span class="fv"></span>{% endif %}
+        </div>
+        {% endfor %}
+    </details>
+    {% endif %}
+</section>

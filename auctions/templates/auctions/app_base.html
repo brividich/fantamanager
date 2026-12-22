@@ -20,55 +20,6 @@ app through one of their teams — a banner with the way back.
 
 {% block content %}
 <style>
-    :root {
-        --bg-deep: #0b1511;
-        --panel: #13221b;
-        --panel-2: #192d24;
-        --line: rgba(34,197,94,0.15);
-        --accent: #10b981;
-        --accent-glow: rgba(16,185,129,0.3);
-        --accent-line: rgba(16,185,129,0.4);
-        --accent-soft: rgba(16,185,129,0.15);
-        --radius: 16px;
-        --radius-sm: 10px;
-    }
-    /* The console's buttons and partials (fm-btn-primary, market screens) take
-       the app's green instead of the console's blue. */
-    body.app-mode {
-        --fm-gradient: linear-gradient(135deg, var(--accent), #059669);
-        --fm-primary: var(--accent);
-        --fm-primary-light: var(--accent);
-        --fm-border-active: var(--accent-line);
-    }
-    body.app-mode .fm-btn-primary { color: #04130d; box-shadow: 0 6px 16px -8px var(--accent-glow); }
-
-    /* Light theme (tokens in console.css): the app keeps its green and its
-       mint background; the bars become frosted white. */
-    html.light-theme {
-        --bg-deep: #f0fdf4;
-        --panel: #ffffff;
-        --panel-2: #f3f8f5;
-        --line: rgba(5,120,85,0.20);
-        --accent: #047857;
-        --accent-glow: rgba(5,150,105,0.22);
-        --accent-line: rgba(5,150,105,0.35);
-        --accent-soft: rgba(5,150,105,0.10);
-        --fm-bg: #f0fdf4;
-        --fm-bg-alt: #f7fdf9;
-        --fm-surface-2: #f3f8f5;
-        --fm-surface-3: #e7f2ec;
-        --fm-border: rgba(5,95,70,0.16);
-    }
-    html.light-theme body.app-mode .fm-btn-primary { color: #fff; }
-    html.light-theme .app-nav {
-        background: rgba(255,255,255,0.9);
-        border: 1px solid rgba(5,95,70,0.12);
-        box-shadow: 0 8px 32px rgba(15,40,30,0.12);
-    }
-    html.light-theme .app-nav a.active {
-        background: rgba(16,185,129,0.14);
-    }
-
     /* Neutralise base .wrap constraints — the shell owns the whole viewport */
     .wrap.app-wrap { max-width: none; margin: 0; padding: 0; }
 
@@ -78,31 +29,23 @@ app through one of their teams — a banner with the way back.
         display: flex; align-items: center; gap: 12px;
         height: calc(56px + env(safe-area-inset-top, 0px));
         padding: env(safe-area-inset-top, 0px) 14px 0;
-        background: rgba(11, 21, 17, 0.92);
-        backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-        border-bottom: 1px solid var(--line);
-        box-shadow: 0 2px 12px rgba(0,0,0,0.25);
-    }
-    html.light-theme .app-top {
-        background: rgba(240, 253, 244, 0.94);
-        border-bottom-color: rgba(16,185,129,0.2);
+        background: var(--fm-bg); border-bottom: 1px solid var(--line);
     }
     .app-hamburger {
         display: none; align-items: center; justify-content: center;
-        width: 38px; height: 38px;
-        background: var(--panel-2); border: 1px solid var(--line); color: var(--ink);
-        padding: 0; cursor: pointer; border-radius: 10px;
+        width: 40px; height: 40px;
+        background: transparent; border: 0; color: var(--fm-strong);
+        padding: 0; cursor: pointer; border-radius: 2px;
         transition: transform .12s ease, background .12s ease;
     }
     .app-hamburger .ic { width: 22px; height: 22px; }
     .app-hamburger:active { transform: scale(0.92); background: rgba(var(--fm-tint-rgb),0.08); }
 
     .app-top .app-mark {
-        width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+        width: 36px; height: 36px; border-radius: 2px; flex-shrink: 0;
         display: flex; align-items: center; justify-content: center;
         font-family: var(--display); font-weight: 900; font-size: 16px; letter-spacing: .02em;
-        color: var(--fm-on-accent); background: var(--accent);
-        box-shadow: 0 0 18px -4px var(--accent-glow);
+        color: var(--fm-bg); background: var(--fm-strong);
     }
     @media (max-width: 879px) {
         .app-hamburger { display: flex; }
@@ -113,21 +56,21 @@ app through one of their teams — a banner with the way back.
         gap: 1px; text-decoration: none; color: inherit;
     }
     .app-ctx .ac-league {
-        font-family: var(--display); font-weight: 900; font-size: 15px;
-        text-transform: uppercase; letter-spacing: .03em; color: var(--ink);
+        font-family: var(--display); font-weight: 900; font-size: 23px;
+        color: var(--fm-strong);
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1;
     }
     .app-ctx .ac-team {
-        font-size: 11px; color: var(--muted); font-weight: 700;
+        font-size: 12.5px; color: var(--muted); font-weight: 600;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         display: inline-flex; align-items: center; gap: 5px;
     }
-    .app-ctx .ac-team .ic { width: 12px; height: 12px; color: var(--accent); }
+    .app-ctx .ac-team .ic { width: 12px; height: 12px; }
     .app-bell {
         position: relative; flex-shrink: 0;
-        width: 38px; height: 38px; border-radius: 10px;
+        width: 38px; height: 38px; border-radius: 2px;
         display: flex; align-items: center; justify-content: center;
-        color: var(--ink); background: var(--panel-2); border: 1px solid var(--line);
+        color: var(--fm-strong); background: transparent; border: 0;
         text-decoration: none; transition: transform .12s ease;
     }
     .app-bell:active { transform: scale(0.92); }
@@ -135,36 +78,31 @@ app through one of their teams — a banner with the way back.
     .app-bell .dot {
         position: absolute; top: 7px; right: 7px;
         width: 8px; height: 8px; border-radius: 50%;
-        background: var(--fm-red-500); box-shadow: 0 0 8px rgba(239,68,68,0.7);
+        background: var(--fm-red-500); 
     }
 
     /* ---- Main nav — bottom-nav docked edge-to-edge (mobile-first) ------ */
     .app-nav {
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 65;
         display: flex; align-items: stretch; justify-content: space-around;
-        background: rgba(11, 21, 17, 0.94);
-        backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-        border-top: 1px solid var(--line);
-        padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 8px));
-        box-shadow: 0 -4px 20px rgba(0,0,0,0.35);
+        background: var(--fm-bg); border-top: 2px solid var(--fm-strong);
+        padding: 0 4px calc(2px + env(safe-area-inset-bottom, 4px));
+        
     }
     .app-nav a {
         flex: 1; min-width: 0; max-width: 76px;
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-        padding: 5px 2px 3px; border-radius: 12px;
+        padding: 7px 2px 5px; border-top: 3px solid transparent;
         color: var(--muted); text-decoration: none;
-        font-family: var(--sans); font-weight: 700; font-size: 10px;
-        letter-spacing: .02em; text-transform: uppercase;
+        font-family: var(--sans); font-weight: 600; font-size: 12px;
         transition: color .14s, transform .12s;
         -webkit-tap-highlight-color: transparent;
     }
     .app-nav a .ic { width: 22px; height: 22px; stroke-width: 2; transition: transform .14s ease, filter .14s ease; }
     .app-nav a:active { transform: scale(0.92); }
-    .app-nav a.active { color: var(--accent); }
+    .app-nav a.active { color: var(--fm-strong); font-weight: 800; border-color: var(--fm-strong); }
     .app-nav a.active .ic {
-        color: var(--accent);
-        filter: drop-shadow(0 0 8px var(--accent-glow));
-        transform: translateY(-1px);
+        color: var(--fm-strong);
     }
 
     /* ---- Main content region ------------------------------------------ */
@@ -181,8 +119,8 @@ app through one of their teams — a banner with the way back.
     /* Section heading shared by tabs */
     .tab-head { margin: 2px 0 6px; }
     .tab-head h1 {
-        font-family: var(--display); font-weight: 900; font-size: 26px;
-        text-transform: uppercase; letter-spacing: .02em; line-height: 1.05; color: var(--ink);
+        font-family: var(--display); font-weight: 900; font-size: 30px;
+        line-height: 1.05; color: var(--ink);
     }
     .tab-head p { margin-top: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
 
@@ -252,8 +190,7 @@ app through one of their teams — a banner with the way back.
     }
     .a-cta .ic { width: 26px; height: 26px; color: var(--accent); flex-shrink: 0; }
     .a-cta .t { flex: 1; min-width: 0; }
-    .a-cta .t b { display: block; font-family: var(--display); font-weight: 900; font-size: 17px;
-                  text-transform: uppercase; letter-spacing: .02em; color: var(--ink); }
+    .a-cta .t b { display: block; font-family: var(--display); font-weight: 900; font-size: 18px; color: var(--ink); }
     .a-cta .t span { font-size: 12px; color: var(--muted); }
     .a-cta .go { font-family: var(--display); font-weight: 900; color: var(--accent); font-size: 22px; }
 
@@ -267,10 +204,10 @@ app through one of their teams — a banner with the way back.
 
     /* ---- Admin: console door, "vedi come" banner, 7-tab nav ------------ */
     .app-door {
-        flex-shrink: 0; height: 38px; padding: 0 11px; border-radius: 10px;
+        flex-shrink: 0; height: 38px; padding: 0 11px; border-radius: 2px;
         display: inline-flex; align-items: center; gap: 7px;
         font-size: 12px; font-weight: 800; letter-spacing: .04em; text-decoration: none;
-        color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-line);
+        color: var(--fm-strong); background: transparent; border: 1px solid var(--line);
     }
     .app-door .ic { width: 17px; height: 17px; }
     .app-door span { display: none; }
@@ -285,52 +222,45 @@ app through one of their teams — a banner with the way back.
     .app-viewas > span { flex: 1 1 220px; min-width: 0; }
     .app-viewas form { margin: 0; }
     .app-viewas button { height: 30px; padding: 0 12px; font-size: 12px; }
-    .app-nav.is-wide a { font-size: 8.5px; letter-spacing: .01em; }
+    .app-nav.is-wide a { font-size: 11px; }
     .app-nav.is-wide a .ic { width: 20px; height: 20px; }
     .app-nav .nav-sep, .app-nav .nav-console { display: none; }
-    .app-nav a.nav-regia.active { color: var(--paused); }
-    .app-nav a.nav-regia.active .ic { filter: drop-shadow(0 0 6px rgba(255,181,38,.45)); }
 
     /* ---- Desktop: nav becomes a left side-rail ------------------------- */
     @media (min-width: 880px) {
+        /* Le sezioni stanno in riga sotto la testata. Nel codice la barra viene
+           dopo la pagina (sul telefono sta in fondo): qui la porta su ``order``,
+           e resta al suo posto anche sotto l'avviso della privacy. */
+        .wrap.app-wrap { display: flex; flex-direction: column; min-height: 100vh; }
+        .app-top, .app-viewas, .app-nav { order: -1; }
+        .app-top { height: 60px; padding: 0 max(32px, calc(50vw - 640px)); border-bottom: 0; }
+        .app-top .app-mark { display: none; }
+        .app-ctx { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 14px; }
+        .app-ctx .ac-league { font-size: 32px; }
+        .app-ctx .ac-team { font-size: 15px; }
+        .app-ctx .ac-team .ic { display: none; }
         .app-nav {
-            top: 56px; bottom: 0; right: auto; width: 216px;
-            flex-direction: column; align-items: stretch; justify-content: flex-start;
-            gap: 4px; padding: 16px 12px;
-            border-top: none; border-right: 1px solid var(--line);
+            position: sticky; top: 60px; left: auto; right: auto; bottom: auto;
+            justify-content: flex-start; gap: 26px; overflow-x: auto; scrollbar-width: none;
+            padding: 0 max(32px, calc(50vw - 640px));
+            border-top: 2px solid var(--fm-strong); border-bottom: 1px solid var(--line);
         }
-        .app-nav a {
-            flex: none; flex-direction: row; justify-content: flex-start;
-            gap: 13px; width: 100%; padding: 12px 14px;
-            font-size: 13px; letter-spacing: .07em;
-        }
-        .app-nav a .ic { width: 20px; height: 20px; }
-        .app-nav.is-wide a { font-size: 13px; letter-spacing: .07em; }
-        .app-nav a.active { background: var(--accent-soft); }
-        .app-nav a.nav-regia.active { background: rgba(255,181,38,.12); }
-        .app-nav .nav-sep {
-            display: block; margin: 10px 14px 4px; font-size: 9.5px; font-weight: 800;
-            letter-spacing: .2em; text-transform: uppercase; color: var(--muted); opacity: .8;
-        }
-        .app-nav a.nav-console { display: flex; margin-top: auto; color: var(--accent); border: 1px dashed var(--accent-line); }
-        .app-viewas { top: 56px; margin-left: 216px; }
-        .app-main {
-            margin: 0 0 0 216px; max-width: 960px;
-            padding: 26px 32px 48px;
-        }
+        .app-nav a, .app-nav.is-wide a { flex: none; max-width: none; font-size: 15.5px; min-height: 42px; padding: 0; border-top: 0; border-bottom: 3px solid transparent; }
+        .app-nav a .ic { display: none; }
+        .app-nav a.nav-console { display: flex; margin-left: auto; }
+        .app-viewas { top: 60px; padding: 8px max(32px, calc(50vw - 640px)); }
+        .app-main { width: 100%; max-width: 1344px; margin: 0 auto; padding: 26px 32px 48px; box-sizing: border-box; }
         /* Pagine "a schermo intero": su PC la pagina occupa lo spazio sotto
            la barra in alto e sono i singoli pannelli (liste lunghe) ad avere
            uno scroll interno. Se su uno schermo basso non ci sta, scorre:
            mai contenuto tagliato e irraggiungibile. */
         .app-main.fit {
-            max-width: none; box-sizing: border-box;
-            height: calc(100vh - 56px); overflow-y: auto;
+            height: calc(100vh - 106px); overflow-y: auto;
             display: flex; flex-direction: column;
-            padding: 20px 28px;
         }
         /* Le pagine della console aperte dall'app (_frame_app.html) sono
            pensate per lo schermo largo: niente tetto alla larghezza. */
-        .app-main.console-page { max-width: none; }
+        .app-main.console-page { max-width: 1700px; }
         .app-main.fit > * + * { margin-top: 12px; }
         .app-main.fit .fit-body { flex: 1; min-height: 0; }
         .app-main.fit .fit-scroll { min-height: 0; overflow-y: auto; }
@@ -349,7 +279,7 @@ app through one of their teams — a banner with the way back.
     }
     .a-seg::-webkit-scrollbar { display: none; }
     .a-seg button {
-        height: 38px; border: 0; border-radius: 10px; background: transparent;
+        height: 38px; border: 0; border-radius: 2px; background: transparent;
         color: var(--muted); font-weight: 800; font-size: 13px;
         padding: 0 16px; white-space: nowrap; cursor: pointer;
         transition: background .14s ease, color .14s ease, box-shadow .14s ease;
@@ -384,13 +314,13 @@ app through one of their teams — a banner with the way back.
     @media (max-width: 879px) {
         .app-main { padding: 12px 12px calc(84px + env(safe-area-inset-bottom, 0px)); }
         .app-main > * + * { margin-top: 12px; }
-        .tab-head h1 { font-size: 22px; }
+        .tab-head h1 { font-size: 27px; }
         .tab-head p { font-size: 13px; }
         .a-card { padding: 14px; }
         .a-label { font-size: 12.5px; letter-spacing: .06em; }
         .a-cta { padding: 12px 14px; gap: 12px; }
         .a-cta .ic { width: 22px; height: 22px; }
-        .a-cta .t b { font-size: 15px; letter-spacing: .01em; }
+        .a-cta .t b { font-size: 17px; }
         .a-stats { gap: 8px; }
         .a-stat { padding: 10px 8px; }
         .a-stat .v { font-size: 22px; }
@@ -418,16 +348,10 @@ app through one of their teams — a banner with the way back.
         <svg class="ic"><use href="#i-table"/></svg><span>Console</span>
     </a>
     {% endif %}
-    {% if request.user.is_authenticated %}
-    <a class="app-bell" href="{% url 'logout' %}" onclick="return confirm('Confermi di voler uscire dal tuo account ({{ request.user.username|escapejs }})?');" title="Esci ({{ request.user.username }})" style="color:var(--fm-red-500)" aria-label="Esci">
-        <svg class="ic"><use href="#i-logout"/></svg>
-    </a>
-    {% else %}
-    <a class="app-bell" href="{% url 'app_altro' %}" title="Impostazioni & Altro" aria-label="Impostazioni">
+    <a class="app-bell" href="{% url 'app_altro' %}" title="Account, tema, uscita" aria-label="Altro: account, tema, uscita">
         <svg class="ic"><use href="#i-gear"/></svg>
         {% if active_auction %}<span class="dot"></span>{% endif %}
     </a>
-    {% endif %}
 </header>
 
 {% if viewing_as %}

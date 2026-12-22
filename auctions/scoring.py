@@ -6,7 +6,8 @@ score, applying the classic Italian ruleset:
   · fantavoto  = voto + bonus/malus (gol +3, assist +1, ammonizione -0.5, …)
   · panchina   = an s.v. starter (no vote) is replaced by the first bench
                  player of the SAME role who has a vote, in bench order,
-                 up to ``max_subs`` (3) substitutions
+                 up to ``max_subs`` (3) substitutions. With a Mantra slot
+                 the substitute must fit the slot instead of the role
   · gol        = the summed fantavoto is converted to goals on a threshold
                  ladder (66 → 1 gol, then +1 every 6 points)
 
@@ -16,6 +17,8 @@ are plain dicts/lists — no models — so the whole engine is unit-testable in
 isolation; the model layer (services) just marshals data in and out.
 """
 from decimal import Decimal
+
+from . import mantra
 
 # Classic Fantacalcio.it defaults. Values are points added to the base voto.
 DEFAULTS = {
@@ -157,11 +160,27 @@ def _modificatore_difesa(lines, rules):
     return Decimal("0")
 
 
+def can_replace(starter, sub):
+    """May this bench player take the starter's place? Classic: same role.
+    Mantra (the starter carries its ``slot``): one of the player's detailed
+    roles must be allowed in the slot; without detailed roles, the classic
+    role of the slot decides, as when the lineup is built."""
+    slot = starter.get("slot")
+    if not slot:
+        return sub["role"] == starter["role"]
+    if sub.get("roles"):
+        return mantra.slot_accepts(slot, sub["roles"])
+    return sub["role"] in {mantra.ROLES[r][2] for r in slot if r in mantra.ROLES}
+
+
 def score_lineup(starters, bench, perf, rules=None, captain_id=None, vice_id=None):
     """Score one manager's lineup for a giornata.
 
     ``starters`` / ``bench`` are ordered lists of ``{"id", "role"}`` (bench order
-    is the substitution priority). ``perf`` maps player id → performance dict.
+    is the substitution priority). A starter with ``id`` None is a slot whose
+    player left the roster: no vote, the bench covers it. Mantra adds ``slot``
+    to the starters and ``roles`` to the bench (see ``can_replace``). ``perf``
+    maps player id → performance dict.
     ``captain_id`` / ``vice_id``: the armband goes to the captain if he got a
     vote, else to the vice if he did (a substitute never inherits it).
     Returns a detailed result: total fantapunti, goals, the applied defensive
@@ -184,11 +203,11 @@ def score_lineup(starters, bench, perf, rules=None, captain_id=None, vice_id=Non
     # still-available bench player of the same role who has a vote.
     bench_avail = list(bench)
     subs_done = 0
-    for line in lines:
+    for starter, line in zip(starters, lines):
         if line["has_vote"] or subs_done >= rules["max_subs"]:
             continue
         for i, b in enumerate(bench_avail):
-            if b["role"] != line["role"]:
+            if not can_replace(starter, b):
                 continue
             bp = perf.get(b["id"], {})
             bfv, bhas = player_fantavoto(bp, b["role"], rules)
@@ -196,7 +215,7 @@ def score_lineup(starters, bench, perf, rules=None, captain_id=None, vice_id=Non
                 continue
             line.update({
                 "vote": _d(bp["vote"]), "fantavoto": bfv,
-                "has_vote": True, "sub_in": b["id"],
+                "has_vote": True, "sub_in": b["id"], "role": b["role"],
             })
             subs_done += 1
             bench_avail.pop(i)

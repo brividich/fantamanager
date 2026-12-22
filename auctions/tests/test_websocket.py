@@ -282,7 +282,13 @@ class TickerRecoveryTests(TransactionTestCase):
         await Auction.objects.filter(pk=auction.id).aupdate(
             ends_at=timezone.now() - timedelta(seconds=1)
         )
-        await asyncio.sleep(0.3)  # a few 0.05s ticks
+        # A few 0.05s ticks are enough, but a slow database can take longer:
+        # wait for the outcome, not for a fixed time.
+        for _ in range(50):
+            await asyncio.sleep(0.1)
+            if await Player.objects.filter(pk=player.id, owner=winner).aexists():
+                break
+        await asyncio.sleep(0.3)  # the pause after the lot
 
         winner_db = await Participant.objects.aget(pk=winner.id)
         player_db = await Player.objects.aget(pk=player.id)

@@ -21,12 +21,12 @@ colonna dell'app è più stretta della pagina della console.
     .rm-bar { display: flex; gap: 6px; align-items: center; margin: 0 0 10px; }
     .rm-seg { display: inline-flex; gap: 3px; padding: 3px; border-radius: 9px; background: rgba(var(--fm-tint-rgb),.04); border: 1px solid var(--fm-border); }
     .rm-seg button { height: 30px; padding: 0 12px; border-radius: 6px; border: 0; background: transparent; color: var(--fm-text-secondary); font-size: 12.5px; font-weight: 700; }
-    .rm-seg button[aria-pressed="true"] { background: rgba(8,124,240,.16); color: var(--fm-primary-light); box-shadow: inset 0 0 0 1px var(--fm-border-active); }
+    .rm-seg button[aria-pressed="true"] { background: rgba(var(--fm-accent-rgb),.16); color: var(--fm-primary-light); box-shadow: inset 0 0 0 1px var(--fm-border-active); }
 
     .rm-strip { display: flex; gap: 8px; padding-bottom: 4px; margin-bottom: 12px; }
     .rm-chip { display: flex; flex-direction: column; gap: 4px; height: auto; min-width: 150px; max-width: 200px; padding: 9px 11px; text-align: left;
                border-radius: 10px; border: 1px solid var(--fm-border); background: rgba(var(--fm-tint-rgb),.03); color: var(--fm-text); cursor: pointer; }
-    .rm-chip[aria-pressed="true"] { border-color: var(--fm-border-active); background: rgba(8,124,240,.12); box-shadow: inset 0 0 0 1px var(--fm-border-active); }
+    .rm-chip[aria-pressed="true"] { border-color: var(--fm-border-active); background: rgba(var(--fm-accent-rgb),.12); box-shadow: inset 0 0 0 1px var(--fm-border-active); }
     .rm-chip b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .rm-chip small { font-size: 11px; color: var(--fm-text-secondary); white-space: nowrap; }
     .rm-chip .warn { color: var(--fm-warning); } .rm-chip .bad { color: var(--fm-danger); }
@@ -36,7 +36,7 @@ colonna dell'app è più stretta della pagina della console.
                   background: rgba(var(--fm-tint-rgb),.03); border: 1px solid var(--fm-border); min-width: 0; }
     .rm-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .rm-av { width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden;
-             font-family: var(--fm-display); font-weight: 800; color: #fff; background: var(--fm-gradient); }
+             font-family: var(--fm-display); font-weight: 800; color: var(--fm-on-accent); background: var(--fm-gradient); }
     .rm-av img { width: 100%; height: 100%; object-fit: cover; }
     .rm-who h3 { margin: 0; font-size: 17px; color: var(--fm-strong); overflow-wrap: anywhere; }
     .rm-who .coach { font-size: 12px; color: var(--fm-text-secondary); }
@@ -61,7 +61,7 @@ colonna dell'app è più stretta della pagina della console.
     .rm-dept-h .cnt { font-size: 11.5px; font-weight: 800; padding: 1px 8px; border-radius: 999px; background: rgba(var(--fm-tint-rgb),.06); color: var(--fm-text-secondary); }
     .rm-dept-h .cnt.full { background: rgba(22,217,104,.14); color: var(--fm-success); }
     .rm-dept-h .sp { font-size: 11.5px; color: var(--fm-text-secondary); }
-    .rm-pl { display: flex; align-items: center; gap: 8px; padding: 7px 4px; border-bottom: 1px solid rgba(85,160,230,.08); min-width: 0; }
+    .rm-pl { display: flex; align-items: center; gap: 8px; padding: 7px 4px; border-bottom: 1px solid rgba(var(--fm-accent-rgb),.08); min-width: 0; }
     .rm-pl:last-child { border-bottom: 0; }
     .rm-pl .n { flex: 1; min-width: 0; }
     .rm-pl .n b { display: block; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -73,7 +73,7 @@ colonna dell'app è più stretta della pagina della console.
     .rm-pl .rel:hover { background: rgba(255,61,80,.12); }
     .rm-none { font-size: 12px; color: var(--fm-text-muted); font-style: italic; padding: 6px 4px; }
     .rm-slot { display: flex; justify-content: space-between; width: 100%; height: auto; margin-top: 6px; padding: 7px 9px; border-radius: 8px; cursor: pointer;
-               border: 1px dashed rgba(85,160,230,.30); background: transparent; color: var(--fm-text-secondary); font-size: 12px; }
+               border: 1px dashed rgba(var(--fm-accent-rgb),.30); background: transparent; color: var(--fm-text-secondary); font-size: 12px; }
     .rm-slot:hover { border-color: var(--fm-border-active); color: var(--fm-strong); }
 
     .rm-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }

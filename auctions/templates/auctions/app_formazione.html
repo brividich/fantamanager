@@ -7,8 +7,7 @@
     <h1>Formazione</h1>
     <p>{% if giornata %}<b>Giornata {{ giornata.number }}</b> · {% endif %}{% if is_mantra %}Mantra · {% endif %}Modulo {{ module }} ·
        {{ starters_count }}/{{ starters_target }} titolari schierati</p>
-    {% if giornata.starts_at %}<p class="fz-note" id="fz-deadline" data-deadline="{{ giornata.starts_at|date:'c' }}">⏰ Si blocca il <b>{{ giornata.starts_at|date:"l j F, H:i" }}</b> <span id="fz-countdown"></span></p>{% endif %}
-    {% if giornata %}<p class="fz-note">Vale per la Giornata {{ giornata.number }} e resta per le successive finché non la cambi. Quando la giornata parte la formazione si blocca.</p>{% endif %}
+    {% if giornata.starts_at %}<p class="fz-note" id="fz-deadline" data-deadline="{{ giornata.starts_at|date:'c' }}">Si blocca il <b>{{ giornata.starts_at|date:"l j F, H:i" }}</b> <span id="fz-countdown"></span></p>{% endif %}
 </div>
 <details class="howto noprint">
     <summary><svg class="ic"><use href="#i-table"/></svg> Cosa fare in questa pagina <span class="chev">▼</span></summary>
@@ -20,8 +19,8 @@
         </ol>
         {% else %}
         <ol>
-            <li>Scegli il modulo toccando uno dei chip in alto (es. <b>{{ module }}</b>).</li>
-            <li>{% if starters_count < starters_target %}<b>Adesso:</b> hai schierato {{ starters_count }} titolari su {{ starters_target }}. {% endif %}Tocca <b>＋</b> su ogni posto del campo e scegli il giocatore; oppure tocca (o trascina) un giocatore della <b>Panchina</b> per metterlo nel primo posto libero del suo ruolo.</li>
+            <li>Scegli il modulo dalla fila sopra il campo (es. <b>{{ module }}</b>).</li>
+            <li>{% if starters_count < starters_target %}<b>Adesso:</b> hai schierato {{ starters_count }} titolari su {{ starters_target }}. {% endif %}Tocca un posto del campo e poi chi ci gioca: chi esce torna in panchina. Oppure tocca (o trascina col mouse) una riserva: va nel primo posto libero del suo ruolo, se no scegli tu per chi entra.</li>
             <li>Metti in ordine la <b>Panchina</b> con le frecce <b>▲</b> <b>▼</b>: se un titolare non prende voto entra la prima riserva del suo ruolo.</li>
             <li>Tocca <b>Salva formazione</b>: vale per questa giornata e per le successive finché non la cambi.</li>
         </ol>

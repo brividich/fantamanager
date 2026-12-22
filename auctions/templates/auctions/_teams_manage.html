@@ -23,7 +23,7 @@ mostra la cornice.
     .roles { font-size:11px; color:var(--fm-text-muted); margin-top:3px; }
     .code {
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11.5px;
-        background:rgba(8,124,240,.12); border:1px solid var(--fm-border);
+        background:rgba(var(--fm-accent-rgb),.12); border:1px solid var(--fm-border);
         border-radius:4px; padding:2px 7px; color:var(--fm-primary-light);
     }
     .linkcell { min-width:0; }
@@ -312,7 +312,7 @@ mostra la cornice.
 {% endif %}
 
 {% if current_league and not mail_ready %}
-<div class="fm-card noprint" role="note" style="margin-bottom:14px;font-size:13px">✉️ {{ mail_off_message }}</div>
+<div class="fm-card noprint" role="note" style="margin-bottom:14px;font-size:13px">{{ mail_off_message }}</div>
 {% endif %}
 
 {% if current_league and invite_rows %}

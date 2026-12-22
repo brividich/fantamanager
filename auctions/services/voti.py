@@ -284,6 +284,7 @@ def compute_coppa_italia_battle_royale(giornata: Giornata) -> List[Dict[str, Any
             "goals": g1,
             "battle_points": pts,
             "record": f"{w}V-{d}P-{l}S",
+            "won": w, "drawn": d, "lost": l,
             "max_possible": (len(scores) - 1) * 3 if len(scores) > 1 else 0,
             "matchups": matchups,
         })

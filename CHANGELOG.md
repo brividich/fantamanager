@@ -18,6 +18,27 @@ Docker Image» pubblica `ghcr.io/brividich/fantamanager:X.Y.Z` (e `:X.Y`,
 
 Prima versione numerata (prima l'etichetta era 1.2.0, senza rilasci).
 
+### Aspetto
+- App e console hanno la veste di un quotidiano sportivo, su telefono e computer: carta
+  rosa e inchiostro (in negativo nel tema scuro), filetti al posto dei riquadri.
+- Home con la prossima sfida e la classifica, Live a tabellino con le due
+  squadre affiancate sul computer, Lega con la classifica vera (punti e ultime
+  partite) e i premi di giornata.
+- Formazione a figurine: un tocco su chi esce e uno su chi entra; il tasto
+  Salva resta sempre in vista e avvisa se ci sono modifiche non salvate.
+- «Nuova asta» nella console: i dati della lega scelta compaiono di nuovo
+  appena si apre la pagina.
+
+### Giornata
+- Storico e Battle Royale non vanno più in errore dopo la prima giornata
+  calcolata.
+- Un titolare ceduto dopo il salvataggio non lascia più la squadra in dieci:
+  entra la panchina, e Home e Formazione avvisano di scegliere chi gioca.
+- Mantra: dalla panchina entra solo chi può stare in quel posto del modulo.
+- La formazione dell'avversario si vede solo quando la giornata parte. Chi la
+  vuole pubblica lo sceglie in Impostazioni lega.
+- Le giornate già calcolate tengono il loro punteggio.
+
 ### Sicurezza
 - «Collega account» non collega né modifica account di altri (superuser,
   staff, presidenti di altre leghe, iscritti che non giocano nelle tue leghe).

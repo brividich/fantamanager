@@ -20,7 +20,7 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
     .start-cards .card-opt .t { font-size: 18px; }
     .tp-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
     .tp-table th { text-align: left; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--fm-text-muted); padding: 4px 6px; }
-    .tp-table td { padding: 4px 6px; border-top: 1px solid var(--line, rgba(85,160,230,.12)); vertical-align: middle; }
+    .tp-table td { padding: 4px 6px; border-top: 1px solid var(--line, rgba(var(--fm-accent-rgb),.12)); vertical-align: middle; }
     .tp-table td.ix { width: 26px; text-align: center; color: var(--fm-text-muted); font-weight: 800; }
     .tp-table input { height: 36px; margin: 0; }
     .tp-table .rm { width: 36px; height: 36px; padding: 0; color: var(--closed); border-color: rgba(248,113,113,.4); background: transparent; }
@@ -29,7 +29,7 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
     .tp-table .from-mail { font-size: 11px; color: var(--fm-text-muted); }
     @media (max-width: 640px) {
         .tp-table thead { display: none; }
-        .tp-table tr { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, rgba(85,160,230,.12)); }
+        .tp-table tr { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, rgba(var(--fm-accent-rgb),.12)); }
         .tp-table td { border: 0; padding: 0; }
         .tp-table td.ix { display: none; }
         .tp-table td.em { grid-column: 1; }
@@ -62,9 +62,9 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
     .sw-steps .l { display: flex; flex-direction: column; line-height: 1.15; }
     .sw-steps .l b { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
     .sw-steps .l small { font-size: 11.5px; font-weight: 500; color: var(--fm-text-muted); letter-spacing: 0; text-transform: none; }
-    .sw-steps button[aria-current="step"] { border-color: var(--fm-border-active); background: rgba(8,124,240,.14); color: var(--fm-primary-light); }
+    .sw-steps button[aria-current="step"] { border-color: var(--fm-border-active); background: rgba(var(--fm-accent-rgb),.14); color: var(--fm-primary-light); }
     .sw-steps button[aria-current="step"] .n,
-    .sw-steps button.done .n { background: var(--fm-gradient); color: #fff; }
+    .sw-steps button.done .n { background: var(--fm-gradient); color: var(--fm-on-accent); }
     .sw-steps button.done { color: var(--fm-text); }
     @media (max-width: 640px) { .sw-steps .l small { display: none; } .sw-steps button { padding: 8px; } }
     @media (max-width: 420px) { .sw-steps .l { display: none; } .sw-steps button { justify-content: center; } }
@@ -136,14 +136,14 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
 
     /* Drop zones */
     .drop { position: relative; display: block; padding: 18px; border-radius: 14px; cursor: pointer;
-            border: 1.5px dashed var(--fm-border-active); background: rgba(8,124,240,.05);
+            border: 1.5px dashed var(--fm-border-active); background: rgba(var(--fm-accent-rgb),.05);
             transition: background .12s, border-color .12s; }
-    .drop:hover, .drop.over { background: rgba(8,124,240,.11); }
+    .drop:hover, .drop.over { background: rgba(var(--fm-accent-rgb),.11); }
     .drop:focus-within { outline: 2px solid var(--fm-primary-light); outline-offset: 2px; }
     .drop input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
     .drop .row1 { display: flex; align-items: center; gap: 12px; pointer-events: none; }
     .drop .ico { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-                 background: rgba(8,124,240,.16); color: var(--fm-primary-light); }
+                 background: rgba(var(--fm-accent-rgb),.16); color: var(--fm-primary-light); }
     .drop .ico .ic { width: 22px; height: 22px; }
     .drop .txt b { display: block; font-size: 15px; color: var(--fm-strong); }
     .drop .txt span { font-size: 12.5px; color: var(--muted); }
@@ -156,7 +156,7 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
     .drop .clear { position: relative; z-index: 2; margin-left: auto; height: 30px; padding: 0 10px; font-size: 12px; pointer-events: auto; }
     .pill { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 800;
             background: rgba(22,217,104,.14); color: var(--live); }
-    .pill.info { background: rgba(8,124,240,.15); color: var(--fm-primary-light); }
+    .pill.info { background: rgba(var(--fm-accent-rgb),.15); color: var(--fm-primary-light); }
 
     /* Teams */
     .team-chip { display: inline-flex; gap: 6px; align-items: baseline; margin: 3px; padding: 6px 11px; border-radius: 8px;
@@ -172,7 +172,7 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
     .part-row input.bad { border-color: var(--closed) !important; }
     @media (max-width: 640px) {
         .part-head { display: none; }
-        .part-row { grid-template-columns: minmax(0, 1fr) 92px 40px; padding-bottom: 8px; border-bottom: 1px solid var(--line, rgba(85,160,230,.12)); }
+        .part-row { grid-template-columns: minmax(0, 1fr) 92px 40px; padding-bottom: 8px; border-bottom: 1px solid var(--line, rgba(var(--fm-accent-rgb),.12)); }
         .part-row .ix { display: none; }
         .part-row .p-mail { grid-column: 1 / -1; grid-row: 2; }
     }
@@ -205,7 +205,7 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
     /* Live summary */
     .sum { padding: 16px; }
     .sum h3 { margin: 0 0 10px; font-family: var(--fm-display); font-size: 18px; }
-    .sum-row { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(85,160,230,.09); font-size: 12.5px; }
+    .sum-row { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(var(--fm-accent-rgb),.09); font-size: 12.5px; }
     .sum-row:last-child { border-bottom: 0; }
     .sum-row .k { width: 42%; flex-shrink: 0; color: var(--muted); text-transform: uppercase; font-size: 10.5px; letter-spacing: .08em; padding-top: 2px; }
     .sum-row .v { flex: 1; min-width: 0; font-weight: 700; color: var(--fm-strong); overflow-wrap: anywhere; }
