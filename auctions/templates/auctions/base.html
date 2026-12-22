@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
-    <meta name="theme-color" content="#031226" id="fm-theme-color">
+    <meta name="theme-color" content="#161413" id="fm-theme-color">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -44,7 +44,7 @@
                 // The phone's status bar takes the page's own background.
                 var meta = document.getElementById("fm-theme-color");
                 if (meta) meta.content = document.body
-                    ? getComputedStyle(document.body).backgroundColor : (light ? "#eef3f9" : "#031226");
+                    ? getComputedStyle(document.body).backgroundColor : (light ? "#fbe3d8" : "#161413");
                 document.querySelectorAll("[data-fm-theme]").forEach(function (b) {
                     var on = b.getAttribute("data-fm-theme") === p;
                     b.setAttribute("aria-checked", on ? "true" : "false");
@@ -98,18 +98,18 @@
     {% block privacy_notice %}{% if privacy_notice %}
     <div class="fm-privacy-notice noprint" role="status">
         {% if privacy_notice.legal %}
-        <span>📄 Leggi l'<a href="{% url 'privacy' %}">informativa privacy</a> e i <a href="{% url 'terms' %}">termini</a> e conferma che li accetti.</span>
+        <span>Leggi l'<a href="{% url 'privacy' %}">informativa privacy</a> e i <a href="{% url 'terms' %}">termini</a> e conferma che li accetti.</span>
         <a class="fm-btn fm-btn-secondary fm-btn-xs" href="{% url 'legal_reaccept' %}?next={{ request.get_full_path|urlencode }}">Leggi e accetta</a>
         {% endif %}
         {% if privacy_notice.email %}
         {% if privacy_notice.mail_ready %}
-        <span>✉️ Conferma la tua email <b>{{ privacy_notice.email }}</b>: apri il link che ti abbiamo mandato. Finché non lo fai non ricevi avvisi e non puoi recuperare la password.</span>
+        <span>Conferma la tua email <b>{{ privacy_notice.email }}</b>: apri il link che ti abbiamo mandato. Finché non lo fai non ricevi avvisi e non puoi recuperare la password.</span>
         <form method="post" action="{% url 'account_resend' %}">{% csrf_token %}
             <input type="hidden" name="next" value="{{ request.get_full_path }}">
             <button type="submit" class="fm-btn fm-btn-secondary fm-btn-xs">Rimanda il link</button>
         </form>
         {% else %}
-        <span>✉️ La tua email <b>{{ privacy_notice.email }}</b> non è ancora confermata: l'invio email non è attivo su questo sito, il link arriverà quando lo sarà. Intanto l'account funziona.</span>
+        <span>La tua email <b>{{ privacy_notice.email }}</b> non è ancora confermata: l'invio email non è attivo su questo sito, il link arriverà quando lo sarà. Intanto l'account funziona.</span>
         {% endif %}
         {% endif %}
     </div>
@@ -184,7 +184,7 @@
             font-size: clamp(44px, 12vw, 88px); color: var(--fm-primary-light);
             text-transform: uppercase; letter-spacing: .04em; line-height: 1;
             opacity: 0; transform: scale(2.4) rotate(-4deg);
-            text-shadow: 0 0 60px rgba(8,124,240,.55);
+            text-shadow: 0 0 60px rgba(var(--fm-accent-rgb),.55);
         }
         .award-overlay.show .award-stamp { animation: stampIn .30s cubic-bezier(.22,.61,.36,1) forwards; }
         @keyframes stampIn {

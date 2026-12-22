@@ -20,45 +20,6 @@ app through one of their teams — a banner with the way back.
 
 {% block content %}
 <style>
-    /* Il quotidiano sportivo: carta rosa e inchiostro (chiaro), la stessa pagina
-       in negativo (scuro). Un accento solo, l'inchiostro. Il resto della veste
-       (filetti, angoli vivi, caratteri) è in fondo a calcio.css. */
-    :root {
-        --fm-display: "Archivo Stretto", "Barlow Condensed", "Arial Narrow", sans-serif;
-        --fm-sans: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-        --bg-deep: #161413; --panel: #1f1c1b; --panel-2: #282423;
-        --line: rgba(246,216,203,.22);
-        --accent: #f6cdbb; --accent-glow: transparent;
-        --accent-line: rgba(246,205,187,.55); --accent-soft: rgba(246,205,187,.12);
-        --ink: #f7ebe5; --muted: #bdaaa2;
-        --radius: 2px; --radius-sm: 2px;
-        --fm-strong: #fff6f1; --fm-text: #f7ebe5; --fm-text-secondary: #bdaaa2; --fm-text-muted: #a8968f;
-        --fm-bg: #161413; --fm-bg-alt: #1b1817; --fm-surface: #1f1c1b; --fm-surface-2: #282423; --fm-surface-3: #353030;
-        --fm-card: #1f1c1b; --fm-border: rgba(246,216,203,.22); --fm-input-bg: #1b1817; --fm-pop: #1f1c1b;
-        --fm-deep-rgb: 15,13,12; --fm-navy-rgb: 31,28,27; --fm-sky: #f6cdbb; --fm-cyan: #f6cdbb;
-    }
-    /* The console's buttons and partials (fm-btn-primary, market screens) take
-       the app's accent instead of the console's blue. */
-    body.app-mode {
-        --fm-gradient: linear-gradient(var(--accent), var(--accent));
-        --fm-primary: var(--accent);
-        --fm-primary-light: var(--accent);
-        --fm-border-active: var(--accent-line);
-    }
-    body.app-mode .fm-btn-primary { color: var(--fm-on-accent); box-shadow: none; }
-
-    html.light-theme {
-        --bg-deep: #fbe3d8; --panel: #fdeee7; --panel-2: #f6d6c8;
-        --line: rgba(29,18,14,.24);
-        --accent: #1d120e; --accent-glow: transparent;
-        --accent-line: rgba(29,18,14,.5); --accent-soft: rgba(29,18,14,.07);
-        --ink: #1d120e; --muted: #64504a;
-        --fm-strong: #1d120e; --fm-text: #1d120e; --fm-text-secondary: #64504a; --fm-text-muted: #6d5850;
-        --fm-bg: #fbe3d8; --fm-bg-alt: #fdeee7; --fm-surface: #fdeee7; --fm-surface-2: #f6d6c8; --fm-surface-3: #eec6b5;
-        --fm-card: #fdeee7; --fm-border: rgba(29,18,14,.24); --fm-input-bg: #fff8f4; --fm-pop: #fdeee7;
-        --fm-tint-rgb: 29,18,14; --fm-deep-rgb: 246,214,200; --fm-navy-rgb: 253,238,231; --fm-sky: #1d120e; --fm-cyan: #1d120e;
-    }
-
     /* Neutralise base .wrap constraints — the shell owns the whole viewport */
     .wrap.app-wrap { max-width: none; margin: 0; padding: 0; }
 
@@ -117,7 +78,7 @@ app through one of their teams — a banner with the way back.
     .app-bell .dot {
         position: absolute; top: 7px; right: 7px;
         width: 8px; height: 8px; border-radius: 50%;
-        background: var(--fm-red-500); box-shadow: 0 0 8px rgba(239,68,68,0.7);
+        background: var(--fm-red-500); 
     }
 
     /* ---- Main nav — bottom-nav docked edge-to-edge (mobile-first) ------ */

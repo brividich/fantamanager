@@ -21,7 +21,7 @@ Dati da ``services.history.league_history``.
 <!-- season-history:start -->
 <div class="sh-grid">
     <section class="sh-card">
-        <h2>🏆 Albo d'oro</h2>
+        <h2>Albo d'oro</h2>
         {% for s in history.seasons %}
         <div class="sh-season">
             <h3>{{ s.season.name }}{% if s.season.is_current %} <span class="sh-badge">in corso</span>{% endif %}</h3>
@@ -43,7 +43,7 @@ Dati da ``services.history.league_history``.
         {% endfor %}
     </section>
     <section class="sh-card">
-        <h2>📈 Classifica di sempre</h2>
+        <h2>Classifica di sempre</h2>
         {% if history.alltime %}
         <table class="sh-table">
             <thead><tr><th>Squadra</th><th title="Competizioni vinte nelle stagioni concluse">Titoli</th><th>Giornate</th><th>Fantapunti</th><th>Media</th></tr></thead>

@@ -139,7 +139,7 @@
     .ct-btn:active { transform: scale(0.97); }
     .ct-btn.go {
         background: var(--accent, var(--fm-emerald-500));
-        color: #062419;
+        color: var(--fm-on-accent);
         border-color: var(--accent, var(--fm-emerald-500));
         box-shadow: 0 2px 8px -2px rgba(16, 185, 129, 0.4);
     }
@@ -167,7 +167,7 @@
         white-space: nowrap;
         border: 1px solid rgba(var(--fm-tint-rgb), 0.08);
     }
-    .ct-pill.info { background: rgba(59, 130, 246, 0.15); color: var(--fm-blue-400); border-color: rgba(59, 130, 246, 0.3); }
+    .ct-pill.info { background: rgba(var(--fm-accent-rgb), 0.15); color: var(--fm-strong); border-color: rgba(var(--fm-accent-rgb), 0.3); }
     .ct-pill.warn { background: rgba(234, 179, 8, 0.15); color: var(--fm-amber-400); border-color: rgba(234, 179, 8, 0.3); }
     .ct-pill.bad { background: rgba(239, 68, 68, 0.15); color: var(--fm-red-400); border-color: rgba(239, 68, 68, 0.3); }
     .ct-pill.good { background: rgba(16, 185, 129, 0.15); color: var(--fm-emerald-400); border-color: rgba(16, 185, 129, 0.3); }
@@ -197,7 +197,7 @@
        Settings Panel Card & Form
        ========================================================================== */
     .ct-settings-card {
-        background: var(--fm-card, var(--panel-2, #111a2d));
+        background: var(--fm-card, var(--panel-2, var(--fm-surface)));
         border: 1px solid var(--fm-border, var(--line, rgba(var(--fm-tint-rgb), 0.1)));
         border-radius: 14px;
         padding: 22px;
@@ -211,7 +211,7 @@
         position: absolute;
         top: 0; left: 0; right: 0;
         height: 2px;
-        background: linear-gradient(90deg, var(--fm-emerald-500) 0%, var(--fm-cyan-500) 50%, #3b82f6 100%);
+        background: var(--fm-gradient);
         opacity: 0.85;
     }
     .ct-settings-head {
@@ -576,7 +576,7 @@
         border-radius: 12px;
         overflow: hidden;
         border: 1px solid var(--line);
-        background: var(--fm-card, var(--panel-2, #111a2d));
+        background: var(--fm-card, var(--panel-2, var(--fm-surface)));
         padding: 0;
         transition: border-color .15s ease, box-shadow .15s ease;
     }
@@ -700,7 +700,7 @@
         white-space: nowrap;
         flex-shrink: 0;
     }
-    .ct-years.pending { background: rgba(59, 130, 246, 0.15); color: var(--fm-blue-400); border: 1px solid rgba(59, 130, 246, 0.25); }
+    .ct-years.pending { background: rgba(var(--fm-accent-rgb), 0.15); color: var(--fm-strong); border: 1px solid rgba(var(--fm-accent-rgb), 0.25); }
     .ct-years.exp { background: rgba(239, 68, 68, 0.15); color: var(--fm-red-400); border: 1px solid rgba(239, 68, 68, 0.25); }
     .ct-years.last { background: rgba(234, 179, 8, 0.15); color: var(--fm-amber-400); border: 1px solid rgba(234, 179, 8, 0.25); }
 
@@ -793,7 +793,7 @@
        Departures ("Usciti dalla Serie A") Section
        ========================================================================== */
     .ct-departures-card {
-        background: var(--fm-card, var(--panel-2, #111a2d));
+        background: var(--fm-card, var(--panel-2, var(--fm-surface)));
         border: 1px solid var(--fm-border, var(--line, rgba(var(--fm-tint-rgb), 0.1)));
         border-radius: 14px;
         padding: 22px;
@@ -1055,7 +1055,7 @@
        Audit Log Feed ("Registro dadi e contratti")
        ========================================================================== */
     .ct-log-card {
-        background: var(--fm-card, var(--panel-2, #111a2d));
+        background: var(--fm-card, var(--panel-2, var(--fm-surface)));
         border: 1px solid var(--fm-border, var(--line, rgba(var(--fm-tint-rgb), 0.1)));
         border-radius: 14px;
         padding: 20px 22px;
@@ -1189,7 +1189,7 @@
             <li>In <b>Regole e Parametri Contratti</b> controlla le <b>Facce Dado Contratti</b> e, per ogni ruolo,
                 la <b>clausola FM</b> e l'<b>incasso max</b>. Se cambi qualcosa premi <b>Salva impostazioni</b>.</li>
             <li>Apri una squadra in <b>Squadre della Lega</b>: per ogni giocatore <b>da tirare</b> premi <b>Tira</b>.
-                Lascia 🎲 per il dado virtuale, oppure scegli il numero se avete tirato un dado vero.</li>
+                Lascia per il dado virtuale, oppure scegli il numero se avete tirato un dado vero.</li>
             <li>Per correggere un contratto scrivi gli anni accanto al giocatore e premi <b>Imposta</b>.</li>
             {% if current_league.renewals_open %}
             <li>I rinnovi sono aperti: ogni squadra dichiara dall'app quali giocatori scaduti vuole tenere.
@@ -1398,7 +1398,7 @@
                     <form method="post" action="{% url 'admin_contracts_action' %}" data-dice="contract" data-player="{{ p.name }}">
                         {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}">
                         <input type="hidden" name="action" value="roll"><input type="hidden" name="player_id" value="{{ p.id }}">
-                        <select name="manual_face" title="Lascia 🎲 per il dado virtuale o scegli il risultato del dado vero">
+                        <select name="manual_face" title="Lascia per il dado virtuale o scegli il risultato del dado vero">
                             <option value="">🎲</option>{% for f in contract_faces %}<option value="{{ f }}">{{ f }}</option>{% endfor %}
                         </select>
                         <button type="submit" class="ct-btn go">Tira</button>

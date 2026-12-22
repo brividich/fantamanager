@@ -17,10 +17,10 @@
         letter-spacing: .08em;
         padding: 2px 6px;
         border-radius: 4px;
-        background: linear-gradient(135deg, #087cf0, #00d2ff);
-        color: #fff;
+        background: var(--fm-gradient);
+        color: var(--fm-on-accent);
         margin-left: 6px;
-        box-shadow: 0 0 10px rgba(0, 210, 255, .4);
+        box-shadow: 0 0 10px rgba(var(--fm-accent-rgb), .4);
     }
 
     .fm-cmd-trigger {
@@ -41,7 +41,7 @@
     .fm-cmd-trigger:hover {
         border-color: var(--fm-border-active);
         color: var(--fm-strong);
-        background: rgba(8, 124, 240, .12);
+        background: rgba(var(--fm-accent-rgb), .12);
     }
 
     .fm-cmd-trigger .ic {
@@ -76,7 +76,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 16px;
-        background: linear-gradient(135deg, rgba(8, 124, 240, .12) 0%, rgba(var(--fm-navy-rgb),.85) 60%, rgba(var(--fm-navy-rgb),.92) 100%);
+        background: linear-gradient(135deg, rgba(var(--fm-accent-rgb), .12) 0%, rgba(var(--fm-navy-rgb),.85) 60%, rgba(var(--fm-navy-rgb),.92) 100%);
         border: 1px solid var(--fm-border);
         border-radius: var(--fm-radius-md);
         padding: 14px 20px;
@@ -140,8 +140,8 @@
     }
 
     .fm-badge-pill.pill-lead {
-        background: rgba(8, 124, 240, .22);
-        border-color: rgba(30, 165, 255, .5);
+        background: rgba(var(--fm-accent-rgb), .22);
+        border-color: rgba(var(--fm-accent-rgb), .5);
         color: var(--fm-strong);
         font-weight: 800;
     }
@@ -152,15 +152,15 @@
     }
 
     .fm-badge-pill.pill-accent {
-        background: rgba(8, 124, 240, .18);
-        border-color: rgba(30, 165, 255, .4);
+        background: rgba(var(--fm-accent-rgb), .18);
+        border-color: rgba(var(--fm-accent-rgb), .4);
         color: var(--fm-cyan);
         text-decoration: none;
         transition: all .15s;
     }
 
     .fm-badge-pill.pill-accent:hover {
-        background: rgba(8, 124, 240, .32);
+        background: rgba(var(--fm-accent-rgb), .32);
         color: var(--fm-strong);
     }
 
@@ -170,7 +170,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 14px;
-        background: linear-gradient(90deg, rgba(22, 217, 104, .14), rgba(8, 124, 240, .12));
+        background: linear-gradient(90deg, rgba(22, 217, 104, .14), rgba(var(--fm-accent-rgb), .12));
         border: 1px solid rgba(22, 217, 104, .45);
         border-radius: var(--fm-radius-md);
         padding: 10px 18px;
@@ -305,7 +305,7 @@
     }
 
     .hud-badge.cyan {
-        background: rgba(24, 213, 255, .15);
+        background: rgba(var(--fm-accent-rgb), .15);
         color: var(--fm-cyan);
     }
 
@@ -315,7 +315,7 @@
     }
 
     .hud-badge.blue {
-        background: rgba(8, 124, 240, .15);
+        background: rgba(var(--fm-accent-rgb), .15);
         color: var(--fm-primary-light);
     }
 
@@ -453,7 +453,7 @@
         text-transform: uppercase;
         letter-spacing: .08em;
         color: var(--fm-primary-light);
-        background: rgba(8, 124, 240, .14);
+        background: rgba(var(--fm-accent-rgb), .14);
         padding: 2px 7px;
         border-radius: 4px;
     }
@@ -482,12 +482,12 @@
 
     .sport-table td {
         padding: 7px 8px;
-        border-bottom: 1px solid rgba(85, 160, 230, .08);
+        border-bottom: 1px solid rgba(var(--fm-accent-rgb), .08);
         vertical-align: middle;
     }
 
     .sport-table tr:hover td {
-        background: rgba(8, 124, 240, .06);
+        background: rgba(var(--fm-accent-rgb), .06);
     }
 
     .col-rank {
@@ -508,7 +508,7 @@
         width: 26px;
         height: 26px;
         border-radius: 6px;
-        background: rgba(8, 124, 240, .2);
+        background: rgba(var(--fm-accent-rgb), .2);
         color: var(--fm-cyan);
         font-weight: 800;
         font-size: 11px;
@@ -674,7 +674,7 @@
 
     .sport-tool-tile:hover {
         border-color: var(--fm-border-active);
-        background: rgba(8, 124, 240, .12);
+        background: rgba(var(--fm-accent-rgb), .12);
         color: var(--fm-strong);
         transform: translateY(-1px);
     }
@@ -698,7 +698,7 @@
     }
 
     .tool-icon.icon-cyan {
-        background: rgba(24, 213, 255, .14);
+        background: rgba(var(--fm-accent-rgb), .14);
         color: var(--fm-cyan);
     }
 
@@ -708,7 +708,7 @@
     }
 
     .tool-icon.icon-blue {
-        background: rgba(8, 124, 240, .14);
+        background: rgba(var(--fm-accent-rgb), .14);
         color: var(--fm-primary-light);
     }
 
@@ -768,7 +768,7 @@
         gap: 10px;
         padding: 6px 10px;
         background: rgba(var(--fm-deep-rgb),.5);
-        border: 1px solid rgba(85, 160, 230, .10);
+        border: 1px solid rgba(var(--fm-accent-rgb), .10);
         border-radius: var(--fm-radius-sm);
     }
 
@@ -786,20 +786,21 @@
         color: #fff;
     }
 
-    .role-P {
-        background: #f97316;
+    .deal-role.role-P {
+        background: #a84407;
     }
 
-    .role-D {
-        background: var(--fm-green-500);
+    .deal-role.role-D {
+        background: #15803d;
     }
 
-    .role-C {
-        background: #3b82f6;
+    .deal-role.role-C {
+        background: var(--fm-primary);
+        color: var(--fm-on-accent);
     }
 
-    .role-A {
-        background: var(--fm-red-500);
+    .deal-role.role-A {
+        background: #b91c1c;
     }
 
     .deal-player {
@@ -943,7 +944,7 @@
         background: rgba(var(--fm-deep-rgb),.5);
         padding: 6px 10px;
         border-radius: var(--fm-radius-sm);
-        border: 1px solid rgba(85, 160, 230, .1);
+        border: 1px solid rgba(var(--fm-accent-rgb), .1);
     }
 
     .hub-metric {
@@ -984,7 +985,7 @@
     }
 
     .fm-hub-card.is-create-slot {
-        border: 1px dashed rgba(85, 160, 230, .35);
+        border: 1px dashed rgba(var(--fm-accent-rgb), .35);
         background: rgba(var(--fm-navy-rgb),.3);
         text-decoration: none;
         align-items: center;
@@ -995,7 +996,7 @@
 
     .fm-hub-card.is-create-slot:hover {
         border-color: var(--fm-primary-light);
-        background: rgba(8, 124, 240, .08);
+        background: rgba(var(--fm-accent-rgb), .08);
     }
 
     .create-slot-inner {
@@ -1009,7 +1010,7 @@
         width: 36px;
         height: 36px;
         border-radius: 50%;
-        background: rgba(8, 124, 240, .18);
+        background: rgba(var(--fm-accent-rgb), .18);
         color: var(--fm-primary-light);
         display: flex;
         align-items: center;
@@ -1124,16 +1125,16 @@
     }
 
     .fm-league-tab-btn:hover {
-        background: rgba(8, 124, 240, .14);
+        background: rgba(var(--fm-accent-rgb), .14);
         color: var(--fm-strong);
-        border-color: rgba(8, 124, 240, .4);
+        border-color: rgba(var(--fm-accent-rgb), .4);
     }
 
     .fm-league-tab-btn.is-active {
-        background: linear-gradient(135deg, rgba(8, 124, 240, .3) 0%, rgba(var(--fm-navy-rgb),.9) 100%);
+        background: linear-gradient(135deg, rgba(var(--fm-accent-rgb), .3) 0%, rgba(var(--fm-navy-rgb),.9) 100%);
         border-color: var(--fm-primary);
         color: var(--fm-strong);
-        box-shadow: 0 0 12px rgba(8, 124, 240, .25);
+        box-shadow: 0 0 12px rgba(var(--fm-accent-rgb), .25);
     }
 
     .fm-league-tab-btn .tab-badge {
@@ -1146,7 +1147,7 @@
 
     .fm-league-tab-btn.is-active .tab-badge {
         background: var(--fm-primary);
-        color: #fff;
+        color: var(--fm-on-accent);
     }
 
     /* Tab content panes */
@@ -1195,14 +1196,14 @@
     }
 
     .fm-team-chip:hover {
-        border-color: rgba(8, 124, 240, .5);
+        border-color: rgba(var(--fm-accent-rgb), .5);
         background: rgba(var(--fm-navy-rgb),.85);
     }
 
     .fm-team-chip.is-selected {
         border-color: var(--fm-primary);
-        background: linear-gradient(135deg, rgba(8, 124, 240, .2) 0%, rgba(var(--fm-navy-rgb),.9) 100%);
-        box-shadow: 0 0 12px rgba(8, 124, 240, .3);
+        background: linear-gradient(135deg, rgba(var(--fm-accent-rgb), .2) 0%, rgba(var(--fm-navy-rgb),.9) 100%);
+        box-shadow: 0 0 12px rgba(var(--fm-accent-rgb), .3);
     }
 
     .fm-chip-top {
@@ -1215,13 +1216,13 @@
         width: 32px;
         height: 32px;
         border-radius: 8px;
-        background: linear-gradient(135deg, #0284c7, #0369a1);
+        background: var(--fm-gradient);
         display: flex;
         align-items: center;
         justify-content: center;
         font-weight: 800;
         font-size: 13px;
-        color: #fff;
+        color: var(--fm-on-accent);
         flex-shrink: 0;
         overflow: hidden;
     }
@@ -1305,13 +1306,13 @@
         width: 48px;
         height: 48px;
         border-radius: 12px;
-        background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        background: var(--fm-gradient);
         display: flex;
         align-items: center;
         justify-content: center;
         font-weight: 800;
         font-size: 18px;
-        color: #fff;
+        color: var(--fm-on-accent);
         overflow: hidden;
     }
 
@@ -1399,7 +1400,7 @@
     }
 
     .fm-dept-badge.role-C {
-        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        background: var(--fm-gradient);
     }
 
     .fm-dept-badge.role-A {
@@ -1458,8 +1459,8 @@
     }
 
     .fm-player-item:hover {
-        background: rgba(8, 124, 240, .1);
-        border-color: rgba(8, 124, 240, .25);
+        background: rgba(var(--fm-accent-rgb), .1);
+        border-color: rgba(var(--fm-accent-rgb), .25);
     }
 
     .fm-player-left {
@@ -1493,7 +1494,7 @@
     }
 
     .fm-role-tag.role-C {
-        background: #2563eb;
+        background: var(--fm-primary-light);
     }
 
     .fm-role-tag.role-A {
@@ -1594,8 +1595,8 @@
     }
 
     .fm-empty-slot-box:hover {
-        border-color: rgba(8, 124, 240, .4);
-        background: rgba(8, 124, 240, .05);
+        border-color: rgba(var(--fm-accent-rgb), .4);
+        background: rgba(var(--fm-accent-rgb), .05);
         color: var(--fm-primary-light);
     }
 
@@ -1787,7 +1788,7 @@
     .fm-form-select:focus {
         border-color: var(--fm-primary);
         outline: none;
-        box-shadow: 0 0 8px rgba(8, 124, 240, .3);
+        box-shadow: 0 0 8px rgba(var(--fm-accent-rgb), .3);
     }
 
     /* Command Palette Modal (Cmd+K) */
@@ -1903,7 +1904,7 @@
     }
 
     .cmd-item:hover {
-        background: rgba(8, 124, 240, .18);
+        background: rgba(var(--fm-accent-rgb), .18);
         color: var(--fm-strong);
     }
 

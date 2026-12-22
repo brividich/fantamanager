@@ -163,8 +163,6 @@ html.light-theme { --fc-grass: #3b8550; --fc-chalk: rgba(255,255,255,.85); }
 .fz-picking.is-slot.no-one .fz-none { display: block; }
 .fz-savebar { position: sticky; bottom: 0; z-index: 40; display: flex; align-items: center; gap: 14px; padding: 10px 0; background: var(--fm-bg); border-top: 2px solid var(--fm-strong); }
 .fz-savebar p { flex: 1; min-width: 0; margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.3; }
-/* ``hidden`` su html e body insieme fa scorrere il body e ferma ogni ``sticky``. */
-body.app-mode, body:has(.fz-savebar) { overflow-x: clip; }
 .fz-savebar.is-dirty p { color: var(--fm-strong); font-weight: 600; }
 .fz-savebar .fc-go { flex: none; }
 @media (max-width: 999px) {
@@ -190,33 +188,141 @@ body.app-mode, body:has(.fz-savebar) { overflow-x: clip; }
     .app-main.fit:has(.fz-grid) .howto { margin: 0; }
 }
 
-/* ═══════════ La veste dell'app ═══════════════════════════════════════
-   Vale per tutte le pagine dell'app, anche quelle non ridisegnate: angoli
-   vivi, niente ombre né maiuscole spaziate, sezioni divise da filetti. */
-body.app-mode { background: var(--fm-bg); }
-body.app-mode::before, body.app-mode::after, body.app-mode > .role-edge { display: none; }
-body.app-mode .app-main * { letter-spacing: 0 !important; text-transform: none !important; }
-body.app-mode .app-main :is(div, section, article, details, summary, form, label, a, button, input, select, textarea, table) { border-radius: 2px !important; }
-body.app-mode .app-main :is(div, section, article, details, a) { box-shadow: none !important; }
-body.app-mode .app-main .a-card { background: none; border: 0; border-top: 2px solid var(--fm-strong); padding: 10px 0 0; }
-body.app-mode .app-main .a-label { font: 800 23px/1.1 var(--display); color: var(--fm-strong); }
-body.app-mode .app-main .a-label > .ic, body.app-mode .app-main .a-label > span > .ic { display: none; }
-body.app-mode .app-main .a-cta { background: none !important; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; }
-body.app-mode .app-main .a-cta > .ic { display: none; }
-body.app-mode .app-main .howto { background: none; border: 0; margin-bottom: 12px; overflow: visible; }
-body.app-mode .app-main .howto > summary { display: inline-flex; gap: 6px; padding: 8px 0; font-size: 14.5px; font-weight: 500; color: var(--fm-strong); text-decoration: underline; text-underline-offset: 3px; }
-body.app-mode .app-main .howto > summary > .ic { display: none; }
-body.app-mode .app-main .howto > summary .chev { margin: 0; font-size: 10px; }
-body.app-mode .app-main .howto-body { padding: 4px 0 12px; font-size: 15px; max-width: 70ch; }
-body.app-mode .app-main .howto-body .tip .ic { display: none; }
-body.app-mode .app-main .a-seg { display: flex; gap: 22px; width: 100%; padding: 0; background: none; border: 0; border-bottom: 1px solid var(--line); }
-body.app-mode .app-main .a-seg button { flex: none; height: auto; min-height: 44px; padding: 8px 0 6px; background: none; box-shadow: none; border-bottom: 3px solid transparent; color: var(--muted); font-size: 16px; font-weight: 600; }
-body.app-mode .app-main .a-seg button.on { color: var(--fm-strong); border-color: var(--fm-strong); font-weight: 800; }
-body.app-mode .app-main .a-seg button .n { background: none; color: inherit; padding: 0; min-width: 0; font-weight: 400; }
-body.app-mode .app-main .slot-strip { gap: 0; }
-body.app-mode .app-main .slot-cell { background: none; border: 0; border-right: 1px solid var(--line); }
-body.app-mode .app-main .slot-cell:last-child { border-right: 0; }
-body.app-mode .app-main .slot-cell b { font-size: 20px; }
-body.app-mode .app-main .slot-lbl { font-size: 13px; font-weight: 400; }
-body.app-mode .tab-head h1 { font: 800 clamp(34px, 4.4vw, 52px)/1 var(--display); color: var(--fm-strong); }
-body.app-mode .tab-head p { font-size: 15px; font-weight: 400; }
+/* ═══════════ La veste di console e app ═════════════════════════════════════
+   Vale per tutte le pagine, anche quelle non ridisegnate, tranne il
+   maxischermo (role-tv): angoli vivi, niente ombre né maiuscole spaziate, sezioni divise da filetti. */
+body:not(.role-tv) .wrap * { letter-spacing: 0 !important; text-transform: none !important; }
+body:not(.role-tv) .wrap :is(div, section, article, details, summary, form, label, a, button, select, textarea, table, nav, ul, ol, li, code, input:not([type=radio])) { border-radius: 2px !important; }
+body:not(.role-tv) .wrap :is([class*=badge], [class*=pill], [class*=chip], [class*=tag], .cnt) { border-radius: 2px !important; }
+body:not(.role-tv) .wrap :is(div, section, article, details, a, button) { box-shadow: none !important; }
+body:not(.role-tv) .wrap :is(.a-card, .fm-card, .panel, .panel-header) { background: none; border: 0; border-top: 2px solid var(--fm-strong); padding: 10px 0 0; }
+body:not(.role-tv) .wrap .a-label { font: 800 23px/1.1 var(--display); color: var(--fm-strong); }
+body:not(.role-tv) .wrap .a-label > .ic, body:not(.role-tv) .wrap .a-label > span > .ic { display: none; }
+body:not(.role-tv) .wrap .a-cta { background: none !important; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; }
+body:not(.role-tv) .wrap .a-cta > .ic { display: none; }
+body:not(.role-tv) .wrap .howto { background: none; border: 0; margin-bottom: 12px; overflow: visible; }
+body:not(.role-tv) .wrap .howto > summary { display: inline-flex; gap: 6px; padding: 8px 0; font-size: 14.5px; font-weight: 500; color: var(--fm-strong); text-decoration: underline; text-underline-offset: 3px; }
+body:not(.role-tv) .wrap .howto > summary > .ic { display: none; }
+body:not(.role-tv) .wrap .howto > summary .chev { margin: 0; font-size: 10px; }
+body:not(.role-tv) .wrap .howto-body { padding: 4px 0 12px; font-size: 15px; max-width: 70ch; }
+body:not(.role-tv) .wrap .howto-body .tip .ic { display: none; }
+body:not(.role-tv) .wrap .a-seg { display: flex; gap: 22px; width: 100%; padding: 0; background: none; border: 0; border-bottom: 1px solid var(--line); }
+body:not(.role-tv) .wrap .a-seg button { flex: none; height: auto; min-height: 44px; padding: 8px 0 6px; background: none; box-shadow: none; border-bottom: 3px solid transparent; color: var(--muted); font-size: 16px; font-weight: 600; }
+body:not(.role-tv) .wrap .a-seg button.on { color: var(--fm-strong); border-color: var(--fm-strong); font-weight: 800; }
+body:not(.role-tv) .wrap .a-seg button .n { background: none; color: inherit; padding: 0; min-width: 0; font-weight: 400; }
+body:not(.role-tv) .wrap .slot-strip { gap: 0; }
+body:not(.role-tv) .wrap .slot-cell { background: none; border: 0; border-right: 1px solid var(--line); }
+body:not(.role-tv) .wrap .slot-cell:last-child { border-right: 0; }
+body:not(.role-tv) .wrap .slot-cell b { font-size: 20px; }
+body:not(.role-tv) .wrap .slot-lbl { font-size: 13px; font-weight: 400; }
+.tab-head h1 { font: 800 clamp(34px, 4.4vw, 52px)/1 var(--display); color: var(--fm-strong); }
+.tab-head p { font-size: 15px; font-weight: 400; }
+
+/* ---- Testata della console ------------------------------------------- */
+.fm-topbar { background: none; border: 0; padding: 2px 0 8px; margin: 0; gap: 14px; }
+.fm-topbar .brand { display: none; }
+.fm-topbar-title { display: flex; align-items: baseline; gap: 14px; padding: 0; border: 0; min-width: 0; }
+.fm-topbar-title .t { order: 2; font: 400 15px/1.2 var(--fm-sans); color: var(--fm-text-secondary); white-space: nowrap; }
+.fm-topbar-title .s { font: 900 32px/1.1 var(--fm-display); color: var(--fm-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+.fm-user { padding-left: 0; border: 0; }
+.fm-avatar { display: none; }
+.fm-nav { background: none; border: 0; border-top: 2px solid var(--fm-strong); border-bottom: 1px solid var(--fm-border); padding: 0; margin-bottom: 20px; gap: 20px; }
+.fm-nav-link { padding: 0; height: 42px; font-size: 15px; font-weight: 600; border: 0; border-bottom: 3px solid transparent; }
+.fm-nav > .fm-nav-link > .ic, .fm-nav-more > summary > .ic:first-child { display: none; }
+.fm-nav-link:hover { background: none; }
+.fm-nav-link.is-active { background: none; box-shadow: none; color: var(--fm-strong); font-weight: 800; border-color: var(--fm-strong); }
+.fm-nav-cta { margin: 0; height: 32px; background: var(--accent); color: var(--fm-on-accent); border: 0; }
+.fm-nav-more-body .fm-nav-link { padding: 0 10px; height: 38px; }
+.fm-view-switch { border: 0; padding: 0; gap: 14px; background: none; }
+.fm-view-switch > *, .fm-view-switch a { padding: 0; font-size: 14px; color: var(--fm-text-secondary); }
+.fm-view-switch .on { background: none; color: var(--fm-strong); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.fm-view-switch .on .l { display: inline !important; }
+.fm-view-switch .ic { display: none; }
+.fm-view-switch a:hover { background: none; text-decoration: underline; }
+.fm-subnav { width: 100%; padding: 0; gap: 22px; border: 0; border-bottom: 1px solid var(--fm-border); background: none; }
+.fm-subnav a { height: 42px; padding: 0; font-size: 16px; font-weight: 600; border-bottom: 3px solid transparent; }
+.fm-subnav a .ic { display: none; }
+.fm-subnav a:hover { background: none; }
+.fm-subnav a.on { background: none; box-shadow: none; font-weight: 800; border-color: var(--fm-strong); }
+@media (max-width: 760px) {
+    .fm-topbar { padding: 6px 10px; }
+    .fm-topbar-title { display: block; }
+    .fm-topbar-title .s { font-size: 23px; max-width: none; }
+    .fm-topbar-title .t { font-size: 12.5px; }
+    .fm-nav { gap: 0; border-top: 0; }
+    .fm-nav > .fm-nav-link { height: auto; border-bottom: 1px solid var(--fm-border); }
+    .fm-menu-btn { border: 0; background: none; }
+}
+
+/* ---- Pagine della console -------------------------------------------- */
+body.role-admin .wrap h1 { font: 800 clamp(32px, 3.6vw, 46px)/1.02 var(--display); color: var(--fm-strong); }
+body.role-admin .wrap :is(.panel, .fm-card) > h2, body.role-admin .wrap .fm-section-title { font: 800 23px/1.1 var(--display); color: var(--fm-strong); }
+body.role-admin .wrap label { font-size: 13.5px; font-weight: 600; color: var(--fm-text-secondary); }
+body.role-admin .wrap th { font-size: 13px; font-weight: 500; color: var(--fm-text-secondary); border-bottom-color: var(--fm-strong); }
+body.role-admin .wrap td { border-bottom-color: var(--fm-border); }
+
+/* ---- Schede: una riga di testo, la scelta sottolineata ----------------- */
+body:not(.role-tv) .wrap :is(.gv-tabs, .fb-tabs, .cf-tabs, .mk-switch, .rm-seg, .auth-tabs, .super-tabs, .fm-league-tabs-bar, .fix-team-tabs) { display: flex; justify-content: flex-start; gap: 24px; width: 100%; padding: 0; overflow-x: auto; scrollbar-width: none; background: none !important; border: 0; border-bottom: 1px solid var(--fm-border); }
+body:not(.role-tv) .wrap :is(.gv-tabs, .fb-tabs, .cf-tabs, .mk-switch, .rm-seg, .auth-tabs, .super-tabs, .fm-league-tabs-bar, .fix-team-tabs) > :is(a, button) { flex: none; flex-direction: row; width: auto; height: auto; min-height: 44px; padding: 8px 0 6px; font: 600 16px/1.15 var(--sans); color: var(--fm-text-secondary); background: none !important; border: 0; border-bottom: 3px solid transparent; }
+body:not(.role-tv) .wrap :is(.gv-tabs, .fb-tabs, .cf-tabs, .mk-switch, .rm-seg, .auth-tabs, .super-tabs, .fm-league-tabs-bar, .fix-team-tabs) > :is(.on, .active, .is-active, [aria-current=page], [aria-selected=true], [aria-pressed=true]) { color: var(--fm-strong); font-weight: 800; border-bottom-color: var(--fm-strong); }
+body:not(.role-tv) .wrap :is(.gv-tabs, .fb-tabs, .cf-tabs, .mk-switch, .rm-seg, .auth-tabs, .super-tabs, .fm-league-tabs-bar, .fix-team-tabs) > * > .ic { display: none; }
+body:not(.role-tv) .wrap :is(.gv-tabs, .fb-tabs, .cf-tabs, .mk-switch, .rm-seg, .auth-tabs, .super-tabs, .fm-league-tabs-bar, .fix-team-tabs) :is(.n, .cnt, .tab-badge) { background: none; border: 0; padding: 0; font: 400 14px/1 var(--sans); color: var(--fm-text-secondary); }
+
+/* ---- Niente icone nei quadratini, bordi colorati o pastiglie ----------- */
+body:not(.role-tv) .wrap :is(.mk-type-ic, .tool-icon, .ct-head-icon, .ct-label-icon, .ct-settings-icon-badge, .cwz-kind-icon, .hp-door-icon, .at-icon, .create-slot-icon, .empty-icon, .ic-big, .sport-team-avatar) { display: none; }
+body:not(.role-tv) .wrap :is(.fm-section-title, h1, h2, .mk-card-t, .sport-card-title) > .ic, body:not(.role-tv) .wrap .fm-section-title .sep { display: none; }
+body:not(.role-tv) .wrap :is(.mk-type, .mk-live-item, .hud-tile, .sport-tool-tile, .fm-hub-card, .fm-sport-card, .mk-kpi, .ct-settings-card)::before { display: none; }
+body:not(.role-tv) .wrap :is(.fm-badge-pill, .hud-badge, .sport-card-tag, .tag, .kicker, .tm-twin) { background: none; border: 0; padding: 0; box-shadow: none; font-size: 13.5px; font-weight: 600; }
+body:not(.role-tv) .wrap .fm-badge-pill .ic { display: none; }
+body:not(.role-tv) .wrap .kicker::before { display: none; }
+
+/* ---- Lega (dashboard) -------------------------------------------------- */
+body:not(.role-tv) .wrap .fm-sport-header-bar { background: none; border: 0; padding: 0; }
+body:not(.role-tv) .wrap .fm-sport-header-bar::before, body:not(.role-tv) .wrap .fm-sport-header-bar::after { display: none; }
+body:not(.role-tv) .wrap .fm-sport-badge-row { gap: 16px; color: var(--fm-text-secondary); }
+body:not(.role-tv) .wrap .fm-sport-card { background: none; border: 0; border-top: 2px solid var(--fm-strong); padding: 10px 0 0; }
+body:not(.role-tv) .wrap .sport-card-title { font: 800 23px/1.1 var(--display); }
+body:not(.role-tv) .wrap .fm-telemetry-hud { gap: 0; border-top: 2px solid var(--fm-strong); border-bottom: 1px solid var(--fm-border); }
+body:not(.role-tv) .wrap .hud-tile { background: none; border: 0; border-right: 1px solid var(--fm-border); }
+body:not(.role-tv) .wrap .hud-tile:last-child { border-right: 0; }
+
+/* ---- Mercato ----------------------------------------------------------- */
+body:not(.role-tv) .wrap .mk { --c: var(--fm-strong); --c-soft: rgba(var(--fm-tint-rgb), .06); --c-line: var(--fm-border-active); }
+body:not(.role-tv) .wrap :is(.mk-type, .mk-live-item) { background: none; border: 0; border-top: 2px solid var(--fm-strong); padding: 10px 0 14px; transform: none; }
+body:not(.role-tv) .wrap .mk-links { background: none; border: 0; border-top: 1px solid var(--fm-border); padding: 12px 0; gap: 8px 20px; }
+body:not(.role-tv) .wrap .mk-link { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+body:not(.role-tv) .wrap .mk-link .ic { display: none; }
+
+/* ---- Elenchi: righe col filetto, non riquadri ------------------------- */
+body:not(.role-tv) .wrap .fb-list { gap: 0; border-top: 1px solid var(--fm-strong); }
+body:not(.role-tv) .wrap .fb-row { background: none; border: 0; border-bottom: 1px solid var(--fm-border); padding: 9px 0; }
+body:not(.role-tv) .wrap .ti-row { background: none; border: 0; border-bottom: 1px solid var(--fm-border); padding-left: 0; padding-right: 0; }
+body:not(.role-tv) .wrap .fb-stat { background: none; border: 0; padding: 0 14px 0 0; }
+
+body:not(.role-tv) .wrap .cf-tabs { margin-bottom: 20px; }
+body:not(.role-tv) .wrap .lg-stats { gap: 0; border-top: 1px solid var(--fm-border); border-bottom: 1px solid var(--fm-border); }
+body:not(.role-tv) .wrap .lg-stats > * { background: none; border: 0; }
+body:not(.role-tv) .wrap .lg-check > li { background: none; padding-left: 0; }
+body:not(.role-tv) .wrap .super-header { background: none; border: 0; padding: 0; }
+body:not(.role-tv) .wrap .super-tab-link { border-color: transparent; }
+
+body:not(.role-tv) .wrap .sport-tools-grid { gap: 0 24px; }
+body:not(.role-tv) .wrap .sport-tool-tile { background: none; border: 0; border-bottom: 1px solid var(--fm-border); padding: 10px 0; }
+body:not(.role-tv) .wrap :is(.fm-sport-live-strip, .hp-live-banner) { background: none; border: 0; border-top: 2px solid var(--fm-strong); padding: 12px 0; }
+body:not(.role-tv) .wrap :is(.live-pulse-badge, .hp-live-badge) { background: none; border: 0; padding: 0; }
+body:not(.role-tv) .wrap :is(.pulse-dot, .hp-pulse-green, .hp-live-pulse) { box-shadow: none; animation: none; }
+
+/* ---- Portale ----------------------------------------------------------- */
+body:not(.role-tv) .wrap :is(.hp-door-card, .hp-footbar, .hp-login-box) { background: none; border: 0; border-top: 2px solid var(--fm-strong); padding: 14px 0; }
+body:not(.role-tv) .wrap .hp-door-card::before, body:not(.role-tv) .wrap .hp-door-card::after, body:not(.role-tv) .wrap .hp-door-icon { display: none; }
+body:not(.role-tv) .wrap .hp-door-badge { background: none; border: 0; padding: 0; color: var(--fm-text-secondary); }
+
+@media (min-width: 1101px) {
+    /* La testata sta su una riga: è il nome a stringersi, non i comandi. */
+    .fm-topbar { flex-wrap: nowrap; }
+    .fm-topbar-title { flex: 0 1 auto; }
+    .fm-topbar-meta { flex: none; flex-wrap: nowrap; }
+    .fm-topbar .fm-field > .k { display: none; }
+    .fm-topbar .fm-field select { max-width: 210px; }
+}
+.fm-cmd-trigger { height: 36px; }

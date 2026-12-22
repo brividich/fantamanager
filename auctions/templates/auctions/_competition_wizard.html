@@ -15,8 +15,8 @@ Apertura dalla pagina: openCompWizard() / closeCompWizard().
 <style>
     .cwz-overlay {
         --cwz-accent: var(--accent, var(--fm-primary-light, var(--fm-emerald-500)));
-        --cwz-accent-glow: var(--accent-glow, rgba(19,181,255,.3));
-        --cwz-accent-line: var(--accent-line, var(--fm-border-active, rgba(19,181,255,.4)));
+        --cwz-accent-glow: var(--accent-glow, rgba(var(--fm-accent-rgb),.3));
+        --cwz-accent-line: var(--accent-line, var(--fm-border-active, rgba(var(--fm-accent-rgb),.4)));
         --cwz-ink-soft: var(--ink-soft, var(--fm-text-secondary, var(--fm-text-secondary)));
     }
     /* Le pagine danno alle label maiuscolo e grassetto: qui no. */
@@ -350,14 +350,14 @@ Apertura dalla pagina: openCompWizard() / closeCompWizard().
                     
                     <div style="font-size:11px;font-weight:700;color:var(--muted);margin-top:8px;">Suggerimenti rapidi:</div>
                     <div class="cwz-chips">
-                        <span class="cwz-chip" onclick="selectCompPreset('🏆 Campionato Serie A')">🏆 Campionato Serie A</span>
-                        <span class="cwz-chip" onclick="selectCompPreset('🏎️ Gran Premio Formula 1')">🏎️ Gran Premio Formula 1</span>
-                        <span class="cwz-chip" onclick="selectCompPreset('💀 Survival Cup (L\'Uomo Morto)')">💀 Survival Cup</span>
-                        <span class="cwz-chip" onclick="selectCompPreset('🌐 Champions League Svizzera')">🌐 Champions Svizzera</span>
-                        <span class="cwz-chip" onclick="selectCompPreset('🎾 Coppa Fanta-Davis')">🎾 Coppa Fanta-Davis</span>
-                        <span class="cwz-chip" onclick="selectCompPreset('🏅 Champions Cup a Gironi')">🏅 Champions Cup</span>
-                        <span class="cwz-chip" onclick="selectCompPreset('🥊 Coppa di Lega')">🥊 Coppa di Lega</span>
-                        <span class="cwz-chip" onclick="selectCompPreset('🛡️ Supercoppa FantaManager')">🛡️ Supercoppa</span>
+                        <span class="cwz-chip" onclick="selectCompPreset('Campionato Serie A')">Campionato Serie A</span>
+                        <span class="cwz-chip" onclick="selectCompPreset('Gran Premio Formula 1')">Gran Premio Formula 1</span>
+                        <span class="cwz-chip" onclick="selectCompPreset('Survival Cup (L\'Uomo Morto)')">Survival Cup</span>
+                        <span class="cwz-chip" onclick="selectCompPreset('Champions League Svizzera')">Champions Svizzera</span>
+                        <span class="cwz-chip" onclick="selectCompPreset('Coppa Fanta-Davis')">Coppa Fanta-Davis</span>
+                        <span class="cwz-chip" onclick="selectCompPreset('Champions Cup a Gironi')">Champions Cup</span>
+                        <span class="cwz-chip" onclick="selectCompPreset('Coppa di Lega')">Coppa di Lega</span>
+                        <span class="cwz-chip" onclick="selectCompPreset('Supercoppa FantaManager')">Supercoppa</span>
                         <span class="cwz-chip" onclick="selectCompPreset('⚔️ Battle Royale Cup')">⚔️ Battle Royale</span>
                     </div>
                 </div>
@@ -607,17 +607,17 @@ Apertura dalla pagina: openCompWizard() / closeCompWizard().
         const noticeEl = document.getElementById("cwz-step4-format-notice");
         if (noticeEl) {
             if (kind === 'FORMULA_1') {
-                noticeEl.innerHTML = "🏎️ <b>Formula 1:</b> Ad ogni giornata i primi 10 fantavoti ricevono punti GP ufficiali (25, 18, 15, 12, 10, 8, 6, 4, 2, 1). Non servono fasce gol per la classifica mondiale!";
+                noticeEl.innerHTML = "<b>Formula 1:</b> Ad ogni giornata i primi 10 fantavoti ricevono punti GP ufficiali (25, 18, 15, 12, 10, 8, 6, 4, 2, 1). Non servono fasce gol per la classifica mondiale!";
             } else if (kind === 'SURVIVAL') {
-                noticeEl.innerHTML = "💀 <b>Survival Cup:</b> A ogni turno l'ultima squadra in graduatoria viene eliminata senza pietà fino alla finale. La classifica premia i superstiti.";
+                noticeEl.innerHTML = "<b>Survival Cup:</b> A ogni turno l'ultima squadra in graduatoria viene eliminata senza pietà fino alla finale. La classifica premia i superstiti.";
             } else if (kind === 'SWISS_LEAGUE') {
-                noticeEl.innerHTML = "🌐 <b>Girone Svizzero:</b> Si applicano i punti vittoria/pareggio qui sotto e le soglie gol della lega. Le prime 8 vanno agli Ottavi, dal 9° al 24° posto ai Play-off.";
+                noticeEl.innerHTML = "<b>Girone Svizzero:</b> Si applicano i punti vittoria/pareggio qui sotto e le soglie gol della lega. Le prime 8 vanno agli Ottavi, dal 9° al 24° posto ai Play-off.";
             } else if (kind === 'FANTA_DAVIS') {
-                noticeEl.innerHTML = "🎾 <b>Fanta-Davis:</b> Le partite tra le coppie sommano le prestazioni dei singoli componenti per determinare la squadra vincitrice.";
+                noticeEl.innerHTML = "<b>Fanta-Davis:</b> Le partite tra le coppie sommano le prestazioni dei singoli componenti per determinare la squadra vincitrice.";
             } else if (kind === 'TOTAL_POINTS') {
-                noticeEl.innerHTML = "🎯 <b>Somma Punti:</b> Classifica aritmetica pura determinata dalla somma di tutti i voti stagionali senza scontri diretti.";
+                noticeEl.innerHTML = "<b>Somma Punti:</b> Classifica aritmetica pura determinata dalla somma di tutti i voti stagionali senza scontri diretti.";
             } else {
-                noticeEl.innerHTML = "🏆 <b>Scontri Diretti 1vs1:</b> Configura i punti per vittoria (3), pareggio (1), sconfitta (0) e il bonus fattore campo; le soglie gol sono quelle della lega.";
+                noticeEl.innerHTML = "<b>Scontri Diretti 1vs1:</b> Configura i punti per vittoria (3), pareggio (1), sconfitta (0) e il bonus fattore campo; le soglie gol sono quelle della lega.";
             }
         }
 

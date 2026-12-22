@@ -40,7 +40,7 @@
         content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--fm-amber-500);
     }
     .status-resolved {
-        background: rgba(59, 130, 246, 0.15); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.35);
+        background: rgba(var(--fm-accent-rgb), 0.15); color: var(--fm-primary-light); border: 1px solid rgba(var(--fm-accent-rgb), 0.35);
     }
     @keyframes pulse-dot {
         0%, 100% { opacity: 1; transform: scale(1); }
@@ -208,7 +208,7 @@
     .role-chip.on { background: var(--accent); color: var(--fm-on-accent); border-color: var(--accent); }
     .role-chip.r-P.on { background: var(--fm-amber-500); border-color: var(--fm-amber-500); color: #000; }
     .role-chip.r-D.on { background: var(--fm-emerald-500); border-color: var(--fm-emerald-500); color: #000; }
-    .role-chip.r-C.on { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+    .role-chip.r-C.on { background: var(--fm-primary-light); border-color: var(--fm-primary-light); color: var(--fm-on-accent); }
     .role-chip.r-A.on { background: var(--fm-red-500); border-color: var(--fm-red-500); color: #fff; }
 
     /* Free agents list */
@@ -232,7 +232,7 @@
         transition: opacity .12s ease; touch-action: manipulation;
     }
     .fa-offer-btn:hover { opacity: .9; }
-    .fa-offer-btn.modify { background: rgba(59, 130, 246, 0.2); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.4); }
+    .fa-offer-btn.modify { background: rgba(var(--fm-accent-rgb), 0.2); color: var(--fm-primary-light); border: 1px solid rgba(var(--fm-accent-rgb), 0.4); }
 
     /* Bids list */
     .bids-card { margin-bottom: 14px; }
@@ -324,15 +324,15 @@
         {% if is_renewals %}
         I rinnovi dei contratti scaduti, in due fasi.
         <ol>
-            <li>In <b>📜 I Miei Rinnovi &amp; Dadi</b> spunta i giocatori da rinnovare e tocca <b>Conferma Dichiarazione Rinnovi</b>: quelli non spuntati vengono svincolati subito.</li>
-            <li>Per ogni giocatore dichiarato tocca <b>🎲 Tira Dado Rinnovo</b>: verde rinnova, rossa svincola.</li>
-            <li>Per i nuovi acquisti senza durata tocca <b>🎲 Tira Dado</b> per assegnare gli anni di contratto.</li>
-            <li><b>👥 Quadro Lega (Rinnovi)</b> mostra i contratti scaduti di tutte le squadre.</li>
+            <li>In <b>I Miei Rinnovi &amp; Dadi</b> spunta i giocatori da rinnovare e tocca <b>Conferma Dichiarazione Rinnovi</b>: quelli non spuntati vengono svincolati subito.</li>
+            <li>Per ogni giocatore dichiarato tocca <b>Tira Dado Rinnovo</b>: verde rinnova, rossa svincola.</li>
+            <li>Per i nuovi acquisti senza durata tocca <b>Tira Dado</b> per assegnare gli anni di contratto.</li>
+            <li><b>Quadro Lega (Rinnovi)</b> mostra i contratti scaduti di tutte le squadre.</li>
         </ol>
         {% elif market_session.status == "resolved" and is_buste or market_session.status == "resolved" and is_waiver_wire %}
         La sessione è conclusa: qui trovi com'è andata.
         <ol>
-            <li>In <b>{% if is_waiver_wire %}🏆 Esito del Draft{% else %}🏆 Esito Spoglio &amp; Verbale{% endif %}</b> vedi i giocatori che hai preso, quelli persi e tutte le assegnazioni della lega.</li>
+            <li>In <b>{% if is_waiver_wire %}Esito del Draft{% else %}Esito Spoglio &amp; Verbale{% endif %}</b> vedi i giocatori che hai preso, quelli persi e tutte le assegnazioni della lega.</li>
             {% if is_buste %}<li><b>Le mie Buste</b> mostra le offerte che avevi consegnato.</li>{% endif %}
         </ol>
         {% elif not market_open %}
@@ -344,20 +344,20 @@
         {% elif is_free_agency %}
         Mercato libero: compri subito dal listone, chi conferma per primo prende il giocatore.
         <ol>
-            <li>In <b>Svincolati &amp; Acquisti</b> cerca il giocatore e tocca <b>⚡ Acquista</b>.</li>
-            <li>Se serve scegli chi svincolare, poi tocca <b>⚡ Conferma Acquisto</b>: il giocatore è subito tuo.</li>
+            <li>In <b>Svincolati &amp; Acquisti</b> cerca il giocatore e tocca <b>Acquista</b>.</li>
+            <li>Se serve scegli chi svincolare, poi tocca <b>Conferma Acquisto</b>: il giocatore è subito tuo.</li>
             <li>Controlla in alto i cambi che ti restano.</li>
         </ol>
         {% elif is_buyout_clause %}
         Clausole rescissorie: paghi la clausola e prendi un giocatore da un'altra squadra.
         <ol>
-            <li>In <b>Rose &amp; Clausole</b> cerca il giocatore e tocca <b>💰 Paga Clausola</b>.</li>
-            <li>Se serve scegli chi svincolare, poi tocca <b>💰 Conferma e Scippa</b>: i crediti vanno alla squadra che lo cede.</li>
+            <li>In <b>Rose &amp; Clausole</b> cerca il giocatore e tocca <b>Paga Clausola</b>.</li>
+            <li>Se serve scegli chi svincolare, poi tocca <b>Conferma e Scippa</b>: i crediti vanno alla squadra che lo cede.</li>
         </ol>
         {% elif is_waiver_wire %}
         Reclami a turni: scegli chi vuoi, alla chiusura i giocatori vengono assegnati in ordine di priorità.
         <ol>
-            <li>In <b>Svincolati &amp; Scelte</b> tocca <b>📋 Reclama</b> sui giocatori che vuoi.</li>
+            <li>In <b>Svincolati &amp; Scelte</b> tocca <b>Reclama</b> sui giocatori che vuoi.</li>
             <li>In <b>I Miei Reclami</b> controlla l'ordine delle tue scelte; <b>✕ Ritira</b> per toglierne una.</li>
             <li><b>Ordine Scelta</b> mostra quale squadra sceglie per prima.</li>
         </ol>
@@ -564,7 +564,7 @@
                     </div>
                     {% if incoming_trades > 0 %}
                     <span class="status-pill status-open" style="background:rgba(245,158,11,0.2);color:var(--fm-amber-500);border-color:rgba(245,158,11,0.4)">
-                        🔔 {{ incoming_trades }} da valutare
+                        {{ incoming_trades }} da valutare
                     </span>
                     {% endif %}
                 </div>
@@ -813,7 +813,7 @@
         {% elif is_waiver_wire %}
         {% if market_session.status == "resolved" %}
         <button type="button" data-asec-go="esito_spoglio" class="on">
-            🏆 Esito del Draft
+            Esito del Draft
         </button>
         {% endif %}
         <button type="button" data-asec-go="svincolati"{% if market_session.status != "resolved" %} class="on"{% endif %}>
@@ -827,17 +827,17 @@
         </button>
         {% elif is_renewals %}
         <button type="button" data-asec-go="rinnovi" class="on">
-            📜 I Miei Rinnovi & Dadi {% if my_expiring %}<span class="n" style="background:var(--fm-yellow-500);color:var(--fm-on-accent)">{{ my_expiring|length }}</span>{% endif %}
+            I Miei Rinnovi & Dadi {% if my_expiring %}<span class="n" style="background:var(--fm-yellow-500);color:var(--fm-on-accent)">{{ my_expiring|length }}</span>{% endif %}
         </button>
         <button type="button" data-asec-go="quadro_rinnovi">
-            👥 Quadro Lega (Rinnovi)
+            Quadro Lega (Rinnovi)
         </button>
         <button type="button" data-asec-go="svincolati">
             Listone Svincolati
         </button>
         {% elif is_buste and market_session.status == "resolved" %}
         <button type="button" data-asec-go="esito_spoglio" class="on">
-            🏆 Esito Spoglio & Verbale
+            Esito Spoglio & Verbale
         </button>
         <button type="button" data-asec-go="buste">
             Le mie Buste {% if my_bids %}<span class="n">{{ my_bids|length }}</span>{% endif %}
@@ -916,13 +916,13 @@
                 <div class="fa-main" onclick="openPlayerModal('{{ pl.name|escapejs }}', '{{ pl.role }}', '{{ pl.team|escapejs }}', '{{ pl.fanta_avg|floatformat:2|default:'' }}', '{{ pl.goals|default:0 }}', '{{ pl.assists|default:0 }}', '{{ pl.quota|floatformat:0 }}')">
                     <span class="role-badge role-{{ pl.role }}">{{ pl.role }}</span>
                     <div class="fa-meta">
-                        <span class="fa-name">{% if pl.watched %}<span title="Nei tuoi obiettivi">🎯 </span>{% endif %}{{ pl.name }}</span>
+                        <span class="fa-name">{% if pl.watched %}<span title="Nei tuoi obiettivi" role="img" aria-label="Nei tuoi obiettivi"><svg class="ic" style="width:15px;height:15px;vertical-align:-2px"><use href="#i-target"/></svg> </span>{% endif %}{{ pl.name }}</span>
                         <span class="fa-sub">
                             {{ pl.team }}
                             {% if is_mantra and pl.roles_display %} · <span style="color:var(--accent)">{{ pl.roles_display }}</span>{% endif %}
                             {% if pl.fanta_avg %} · Fm: <b>{{ pl.fanta_avg|floatformat:2 }}</b>{% endif %}
                             {% if market_open and pl.id in my_bid_player_ids %}
-                            · <span style="color:var(--accent);font-weight:800">✉ Busta inviata</span>
+                            · <span style="color:var(--accent);font-weight:800">Busta inviata</span>
                             {% endif %}
                         </span>
                     </div>
@@ -936,12 +936,12 @@
                     <button type="button" class="fa-offer-btn"
                             {% if moves_left == 0 %}disabled title="Hai raggiunto il limite di cambi {{ market_session.fa_within }}"{% endif %}
                             onclick="openFreeAgencyModal({{ pl.id }}, '{{ pl.name|escapejs }}', '{{ pl.role }}', '{{ pl.team|escapejs }}', {% if market_session.config.fa_cost_type == 'base' %}1{% else %}{{ pl.quota|floatformat:0 }}{% endif %})">
-                        ⚡ Acquista ({% if market_session.config.fa_cost_type == 'base' %}1{% else %}{{ pl.quota|floatformat:0 }}{% endif %} FM)
+                        Acquista ({% if market_session.config.fa_cost_type == 'base' %}1{% else %}{{ pl.quota|floatformat:0 }}{% endif %} FM)
                     </button>
                     {% elif is_waiver_wire %}
                     <button type="button" class="fa-offer-btn"
                             onclick="openWaiverModal({{ pl.id }}, '{{ pl.name|escapejs }}', '{{ pl.role }}', '{{ pl.team|escapejs }}')">
-                        📋 Reclama
+                        Reclama
                     </button>
                     {% elif is_buyout_clause %}
                     <button type="button" class="fa-offer-btn" style="background:rgba(var(--fm-tint-rgb),.08);color:var(--ink);border:1px solid var(--line)"
@@ -1018,13 +1018,13 @@
                     </div>
                     {% if pl.is_protected %}
                     <span class="status-pill status-closed" style="font-size:11px;padding:5px 8px;cursor:default" title="Calciatore acquistato di recente: non può essere scippato per ancora {{ pl.protected_days_left }} giorni">
-                        🛡️ Protetto ({{ pl.protected_days_left }}g)
+                        Protetto ({{ pl.protected_days_left }}g)
                     </span>
                     {% elif market_open %}
                     <button type="button" class="fa-offer-btn" style="background:var(--fm-amber-500);color:#000"
                             {% if participant.remaining_credits < pl.buyout_price %}disabled title="Budget insufficiente per pagare la clausola"{% endif %}
                             onclick="openBuyoutModal({{ pl.id }}, '{{ pl.name|escapejs }}', '{{ pl.role }}', '{{ pl.team|escapejs }}', '{{ pl.owner.display_name|escapejs }}', {{ pl.buyout_price }})">
-                        💰 Paga Clausola
+                        Paga Clausola
                     </button>
                     {% endif %}
                 </div>
@@ -1231,7 +1231,7 @@
             {% endif %}
             {% if buste_results.my_won %}
             <div style="margin-bottom:12px">
-                <div style="font-size:12px;font-weight:800;color:var(--fm-green-500);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">🏆 Calciatori Aggiudicati ({{ buste_results.my_won|length }})</div>
+                <div style="font-size:12px;font-weight:800;color:var(--fm-green-500);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Calciatori Aggiudicati ({{ buste_results.my_won|length }})</div>
                 <div style="display:flex;flex-direction:column;gap:6px">
                     {% for w in buste_results.my_won %}
                     <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:10px;background:var(--panel-2);border:1px solid rgba(34,197,94,.2)">
@@ -1384,7 +1384,7 @@
             {% elif has_undecided_renewals %}
             <!-- FASE 1: DICHIARAZIONE RINNOVI -->
             <div style="background:rgba(234,179,8,.06);border:1px solid rgba(234,179,8,.3);border-radius:12px;padding:14px;margin-bottom:16px">
-                <div style="font-weight:800;font-size:14px;color:var(--fm-yellow-500);margin-bottom:4px">⚠️ Fase 1: Dichiarazione Rinnovi (Comma 4.1)</div>
+                <div style="font-weight:800;font-size:14px;color:var(--fm-yellow-500);margin-bottom:4px">Fase 1: Dichiarazione Rinnovi (Comma 4.1)</div>
                 <div style="font-size:12px;color:var(--ink);line-height:1.4">
                     Spunta i calciatori che intendi sottoporre al tiro del dado rinnovo.
                     <br><b style="color:var(--fm-red-500)">I calciatori non spuntati verranno svincolati immediatamente</b> a costo zero e non potrai più rinnovarli.
@@ -1420,11 +1420,11 @@
             {% else %}
             <!-- FASE 2: TIRO DADO RINNOVO -->
             <div style="background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.3);border-radius:12px;padding:14px;margin-bottom:16px">
-                <div style="font-weight:800;font-size:14px;color:var(--fm-green-500);margin-bottom:4px">🎲 Fase 2: Lancio Dado Rinnovo (3 Verdi / 3 Rosse)</div>
+                <div style="font-weight:800;font-size:14px;color:var(--fm-green-500);margin-bottom:4px">Fase 2: Lancio Dado Rinnovo (3 Verdi / 3 Rosse)</div>
                 <div style="font-size:12px;color:var(--ink);line-height:1.4">
                     Hai confermato i rinnovi. Per ciascun calciatore dichiarato, tira il dado:
-                    <br>🟢 <b>VERDE</b>: Rinnovo riuscito! Riceve subito un nuovo contratto (1-3 anni).
-                    <br>🔴 <b>ROSSA</b>: Rescissione! Il giocatore viene svincolato. All'asta successiva la tua squadra incassa i proventi fino al tetto per ruolo.
+                    <br><b>VERDE</b>: Rinnovo riuscito! Riceve subito un nuovo contratto (1-3 anni).
+                    <br><b>ROSSA</b>: Rescissione! Il giocatore viene svincolato. All'asta successiva la tua squadra incassa i proventi fino al tetto per ruolo.
                 </div>
             </div>
 
@@ -1440,7 +1440,7 @@
                     </div>
                     <div>
                         <button type="button" class="fm-btn fm-btn-primary fm-btn-sm" onclick="rollRenewal({{ p.id }}, '{{ p.name|escapejs }}')" style="font-size:12px;padding:6px 12px;font-weight:800">
-                            🎲 Tira Dado Rinnovo
+                            Tira Dado Rinnovo
                         </button>
                     </div>
                 </div>
@@ -1471,14 +1471,14 @@
                             <div style="font-size:11px;color:var(--muted)">
                                 {{ p.team }} · Pagato {{ p.cost|floatformat:0 }} FM
                                 {% if p.min_years > 1 %}
-                                · <span style="color:var(--fm-yellow-500);font-weight:700">🛡️ Clausola 4.03: min. {{ p.min_years }} anni</span>
+                                · <span style="color:var(--fm-yellow-500);font-weight:700">Clausola 4.03: min. {{ p.min_years }} anni</span>
                                 {% endif %}
                             </div>
                         </div>
                     </div>
                     <div style="display:flex;gap:6px">
                         <button type="button" class="fm-btn fm-btn-primary fm-btn-sm" onclick="rollContract({{ p.id }}, '{{ p.name|escapejs }}')" style="font-size:12px;padding:6px 12px;font-weight:800">
-                            🎲 Tira Dado
+                            Tira Dado
                         </button>
                     </div>
                 </div>
@@ -1548,27 +1548,27 @@
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:12px;font-size:13px">
                 <div style="background:var(--panel-2);padding:14px;border-radius:12px;border:1px solid var(--line)">
-                    <b style="font-size:14px;color:var(--ink);display:block;margin-bottom:4px">🎲 1. Dado Contratti</b>
+                    <b style="font-size:14px;color:var(--ink);display:block;margin-bottom:4px">1. Dado Contratti</b>
                     <p style="color:var(--muted);margin:0;line-height:1.4">All'acquisto (asta, free agency, buste) il manager tira il dado contratti (facce: <b>{{ contract_rules_info.faces|join:"-" }}</b> anni). Determina la durata base della permanenza in rosa.</p>
                 </div>
                 <div style="background:var(--panel-2);padding:14px;border-radius:12px;border:1px solid var(--line)">
-                    <b style="font-size:14px;color:var(--ink);display:block;margin-bottom:4px">🛡️ 2. Clausola di Costo (4.03)</b>
+                    <b style="font-size:14px;color:var(--ink);display:block;margin-bottom:4px">2. Clausola di Costo (4.03)</b>
                     <p style="color:var(--muted);margin:0;line-height:1.4">Se il prezzo pagato supera le soglie di ruolo ({% for r, t in contract_rules_info.thresholds.items %}<b>{{ r }}: {{ t|join:"/" }} FM</b>{% if not forloop.last %}, {% endif %}{% endfor %}), il contratto parte minimo da 2 o 3 anni. Se il dado dà di più, vale il dado!</p>
                 </div>
                 <div style="background:var(--panel-2);padding:14px;border-radius:12px;border:1px solid var(--line)">
-                    <b style="font-size:14px;color:var(--ink);display:block;margin-bottom:4px">🧤 3. Blocco Portieri (2.02)</b>
+                    <b style="font-size:14px;color:var(--ink);display:block;margin-bottom:4px">3. Blocco Portieri (2.02)</b>
                     <p style="color:var(--muted);margin:0;line-height:1.4">I portieri della stessa squadra di Serie A nella stessa rosa condividono il contratto del compagno più quotato, senza bisogno di tiri multipli.</p>
                 </div>
                 <div style="background:var(--panel-2);padding:14px;border-radius:12px;border:1px solid var(--line)">
-                    <b style="font-size:14px;color:var(--ink);display:block;margin-bottom:4px">🌟 4. Scommessa Under 21 (5.10)</b>
+                    <b style="font-size:14px;color:var(--ink);display:block;margin-bottom:4px">4. Scommessa Under 21 (5.10)</b>
                     <p style="color:var(--muted);margin:0;line-height:1.4">Un giovane U21 acquistato all'asta estiva può essere dichiarato scommessa subito dopo l'acquisto, garantendosi <b>{{ contract_rules_info.u21_years }} anni fissi</b> di contratto.</p>
                 </div>
                 <div style="background:var(--panel-2);padding:14px;border-radius:12px;border:1px solid var(--line)">
-                    <b style="font-size:14px;color:var(--ink);display:block;margin-bottom:4px">🟢 5. Rinnovo Verde (4.1)</b>
+                    <b style="font-size:14px;color:var(--ink);display:block;margin-bottom:4px">5. Rinnovo Verde (4.1)</b>
                     <p style="color:var(--muted);margin:0;line-height:1.4">A fine contratto (0 anni), il dado rinnovo (3 facce verdi, 3 rosse) assegna il prolungamento con nuovo tiro del dado contratti.</p>
                 </div>
                 <div style="background:var(--panel-2);padding:14px;border-radius:12px;border:1px solid var(--line)">
-                    <b style="font-size:14px;color:var(--ink);display:block;margin-bottom:4px">🔴 6. Rescissione Rossa (4.1)</b>
+                    <b style="font-size:14px;color:var(--ink);display:block;margin-bottom:4px">6. Rescissione Rossa (4.1)</b>
                     <p style="color:var(--muted);margin:0;line-height:1.4">Faccia rossa = svincolo immediato. La squadra non può ricomprarlo alle buste/asta; all'asta successiva la squadra incassa i proventi fino al tetto indennizzo (<b>{% for r, v in contract_rules_info.rescind_proceeds_cap.items %}{{ r }}:{{ v }}{% if not forloop.last %}, {% endif %}{% endfor %} FM</b>).</p>
                 </div>
             </div>
@@ -1788,7 +1788,7 @@
      ========================================================================= -->
 <div class="modal-overlay" id="free-agency-modal" onclick="if(event.target===this) closeFreeAgencyModal()">
     <div class="modal-sheet">
-        <h2>⚡ Acquisto Free Agency</h2>
+        <h2>Acquisto Free Agency</h2>
         <div style="font-size:12.5px;color:var(--muted);margin:-6px 0 14px;line-height:1.4">
             Acquisto in tempo reale direttamente dal listone svincolati. Il calciatore entra subito nella tua rosa.
         </div>
@@ -1835,7 +1835,7 @@
 
             <div class="modal-btns">
                 <button type="button" class="btn-cancel" onclick="closeFreeAgencyModal()">Annulla</button>
-                <button type="submit" class="btn-submit" id="fa-submit-btn">⚡ Conferma Acquisto</button>
+                <button type="submit" class="btn-submit" id="fa-submit-btn">Conferma Acquisto</button>
             </div>
         </form>
     </div>
@@ -1846,7 +1846,7 @@
      ========================================================================= -->
 <div class="modal-overlay" id="buyout-modal" onclick="if(event.target===this) closeBuyoutModal()">
     <div class="modal-sheet">
-        <h2>💰 Paga Clausola Rescissoria</h2>
+        <h2>Paga Clausola Rescissoria</h2>
         <div style="font-size:12.5px;color:var(--muted);margin:-6px 0 14px;line-height:1.4">
             Scippa il calciatore pagando l'indennizzo. L'intero importo verrà trasferito alla squadra cedente.
         </div>
@@ -1895,7 +1895,7 @@
 
             <div class="modal-btns">
                 <button type="button" class="btn-cancel" onclick="closeBuyoutModal()">Annulla</button>
-                <button type="submit" class="btn-submit" id="bo-submit-btn" style="background:var(--fm-amber-500);color:#000">💰 Conferma e Scippa</button>
+                <button type="submit" class="btn-submit" id="bo-submit-btn" style="background:var(--fm-amber-500);color:#000">Conferma e Scippa</button>
             </div>
         </form>
     </div>
@@ -1906,7 +1906,7 @@
      ========================================================================= -->
 <div class="modal-overlay" id="waiver-modal" onclick="if(event.target===this) closeWaiverModal()">
     <div class="modal-sheet">
-        <h2>📋 Inserisci Reclamo Waiver</h2>
+        <h2>Inserisci Reclamo Waiver</h2>
         <div style="font-size:12.5px;color:var(--muted);margin:-6px 0 14px;line-height:1.4">
             Seleziona la preferenza di scelta per questo calciatore svincolato.
         </div>
@@ -1955,7 +1955,7 @@
 
             <div class="modal-btns">
                 <button type="button" class="btn-cancel" onclick="closeWaiverModal()">Annulla</button>
-                <button type="submit" class="btn-submit">📋 Invia Reclamo</button>
+                <button type="submit" class="btn-submit">Invia Reclamo</button>
             </div>
         </form>
     </div>

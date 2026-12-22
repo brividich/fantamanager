@@ -11,7 +11,7 @@
         border-radius:9px; border:1px solid var(--accent-line); color:var(--fm-text);
         background:var(--panel,#15171c); cursor:pointer;
     }
-    .exp-actions a.primary { background:var(--accent); color:#ffffff; border-color:var(--accent); }
+    .exp-actions a.primary { background:var(--accent); color: var(--fm-on-accent); border-color:var(--accent); }
     .exp-sheets { flex-basis:100%; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:10px 24px; margin-top:2px; }
     .exp-sheets .exp-actions { align-items:center; }
     .exp-label { font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
@@ -64,7 +64,7 @@
         </div>
     </div>
     {% endif %}
-    <p class="exp-note" style="margin:10px 0 0;font-size:12px;color:#64748b;line-height:1.5">
+    <p class="exp-note" style="margin:10px 0 0;font-size:12px;color:var(--fm-text-secondary);line-height:1.5">
         <b>Per Leghe Fantacalcio:</b> carica il CSV da PC in <b>Rose → Importa rose</b> e associa ogni rosa alla fantasquadra.
         Perché l'import vada a buon fine, sulla lega di Leghe Fantacalcio <b>budget e slot per ruolo devono coincidere</b> con quelli dell'asta.
         Il file usa l'<b>Id ufficiale</b> del listone per riconoscere i giocatori (le colonne/separatore sono selezionabili nell'importer).

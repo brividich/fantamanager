@@ -20,7 +20,7 @@ write-only. Only superusers reach this page.
     .msg.success { background: rgba(22,217,104,.10); border: 1px solid rgba(22,217,104,.35); color: var(--fm-green-200); }
     .msg.error   { background: rgba(255,61,80,.10); border: 1px solid rgba(255,61,80,.40); color: var(--fm-rose-200); }
     .msg.warning { background: rgba(255,181,38,.10); border: 1px solid rgba(255,181,38,.40); color: var(--fm-amber-200); }
-    .msg.info    { background: rgba(8,124,240,.10); border: 1px solid var(--fm-border-active); color: var(--fm-text); }
+    .msg.info    { background: rgba(var(--fm-accent-rgb),.10); border: 1px solid var(--fm-border-active); color: var(--fm-text); }
 
     .ml-state { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 16px; margin-bottom: 16px;
                 border-radius: var(--fm-radius-md); border: 1px solid var(--fm-border); background: var(--fm-card); }
@@ -37,17 +37,17 @@ write-only. Only superusers reach this page.
     .ml-t { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 15px; font-weight: 800; }
     .ml-t .ic { width: 17px; height: 17px; color: var(--fm-primary-light); }
     .ml-t .n { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center;
-               font-size: 11.5px; background: rgba(8,124,240,.18); color: var(--fm-primary-light); }
+               font-size: 11.5px; background: rgba(var(--fm-accent-rgb),.18); color: var(--fm-primary-light); }
 
     .ml-prov { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
     .ml-prov label { position: relative; display: flex; align-items: center; gap: 8px; margin: 0; padding: 11px 12px; cursor: pointer;
                      border-radius: 10px; border: 1px solid var(--fm-border); background: rgba(var(--fm-tint-rgb),.025);
                      text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 700; color: var(--fm-text); }
     .ml-prov input { position: absolute; opacity: 0; pointer-events: none; }
-    .ml-prov label:has(input:checked) { border-color: var(--fm-primary); background: rgba(8,124,240,.14); box-shadow: inset 0 0 0 1px var(--fm-primary); }
+    .ml-prov label:has(input:checked) { border-color: var(--fm-primary); background: rgba(var(--fm-accent-rgb),.14); box-shadow: inset 0 0 0 1px var(--fm-primary); }
     .ml-prov label:has(input:focus-visible) { outline: 2px solid var(--fm-primary-light); outline-offset: 2px; }
     .ml-hint { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; font-size: 12.5px; line-height: 1.45;
-               background: rgba(8,124,240,.08); border: 1px solid var(--fm-border-active); color: var(--fm-text-secondary); }
+               background: rgba(var(--fm-accent-rgb),.08); border: 1px solid var(--fm-border-active); color: var(--fm-text-secondary); }
 
     .ml-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .ml-fields .wide { grid-column: 1 / -1; }
@@ -72,7 +72,7 @@ write-only. Only superusers reach this page.
 
     .ml-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
     .ml-uses { list-style: none; margin: 0; padding: 0; font-size: 13px; }
-    .ml-uses li { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(85,160,230,.09); color: var(--fm-text-secondary); }
+    .ml-uses li { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(var(--fm-accent-rgb),.09); color: var(--fm-text-secondary); }
     .ml-uses li:last-child { border-bottom: 0; }
     .ml-uses .ic { width: 16px; height: 16px; flex-shrink: 0; color: var(--fm-primary-light); margin-top: 2px; }
     .ml-uses b { color: var(--fm-text); }

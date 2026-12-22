@@ -17,8 +17,8 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        background: linear-gradient(135deg, rgba(8, 124, 240, 0.2), rgba(24, 213, 255, 0.2));
-        border: 1px solid rgba(24, 213, 255, 0.4);
+        background: linear-gradient(135deg, rgba(var(--fm-accent-rgb), 0.2), rgba(var(--fm-accent-rgb), 0.2));
+        border: 1px solid rgba(var(--fm-accent-rgb), 0.4);
         padding: 6px 14px;
         border-radius: 999px;
         font-size: 12px;
@@ -67,8 +67,8 @@
     }
     .auth-tab-btn.active {
         background: var(--fm-primary);
-        color: #ffffff;
-        box-shadow: 0 4px 14px rgba(8, 124, 240, 0.45);
+        color: var(--fm-on-accent);
+        box-shadow: 0 4px 14px rgba(var(--fm-accent-rgb), 0.45);
     }
 
     .form-group {
@@ -103,7 +103,7 @@
     .btn-submit {
         width: 100%;
         background: linear-gradient(135deg, var(--fm-primary), var(--fm-primary-light));
-        color: #fff;
+        color: var(--fm-on-accent);
         border: none;
         padding: 14px;
         border-radius: var(--fm-radius-sm);
@@ -111,7 +111,7 @@
         font-weight: 800;
         cursor: pointer;
         letter-spacing: .02em;
-        box-shadow: 0 6px 18px rgba(8, 124, 240, 0.35);
+        box-shadow: 0 6px 18px rgba(var(--fm-accent-rgb), 0.35);
         transition: transform .15s, opacity .15s;
     }
     .btn-submit:hover {

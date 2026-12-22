@@ -350,16 +350,18 @@ disegno, insieme al colore della barra del telefono.
   `--fm-green-500`, `--fm-amber-500`… (sul chiaro diventano più scuri).
   Il bianco resta bianco solo sopra un pieno colorato (tasto primario, badge
   rosso); sul colore dell'accento il testo è `--fm-on-accent`.
-- **La veste dell'app è un quotidiano sportivo**: carta rosa e inchiostro nel
-  tema chiaro, la stessa pagina in negativo nello scuro; i colori in
-  `app_base.html`, il resto in fondo a `static/css/calcio.css`. Un accento
-  solo (l'inchiostro), sezioni divise da filetti (`fc-sec`, `fc-h`, `fc-rows`)
+- **La veste di app e console è un quotidiano sportivo**: carta rosa e
+  inchiostro nel tema chiaro, la stessa pagina in negativo nello scuro; i
+  colori solo nei token di `static/css/console.css` (l'app non ne ha di suoi),
+  il resto in fondo a `static/css/calcio.css`. Veli dell'accento:
+  `rgba(var(--fm-accent-rgb), a)`, mai un blu scritto a mano. Una barra di
+  schede nuova entra nell'elenco di «Schede» in `calcio.css`. Un accento solo (l'inchiostro), sezioni divise da filetti (`fc-sec`, `fc-h`, `fc-rows`)
   e non da riquadri, angoli vivi, niente ombre, sfumature, pillole, maiuscole
   spaziate o emoji. Il carattere è Archivo (`static/fonts/`, serviti dal sito).
   Il colore vero lo portano solo maglie, foto e campo. Sul computer le sezioni
   stanno in riga sotto la testata e le pagine vanno su due o tre colonne.
 - Restano fuori dal tema le stampe (fondo bianco loro), le email, il
-  maxischermo (`data-theme-fixed="dark"`) e l'erba del campo della formazione.
+  maxischermo (`data-theme-fixed="dark"`, token suoi in `body.role-tv`) e l'erba del campo della formazione.
 
 ## Ogni lega è separata
 

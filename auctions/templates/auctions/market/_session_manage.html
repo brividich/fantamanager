@@ -424,7 +424,7 @@ mk_labels, is_buste, is_renewals, renewals,
                         <span class="mr-hint">Secondo sfoglio: inserisci le nuove offerte (oppure scegli sotto un accordo).</span>
                         {% endif %}
                         <select name="winner_id">
-                            <option value="draw">🎲 Sorteggio</option>
+                            <option value="draw">Sorteggio</option>
                             {% for c in t.contender_list %}<option value="{{ c.id }}">Assegna a {{ c.name }}</option>{% endfor %}
                         </select>
                         <button type="submit" class="fm-btn fm-btn-primary fm-btn-sm">Risolvi</button>

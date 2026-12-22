@@ -162,7 +162,7 @@
         const $pr = document.getElementById("players-remaining");
         if ($pr && typeof s.players_remaining === "number") $pr.textContent = s.players_remaining;
         // Keep the manual self-advance switch in step with the server (another
-        // console, or ⚙ Impostazioni, may have flipped it).
+        // console, or Impostazioni, may have flipped it).
         if (typeof s.manual_auto_advance === "boolean") syncAutoAdvance(s.manual_auto_advance);
         const $hd = document.getElementById("hdr-duration");
         if ($hd && s.duration_seconds != null) $hd.textContent = s.duration_seconds;
@@ -235,7 +235,7 @@
             headers: { "X-CSRFToken": CSRF, "Content-Type": "application/x-www-form-urlencoded" },
         });
         const data = await r.json();
-        if (data.ok) { if (text == null && input) input.value = ""; showToast("📢 Annuncio inviato", "ok"); }
+        if (data.ok) { if (text == null && input) input.value = ""; showToast("Annuncio inviato", "ok"); }
         else showToast(data.error || "Errore", "bad");
     }
     function spawnReaction(emoji) {
@@ -299,7 +299,7 @@
             method: "POST", headers: { "X-CSRFToken": CSRF },
         });
         const d = await r.json();
-        if (d.ok) { applyState(d.state); showToast("✉ Si va alle buste", "ok"); }
+        if (d.ok) { applyState(d.state); showToast("Si va alle buste", "ok"); }
         else showToast("✗ " + errLabel(d.error), "bad");
     }
 
@@ -311,7 +311,7 @@
         const d = await r.json();
         if (d.ok) {
             applyState(d.state);
-            showToast(d.event === "tie" ? "✉ Pari merito: si rifà" : "✉ Buste aperte", "ok");
+            showToast(d.event === "tie" ? "Pari merito: si rifà" : "Buste aperte", "ok");
         } else showToast("✗ " + errLabel(d.error), "bad");
     }
 
@@ -380,7 +380,7 @@
             headers: { "X-CSRFToken": CSRF, "Content-Type": "application/x-www-form-urlencoded" },
         });
         const d = await r.json();
-        if (d.ok) showToast(`🔨 Rilancio per conto: ${d.bid.participant} → ${d.bid.amount}`, "ok");
+        if (d.ok) showToast(`Rilancio per conto: ${d.bid.participant} → ${d.bid.amount}`, "ok");
         else showToast("✗ " + errLabel(d.error), "bad");
     }
     async function callPlayer(playerId, btn) {
@@ -393,7 +393,7 @@
         const data = await r.json();
         if (data.ok) {
             applyState(data.state);
-            showToast("🔨 In asta: " + (data.state.player ? data.state.player.name : ""), "ok");
+            showToast("In asta: " + (data.state.player ? data.state.player.name : ""), "ok");
             if (btn) btn.closest(".call-row, tr")?.remove();
         } else {
             showToast("Giocatore non disponibile", "bad");
@@ -594,7 +594,7 @@
         if (data.ok) {
             if (data.items) renderQueueTable(data.items);
             if (data.state) applyState(data.state);
-            showToast("⚡ Giocatore impostato come prossimo", "ok");
+            showToast("Giocatore impostato come prossimo", "ok");
         } else showToast("Errore prioritizzazione", "bad");
     }
 
@@ -732,7 +732,7 @@
         const data = await r.json();
         if (data.ok) {
             applyState(data.state);
-            showToast("🔨 Di nuovo in asta: " + (data.state.player ? data.state.player.name : ""), "ok");
+            showToast("Di nuovo in asta: " + (data.state.player ? data.state.player.name : ""), "ok");
             if (btn) { btn.textContent = "In asta"; }
         } else {
             showToast("✗ " + errLabel(data.error), "bad");

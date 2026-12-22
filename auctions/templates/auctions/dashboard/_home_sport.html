@@ -129,9 +129,6 @@
     <div class="fm-sport-header-bar">
         <div class="fm-sport-header-info">
             <div class="fm-sport-badge-row fm-onerow">
-                <span class="fm-badge-pill pill-lead"><svg class="ic">
-                        <use href="#i-trophy" />
-                    </svg> {{ current_league.name }}</span>
                 <span class="fm-badge-pill pill-subtle">{{ current_league.get_game_mode_display }}</span>
                 <span class="fm-badge-pill pill-subtle">Budget {{ current_league.budget|floatformat:0 }} FM</span>
                 <span class="fm-badge-pill pill-subtle">{{ current_league.slots_label }}</span>
@@ -627,12 +624,12 @@
                 <div style="display:flex;gap:8px">
                     <button type="button" class="fm-btn fm-btn-secondary fm-btn-xs"
                         onclick="copyToClipboard('Username: {{ account_secret.username }}\nPassword: {{ account_secret.password }}', 'Credenziali copiate negli appunti!')">
-                        📋 Copia Credenziali
+                        Copia Credenziali
                     </button>
                     <a class="fm-btn fm-btn-ghost fm-btn-xs" style="color:var(--fm-green-500)"
                         href="https://api.whatsapp.com/send?text={{ 'Credenziali di accesso FantaManager per '|urlencode }}{{ account_secret.team|urlencode }}:%0AUsername:%20{{ account_secret.username|urlencode }}%0APassword:%20{{ account_secret.password|urlencode }}%0AAccedi%20qui:%20{{ request.build_absolute_uri|urlencode }}"
                         target="_blank">
-                        💬 Invia via WhatsApp
+                        Invia via WhatsApp
                     </a>
                 </div>
             </div>
@@ -667,13 +664,13 @@
                 <!-- Search input -->
                 <div style="position:relative">
                     <input type="text" id="iscritti-search-input" oninput="filterIscritti()"
-                        placeholder="🔍 Cerca manager, squadra, PIN..."
+                        placeholder="Cerca manager, squadra, PIN..."
                         style="background:var(--fm-well);border:1px solid rgba(var(--fm-tint-rgb),0.12);color:var(--fm-strong);padding:7px 12px 7px 30px;border-radius:6px;font-size:12.5px;width:240px">
                     <span style="position:absolute;left:9px;top:7px;opacity:0.5;font-size:12px">🔍</span>
                 </div>
                 <!-- Filter Pills -->
                 <div style="display:flex;gap:4px;background:var(--fm-well);padding:3px;border-radius:7px;border:1px solid rgba(var(--fm-tint-rgb),0.06)">
-                    <button type="button" class="iscritti-filter-chip active" onclick="setIscrittiFilter('all', this)" style="padding:4px 10px;border-radius:5px;font-size:12px;font-weight:700;border:none;background:var(--fm-accent,#3b82f6);color:#fff;cursor:pointer">
+                    <button type="button" class="iscritti-filter-chip active" onclick="setIscrittiFilter('all', this)" style="padding:4px 10px;border-radius:5px;font-size:12px;font-weight:700;border:none;background:var(--fm-accent,var(--fm-primary-light));color:#fff;cursor:pointer">
                         Tutti (<span id="chip-count-all">{{ participants|length }}</span>)
                     </button>
                     <button type="button" class="iscritti-filter-chip" onclick="setIscrittiFilter('has-account', this)" style="padding:4px 10px;border-radius:5px;font-size:12px;font-weight:700;border:none;background:transparent;color:var(--fm-text-secondary);cursor:pointer">
@@ -694,7 +691,7 @@
                 {# Niente riepilogo di tutte le credenziali in un solo testo: ogni squadra riceve solo il suo link. #}
                 <a class="fm-btn fm-btn-secondary fm-btn-xs" href="{% url 'admin_participants' %}{% if current_league %}?league={{ current_league.id }}{% endif %}" style="display:inline-flex;align-items:center;gap:5px"
                    title="Link, QR e invito di ogni squadra, uno per uno">
-                    🔗 Link e QR per squadra
+                    Link e QR per squadra
                 </a>
             </div>
         </div>
@@ -743,11 +740,11 @@
                             </td>
                             <td>
                                 {% if p.is_league_owner %}
-                                <span class="fm-badge-pill pill-lead" title="Presidente della Lega">👑 Presidente</span>
+                                <span class="fm-badge-pill pill-lead" title="Presidente della Lega">Presidente</span>
                                 {% elif p.is_league_admin %}
-                                <span class="fm-badge-pill pill-accent" title="Co-Amministratore della Lega">🛡️ Amministratore</span>
+                                <span class="fm-badge-pill pill-accent" title="Co-Amministratore della Lega">Amministratore</span>
                                 {% elif p.user %}
-                                <span class="fm-badge-pill pill-subtle" title="Allenatore">⚽ Allenatore</span>
+                                <span class="fm-badge-pill pill-subtle" title="Allenatore">Allenatore</span>
                                 {% else %}
                                 <span class="fm-badge-pill" style="background:rgba(var(--fm-tint-rgb),0.06);color:var(--fm-text-muted)">⏳ Non collegato</span>
                                 {% endif %}
@@ -758,12 +755,12 @@
                                     <button type="button" class="fm-btn fm-btn-ghost fm-btn-xs"
                                         onclick="copyToClipboard('{{ p.join_url|escapejs }}', 'Link personale copiato!')"
                                         title="Copia link personale magico">
-                                        📋 Link
+                                        Link
                                     </button>
                                     <button type="button" class="fm-btn fm-btn-ghost fm-btn-xs"
                                         onclick="openQrModal('{{ p.display_name|escapejs }}', '{% url 'participant_qr' p.id %}')"
                                         title="Mostra QR Code">
-                                        📱 QR
+                                        QR
                                     </button>
                                 </div>
                             </td>
@@ -777,14 +774,14 @@
                                     <button type="button" class="fm-btn fm-btn-ghost fm-btn-xs"
                                         onclick="openPinModal({{ p.id }}, '{{ p.display_name|escapejs }}', '{{ p.access_code }}', '{{ p.join_url|escapejs }}')"
                                         title="PIN e QR di accesso">
-                                        🔑 PIN
+                                        PIN
                                     </button>
                                     {% if can_manage_accounts %}
                                     {# L'account del portale si gestisce in Squadre (lo stesso form di console e app). #}
                                     <a class="fm-btn fm-btn-primary fm-btn-xs"
                                         href="{% url 'admin_participants' %}?league={{ current_league.id }}#team-{{ p.id }}"
                                         title="Account del portale, email, password: in Squadre">
-                                        👤 Utente
+                                        Utente
                                     </a>
                                     {% endif %}
                                 </div>
@@ -994,7 +991,7 @@
                         <select name="mode" id="adjust-credit-mode" class="fm-form-select">
                             <option value="add">➕ Aggiungi Crediti Bonus (es. vittoria, premio)</option>
                             <option value="sub">➖ Sottrai Crediti Penalità / Trattieni</option>
-                            <option value="set">⚙️ Imposta Budget Totale Assoluto</option>
+                            <option value="set">Imposta Budget Totale Assoluto</option>
                         </select>
                     </div>
                     <div class="fm-form-group">
