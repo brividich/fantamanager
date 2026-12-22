@@ -48,7 +48,7 @@ class MultiTenantIsolationTests(TestCase):
         self.assertEqual(len(response.context["league_cards"]), 2)
         # Verify text content
         content = response.content.decode()
-        self.assertIn("Hub Multi-Tenant", content)
+        self.assertIn("Le tue leghe", content)
         self.assertIn("Lega Alfa", content)
         self.assertIn("Lega Beta", content)
         # Should NOT render active banner for League A inside the hub hero
@@ -126,7 +126,7 @@ class MultiTenantIsolationTests(TestCase):
         self.assertIsNone(response.context["current_league"])
         self.assertNotIn(SESSION_LEAGUE_KEY, self.client.session)
         content = response.content.decode()
-        self.assertIn("Hub Multi-Tenant", content)
+        self.assertIn("Le tue leghe", content)
 
     def test_join_flow_scopes_league_and_session(self):
         """Joining with access code records participant league in session and isolates candidate auctions."""

@@ -3,12 +3,15 @@
 ``{% maglia player.team %}``: la maglia coi colori del club di Serie A (nome o
 sigla del listone); un club sconosciuto ha la maglia grigia.
 ``{% figura player %}``: la foto del calciatore o, se non c'è, la maglia.
+``{% divisa team %}``: i colori della squadra come variabili CSS (per ``style``).
+``{% divisa_maglia team %}``: la maglia della squadra coi suoi colori.
 """
 from django import template
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
 from ..providers.apifootball import _norm_club
+from ..services.team_colors import palette, team_kit
 from ..views.images import local_url
 
 register = template.Library()
@@ -73,3 +76,36 @@ def figura(player):
     if player is not None and player.photo_url:
         return format_html('<img class="fc-face" src="{}" alt="" loading="lazy">', local_url(player.photo_url))
     return maglia(getattr(player, "team", ""))
+
+
+@register.simple_tag
+def divisa(team):
+    """I colori della squadra per un attributo ``style`` (solo #rrggbb)."""
+    kit = team_kit(team)
+    return mark_safe(f"--kit-a:{kit['a']};--kit-b:{kit['b']};--kit-ink:{kit['ink']}")
+
+
+@register.simple_tag
+def divisa_maglia(team):
+    kit = team_kit(team)
+    return mark_safe(
+        '<svg class="fc-kit" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'
+        f'<path fill="{kit["a"]}" d="{_BODY}"/>{_DRAWING["strisce"].format(kit["b"])}'
+        f'<path fill="none" stroke="#000" stroke-opacity=".35" d="{_BODY}"/></svg>')
+
+
+@register.simple_tag
+def colori_squadra(team):
+    return team_kit(team)
+
+
+@register.simple_tag
+def colori_pronti(team=None):
+    return palette(team)
+
+
+@register.simple_tag
+def menu_lega(league):
+    """I numeretti del menu della console (services/week.py)."""
+    from ..services.week import menu_counts
+    return menu_counts(league)

@@ -563,6 +563,7 @@ APP_PAGES = {
     "admin_participants": "app_regia_teams",
     "admin_footballers": "app_footballers",
     "admin_giornate": "app_giornate",
+    "admin_giornata_lock": "app_giornata_lock",
     "admin_market_trades": "app_regia_trades",
     "admin_contracts": "app_regia_contracts",
     "admin_season": "app_regia_season",

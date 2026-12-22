@@ -1,1179 +1,32 @@
-{% extends page_frame|default:"auctions/_frame_console.html" %}{% load fm_pages %}
+{% extends page_frame|default:"auctions/_frame_console.html" %}{% load fm_pages fm_calcio %}
 {% block title %}Contratti — FantaManager{% endblock %}
 
 {% block page %}
-<style>
-    /* ==========================================================================
-       Fluid Page Container & Design System Tokens
-       ========================================================================== */
-    .ct-page {
-        width: 100%;
-        max-width: 1520px;
-        margin: 0 auto;
-        box-sizing: border-box;
-        overflow-x: hidden;
-    }
-
-    /* Top Page Header */
-    .ct-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-        margin-bottom: 20px;
-        padding-bottom: 14px;
-        border-bottom: 1px solid rgba(var(--fm-tint-rgb), 0.08);
-    }
-    .ct-head-info {
-        flex: 1;
-        min-width: 280px;
-    }
-    .ct-head-title-wrap {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-    .ct-head-icon {
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
-        background: rgba(16, 185, 129, 0.12);
-        color: var(--fm-emerald-500);
-        border: 1px solid rgba(16, 185, 129, 0.25);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
-    .ct-head h1 {
-        margin: 0;
-        font-size: clamp(20px, 2.5vw, 26px);
-        font-weight: 900;
-        letter-spacing: .01em;
-        line-height: 1.2;
-        color: var(--fm-strong);
-    }
-    .ct-head-sub {
-        font-size: 13px;
-        color: var(--muted, var(--fm-slate-400));
-        margin-top: 5px;
-        line-height: 1.45;
-        max-width: 780px;
-    }
-
-    /* Top Action Bar / Toolbar */
-    .ct-bar {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        flex-wrap: wrap;
-        background: rgba(var(--fm-tint-rgb), 0.03);
-        border: 1px solid rgba(var(--fm-tint-rgb), 0.07);
-        border-radius: 10px;
-        padding: 6px 10px;
-    }
-    .ct-season-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 12.5px;
-        font-weight: 800;
-        color: var(--fm-strong);
-        padding: 4px 10px;
-        background: rgba(var(--fm-tint-rgb), 0.06);
-        border: 1px solid rgba(var(--fm-tint-rgb), 0.1);
-        border-radius: 7px;
-    }
-    .ct-bar form { margin: 0; }
-
-    /* Inputs & Form Elements */
-    .ct-in {
-        height: 34px;
-        padding: 6px 10px;
-        border-radius: 8px;
-        border: 1px solid var(--line);
-        background: var(--panel-2, var(--fm-well));
-        color: var(--ink, #f1f5f9);
-        font-size: 13px;
-        box-sizing: border-box;
-        max-width: 100%;
-        outline: none;
-        transition: border-color .15s ease, box-shadow .15s ease;
-    }
-    .ct-in:focus {
-        border-color: var(--accent, var(--fm-emerald-500));
-        box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
-    }
-
-    /* Buttons */
-    .ct-btn {
-        min-height: 34px;
-        height: 34px;
-        line-height: 1;
-        box-sizing: border-box;
-        padding: 0 14px;
-        font-size: 12.5px;
-        font-weight: 800;
-        border-radius: 8px;
-        cursor: pointer;
-        border: 1px solid rgba(var(--fm-tint-rgb), 0.12);
-        background: rgba(var(--fm-tint-rgb), 0.06);
-        color: var(--ink, #f1f5f9);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        touch-action: manipulation;
-        transition: all .15s ease;
-        white-space: nowrap;
-        text-decoration: none;
-        user-select: none;
-    }
-    .ct-btn:hover {
-        background: rgba(var(--fm-tint-rgb), 0.12);
-        border-color: rgba(var(--fm-tint-rgb), 0.25);
-        color: var(--fm-strong);
-    }
-    .ct-btn:active { transform: scale(0.97); }
-    .ct-btn.go {
-        background: var(--accent, var(--fm-emerald-500));
-        color: var(--fm-on-accent);
-        border-color: var(--accent, var(--fm-emerald-500));
-        box-shadow: 0 2px 8px -2px rgba(16, 185, 129, 0.4);
-    }
-    .ct-btn.go:hover {
-        filter: brightness(1.1);
-        box-shadow: 0 3px 12px -2px rgba(16, 185, 129, 0.6);
-    }
-    .ct-btn:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-        pointer-events: none;
-    }
-
-    /* Pills & Badges */
-    .ct-pill {
-        font-size: 11px;
-        font-weight: 800;
-        padding: 3px 8px;
-        border-radius: 999px;
-        background: rgba(var(--fm-tint-rgb), 0.06);
-        color: var(--muted, var(--fm-slate-400));
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        white-space: nowrap;
-        border: 1px solid rgba(var(--fm-tint-rgb), 0.08);
-    }
-    .ct-pill.info { background: rgba(var(--fm-accent-rgb), 0.15); color: var(--fm-strong); border-color: rgba(var(--fm-accent-rgb), 0.3); }
-    .ct-pill.warn { background: rgba(234, 179, 8, 0.15); color: var(--fm-amber-400); border-color: rgba(234, 179, 8, 0.3); }
-    .ct-pill.bad { background: rgba(239, 68, 68, 0.15); color: var(--fm-red-400); border-color: rgba(239, 68, 68, 0.3); }
-    .ct-pill.good { background: rgba(16, 185, 129, 0.15); color: var(--fm-emerald-400); border-color: rgba(16, 185, 129, 0.3); }
-
-    .ct-comp-badge {
-        font-size: 12.5px;
-        font-weight: 800;
-        padding: 0 11px;
-        height: 34px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 8px;
-        background: rgba(16, 185, 129, 0.16);
-        border: 1px solid rgba(16, 185, 129, 0.35);
-        color: var(--fm-emerald-400);
-        white-space: nowrap;
-        box-sizing: border-box;
-    }
-    .ct-comp-badge.warn {
-        background: rgba(234, 179, 8, 0.15);
-        border-color: rgba(234, 179, 8, 0.35);
-        color: var(--fm-amber-400);
-    }
-
-    /* ==========================================================================
-       Settings Panel Card & Form
-       ========================================================================== */
-    .ct-settings-card {
-        background: var(--fm-card, var(--panel-2, var(--fm-surface)));
-        border: 1px solid var(--fm-border, var(--line, rgba(var(--fm-tint-rgb), 0.1)));
-        border-radius: 14px;
-        padding: 22px;
-        margin-bottom: 22px;
-        box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
-        position: relative;
-        overflow: hidden;
-    }
-    .ct-settings-card::before {
-        content: "";
-        position: absolute;
-        top: 0; left: 0; right: 0;
-        height: 2px;
-        background: var(--fm-gradient);
-        opacity: 0.85;
-    }
-    .ct-settings-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-        margin-bottom: 20px;
-        padding-bottom: 14px;
-        border-bottom: 1px solid rgba(var(--fm-tint-rgb), 0.07);
-    }
-    .ct-settings-title-group {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-    .ct-settings-icon-badge {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-        background: rgba(16, 185, 129, 0.12);
-        color: var(--fm-emerald-500);
-        border: 1px solid rgba(16, 185, 129, 0.25);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
-    .ct-settings-title {
-        margin: 0;
-        font-size: 16px;
-        font-weight: 800;
-        letter-spacing: .01em;
-        color: var(--fm-strong);
-    }
-    .ct-settings-sub {
-        font-size: 12.5px;
-        color: var(--muted, var(--fm-slate-400));
-        margin-top: 2px;
-    }
-    .ct-status-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        font-size: 12px;
-        font-weight: 700;
-        padding: 5px 12px;
-        border-radius: 999px;
-        border: 1px solid rgba(var(--fm-tint-rgb), 0.1);
-        background: rgba(var(--fm-tint-rgb), 0.04);
-        color: var(--muted, var(--fm-slate-400));
-        transition: all .2s ease;
-    }
-    .ct-status-chip.active {
-        background: rgba(16, 185, 129, 0.12);
-        border-color: rgba(16, 185, 129, 0.3);
-        color: var(--fm-emerald-400);
-    }
-    .ct-status-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: currentColor;
-    }
-    .ct-status-chip.active .ct-status-dot {
-        box-shadow: 0 0 8px var(--fm-emerald-500);
-    }
-
-    /* Top Config Grid */
-    .ct-config-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-        gap: 14px;
-        margin-bottom: 20px;
-    }
-    .ct-config-card {
-        background: rgba(var(--fm-tint-rgb), 0.025);
-        border: 1px solid rgba(var(--fm-tint-rgb), 0.07);
-        border-radius: 12px;
-        padding: 14px 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        transition: border-color .15s ease, background .15s ease;
-    }
-    .ct-config-card:hover {
-        border-color: rgba(var(--fm-tint-rgb), 0.15);
-        background: rgba(var(--fm-tint-rgb), 0.035);
-    }
-    .ct-toggle-card {
-        cursor: pointer;
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 14px;
-        user-select: none;
-    }
-    .ct-toggle-card:has(:checked) {
-        background: rgba(16, 185, 129, 0.06);
-        border-color: rgba(16, 185, 129, 0.35);
-    }
-    .ct-switch-input {
-        position: absolute;
-        opacity: 0;
-        pointer-events: none;
-    }
-    .ct-switch-track {
-        width: 44px;
-        height: 24px;
-        border-radius: 999px;
-        background: rgba(var(--fm-tint-rgb), 0.15);
-        position: relative;
-        flex-shrink: 0;
-        transition: background .2s ease, border-color .2s ease;
-        border: 1px solid rgba(var(--fm-tint-rgb), 0.1);
-    }
-    .ct-switch-input:checked + .ct-switch-track {
-        background: var(--fm-emerald-500);
-        border-color: var(--fm-emerald-500);
-    }
-    .ct-switch-thumb {
-        position: absolute;
-        top: 2px;
-        left: 2px;
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        background: #fff;
-        transition: transform .2s cubic-bezier(0.4, 0, 0.2, 1);
-        box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-    }
-    .ct-switch-input:checked + .ct-switch-track .ct-switch-thumb {
-        transform: translateX(20px);
-    }
-    .ct-config-card-text {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        min-width: 0;
-    }
-    .ct-card-label {
-        font-size: 13.5px;
-        font-weight: 700;
-        color: var(--fm-strong);
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .ct-card-desc {
-        font-size: 11.5px;
-        color: var(--muted, var(--fm-slate-400));
-        line-height: 1.35;
-    }
-    .ct-card-desc code {
-        font-size: 11px;
-        background: rgba(var(--fm-tint-rgb),0.06);
-        padding: 1px 5px;
-        border-radius: 4px;
-        color: var(--fm-sky-400);
-    }
-    .ct-config-card-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-    }
-    .ct-badge-info {
-        font-size: 10px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: .06em;
-        padding: 2px 6px;
-        border-radius: 5px;
-        background: rgba(var(--fm-tint-rgb), 0.06);
-        color: var(--muted, var(--fm-slate-400));
-    }
-
-    /* Thresholds Section */
-    .ct-thresholds-wrapper {
-        background: rgba(var(--fm-tint-rgb), 0.015);
-        border: 1px solid rgba(var(--fm-tint-rgb), 0.06);
-        border-radius: 12px;
-        padding: 18px;
-        margin-bottom: 20px;
-    }
-    .ct-section-intro {
-        margin-bottom: 14px;
-    }
-    .ct-section-title {
-        margin: 0;
-        font-size: 14.5px;
-        font-weight: 800;
-        color: var(--fm-strong);
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-    .ct-section-desc {
-        font-size: 12px;
-        color: var(--muted, var(--fm-slate-400));
-        margin: 4px 0 0;
-        line-height: 1.45;
-    }
-
-    /* Thresholds Semantic Table */
-    .ct-thresholds-table-container {
-        width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-    }
-    .ct-thresholds-table {
-        width: 100%;
-        border-collapse: collapse;
-        text-align: left;
-        font-size: 13px;
-    }
-    .ct-thresholds-table th {
-        font-size: 11px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: .06em;
-        color: var(--muted, var(--fm-slate-400));
-        padding: 10px 14px;
-        border-bottom: 1px solid rgba(var(--fm-tint-rgb), 0.08);
-        white-space: nowrap;
-    }
-    .ct-thresholds-table th .th-hint {
-        display: block;
-        font-size: 10.5px;
-        font-weight: 500;
-        text-transform: none;
-        letter-spacing: normal;
-        color: var(--fm-text-muted);
-        margin-top: 2px;
-    }
-    .ct-thresholds-table td {
-        padding: 11px 14px;
-        border-bottom: 1px solid rgba(var(--fm-tint-rgb), 0.04);
-        vertical-align: middle;
-    }
-    .ct-thresholds-table tr:last-child td {
-        border-bottom: none;
-    }
-    .ct-thresholds-table tr:hover td {
-        background: rgba(var(--fm-tint-rgb), 0.02);
-    }
-    .ct-thresholds-table .col-role {
-        width: 220px;
-    }
-    .ct-thresholds-table .col-clause {
-        min-width: 260px;
-    }
-    .ct-thresholds-table .col-cap {
-        min-width: 240px;
-    }
-    .ct-role-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-    }
-    .ct-role-text {
-        font-weight: 700;
-        font-size: 13.5px;
-        color: var(--fm-strong);
-    }
-    .ct-field-with-suffix {
-        display: inline-flex;
-        align-items: center;
-        position: relative;
-        max-width: 100%;
-    }
-    .ct-field-with-suffix input.ct-in {
-        height: 36px;
-        padding-right: 40px;
-        width: 160px;
-        font-weight: 600;
-        font-size: 13px;
-        border-radius: 8px;
-    }
-    .ct-field-with-suffix .ct-suffix {
-        position: absolute;
-        right: 8px;
-        font-size: 10.5px;
-        font-weight: 800;
-        color: var(--muted, var(--fm-slate-400));
-        pointer-events: none;
-        background: rgba(var(--fm-tint-rgb),0.06);
-        padding: 2px 5px;
-        border-radius: 4px;
-    }
-    .ct-cell-helper {
-        display: block;
-        font-size: 11px;
-        color: var(--muted, var(--fm-slate-400));
-        margin-top: 3px;
-    }
-    .ct-cell-helper code {
-        font-size: 10.5px;
-        color: var(--fm-sky-400);
-    }
-
-    /* Settings Footer Actions */
-    .ct-settings-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
-        flex-wrap: wrap;
-        padding-top: 10px;
-    }
-    .ct-save-btn {
-        min-height: 38px;
-        padding: 0 20px;
-        font-size: 13px;
-        font-weight: 800;
-        gap: 8px;
-    }
-    .ct-footer-hint {
-        font-size: 12px;
-        color: var(--muted, var(--fm-slate-400));
-    }
-
-    /* ==========================================================================
-       Teams Grid & Fluid Desktop Player Rows
-       ========================================================================== */
-    .ct-teams-bar {
-        display: flex;
-        gap: 10px;
-        align-items: center;
-        justify-content: flex-end;
-        margin-bottom: 14px;
-        font-size: 12.5px;
-        flex-wrap: wrap;
-    }
-    .ct-teams-actions { gap: 8px; }
-    .ct-teams-bar .ct-teams-label {
-        font-weight: 800;
-        font-size: 15px;
-        color: var(--fm-strong);
-        margin-right: auto;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    /* Responsive Multi-column Grid with Ergonomic Minimum Width */
-    .ct-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
-        gap: 16px;
-        align-items: start;
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    /* Team Card Container */
-    .ct-team {
-        min-width: 0;
-        width: 100%;
-        box-sizing: border-box;
-        border-radius: 12px;
-        overflow: hidden;
-        border: 1px solid var(--line);
-        background: var(--fm-card, var(--panel-2, var(--fm-surface)));
-        padding: 0;
-        transition: border-color .15s ease, box-shadow .15s ease;
-    }
-    .ct-team:hover {
-        border-color: rgba(var(--fm-tint-rgb), 0.18);
-    }
-    .ct-team > summary {
-        cursor: pointer;
-        list-style: none;
-        padding: 12px 14px;
-        user-select: none;
-        -webkit-tap-highlight-color: transparent;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        background: rgba(var(--fm-tint-rgb), 0.02);
-        transition: background .15s ease;
-    }
-    .ct-team > summary:hover {
-        background: rgba(var(--fm-tint-rgb), 0.04);
-    }
-    .ct-team > summary::-webkit-details-marker { display: none; }
-    .ct-team[open] > summary {
-        border-bottom: 1px solid rgba(var(--fm-tint-rgb), 0.07);
-        background: rgba(var(--fm-tint-rgb), 0.03);
-    }
-    .ct-team-summary-title {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 14.5px;
-        font-weight: 800;
-        color: var(--fm-strong);
-        margin: 0;
-        min-width: 0;
-    }
-    .ct-team-chevron {
-        font-size: 11px;
-        color: var(--muted, var(--fm-slate-400));
-        transition: transform .2s ease;
-        display: inline-block;
-        flex-shrink: 0;
-    }
-    .ct-team[open] .ct-team-chevron {
-        transform: rotate(90deg);
-        color: var(--accent, var(--fm-emerald-500));
-    }
-    .ct-team-badges {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-wrap: wrap;
-        justify-content: flex-end;
-    }
-    .ct-team-roster {
-        padding: 6px 8px;
-    }
-
-    /* Player Row: Fluid on Desktop */
-    .ct-row {
-        box-sizing: border-box;
-        border-bottom: 1px solid rgba(var(--fm-tint-rgb), 0.04);
-        padding: 8px 8px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        border-radius: 8px;
-        transition: background .12s ease;
-    }
-    .ct-row:last-child { border-bottom: none; }
-    .ct-row:hover {
-        background: rgba(var(--fm-tint-rgb), 0.035);
-    }
-    .ct-row-top {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex: 1;
-        min-width: 0;
-    }
-    .ct-row-top .role-badge {
-        flex-shrink: 0;
-        width: 22px;
-        height: 22px;
-        font-size: 11px;
-        font-weight: 800;
-        border-radius: 6px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-    }
-    .ct-name {
-        font-weight: 700;
-        font-size: 13.5px;
-        color: var(--fm-strong);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        flex: 1;
-        min-width: 60px;
-    }
-    .ct-cost {
-        font-size: 11.5px;
-        font-weight: 800;
-        color: var(--muted, var(--fm-slate-400));
-        background: rgba(var(--fm-tint-rgb), 0.05);
-        padding: 2px 7px;
-        border-radius: 6px;
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
-    .ct-years {
-        font-size: 11.5px;
-        font-weight: 800;
-        padding: 2.5px 8px;
-        border-radius: 6px;
-        background: rgba(var(--fm-tint-rgb), 0.06);
-        color: var(--muted, var(--fm-slate-400));
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
-    .ct-years.pending { background: rgba(var(--fm-accent-rgb), 0.15); color: var(--fm-strong); border: 1px solid rgba(var(--fm-accent-rgb), 0.25); }
-    .ct-years.exp { background: rgba(239, 68, 68, 0.15); color: var(--fm-red-400); border: 1px solid rgba(239, 68, 68, 0.25); }
-    .ct-years.last { background: rgba(234, 179, 8, 0.15); color: var(--fm-amber-400); border: 1px solid rgba(234, 179, 8, 0.25); }
-
-    .ct-act {
-        display: flex;
-        gap: 6px;
-        align-items: center;
-        justify-content: flex-end;
-        flex-shrink: 0;
-    }
-    .ct-act form {
-        display: flex;
-        gap: 6px;
-        align-items: center;
-        margin: 0;
-    }
-    .ct-act select, .ct-act input {
-        height: 30px;
-        font-size: 12.5px;
-        border-radius: 7px;
-        border: 1px solid var(--line);
-        background: var(--panel, #0f172a);
-        color: inherit;
-        padding: 2px 8px;
-        box-sizing: border-box;
-    }
-    .ct-act button.ct-btn {
-        height: 30px;
-        font-size: 12px;
-        padding: 0 10px;
-    }
-
-    /* Mobile Player Row (Stacked Touch Card) */
-    @media (max-width: 679px) {
-        .ct-head {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 12px;
-        }
-        .ct-bar {
-            width: 100%;
-            box-sizing: border-box;
-        }
-        .ct-bar .ct-btn {
-            height: 38px;
-            font-size: 13px;
-        }
-        .ct-grid {
-            grid-template-columns: 1fr;
-            gap: 12px;
-        }
-        .ct-row {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 8px;
-            padding: 10px 10px;
-            background: rgba(var(--fm-tint-rgb), 0.02);
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            margin-bottom: 8px;
-        }
-        .ct-row-top {
-            justify-content: space-between;
-            width: 100%;
-        }
-        .ct-act {
-            width: 100%;
-            padding-top: 6px;
-            border-top: 1px solid rgba(var(--fm-tint-rgb), 0.06);
-        }
-        .ct-act form {
-            width: 100%;
-            display: flex;
-            gap: 8px;
-        }
-        .ct-act select, .ct-act input {
-            height: 36px;
-            font-size: 13px;
-            flex: 1;
-            min-width: 0;
-        }
-        .ct-act button.ct-btn {
-            height: 36px;
-            font-size: 13px;
-            flex: 1;
-        }
-    }
-
-    /* ==========================================================================
-       Departures ("Usciti dalla Serie A") Section
-       ========================================================================== */
-    .ct-departures-card {
-        background: var(--fm-card, var(--panel-2, var(--fm-surface)));
-        border: 1px solid var(--fm-border, var(--line, rgba(var(--fm-tint-rgb), 0.1)));
-        border-radius: 14px;
-        padding: 22px;
-        margin-top: 22px;
-        box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
-        position: relative;
-        overflow: hidden;
-    }
-    .ct-departures-card::before {
-        content: "";
-        position: absolute;
-        top: 0; left: 0; right: 0;
-        height: 2px;
-        background: linear-gradient(90deg, var(--fm-amber-500) 0%, var(--fm-red-500) 100%);
-        opacity: 0.8;
-    }
-    .ct-departures-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
-        flex-wrap: wrap;
-        margin-bottom: 12px;
-    }
-    .ct-departures-title-group {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    .ct-departures-title {
-        margin: 0;
-        font-size: 16px;
-        font-weight: 800;
-        color: var(--fm-strong);
-    }
-    .ct-departures-pills {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        align-items: center;
-    }
-
-    /* Departures Unified Toolbar */
-    .ct-departures-toolbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        flex-wrap: wrap;
-        padding: 12px 14px;
-        background: rgba(var(--fm-tint-rgb), 0.02);
-        border: 1px solid rgba(var(--fm-tint-rgb), 0.06);
-        border-radius: 10px;
-        margin-bottom: 16px;
-    }
-    .ct-toolbar-group {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
-    .ct-manual-flag-form {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin: 0;
-    }
-    .ct-manual-flag-form select {
-        padding: 6px 10px;
-        border-radius: 8px;
-        border: 1px solid var(--line);
-        background: var(--panel, #0f172a);
-        color: inherit;
-        font-size: 12.5px;
-        max-width: 320px;
-        height: 34px;
-    }
-
-    /* Left Serie A item: fluid desktop card */
-    .ct-left-item {
-        padding: 12px 16px;
-        border: 1px solid rgba(var(--fm-tint-rgb), 0.07);
-        border-radius: 12px;
-        background: rgba(var(--fm-tint-rgb), 0.025);
-        margin-bottom: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        box-sizing: border-box;
-        transition: border-color .15s ease, background .15s ease;
-    }
-    .ct-left-item:hover {
-        border-color: rgba(var(--fm-tint-rgb), 0.16);
-        background: rgba(var(--fm-tint-rgb), 0.04);
-    }
-    .ct-left-info {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-width: 0;
-        flex: 1;
-        flex-wrap: wrap;
-    }
-    .ct-left-info .role-badge {
-        flex-shrink: 0;
-        width: 22px;
-        height: 22px;
-        font-size: 11px;
-        font-weight: 800;
-        border-radius: 6px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-    }
-    .ct-left-meta-main {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-wrap: wrap;
-        min-width: 0;
-    }
-    .ct-left-meta-main .ct-name {
-        font-size: 14.5px;
-        font-weight: 800;
-        color: var(--fm-strong);
-    }
-    .ct-left-details {
-        font-size: 12px;
-        color: var(--muted, var(--fm-slate-400));
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        flex-wrap: wrap;
-    }
-    .ct-left-act {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        flex-shrink: 0;
-    }
-    .ct-left-res-form {
-        display: flex;
-        gap: 6px;
-        align-items: center;
-        margin: 0;
-    }
-    .ct-in-club {
-        width: 190px;
-        max-width: 240px;
-    }
-    .ct-in-outcome {
-        width: 145px;
-    }
-    .ct-in-pos {
-        width: 60px;
-        text-align: center;
-    }
-
-    /* Mobile / Tablet for Departures (<= 840px) */
-    @media (max-width: 840px) {
-        .ct-departures-toolbar {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 12px;
-        }
-        .ct-toolbar-group {
-            width: 100%;
-        }
-        .ct-manual-flag-form {
-            width: 100%;
-        }
-        .ct-manual-flag-form select {
-            flex: 1;
-            max-width: 100%;
-            height: 38px;
-        }
-        .ct-left-item {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 12px;
-        }
-        .ct-left-info {
-            width: 100%;
-        }
-        .ct-left-act {
-            flex-direction: column;
-            align-items: stretch;
-            width: 100%;
-        }
-        .ct-left-res-form {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 8px;
-            width: 100%;
-        }
-        .ct-left-res-form .ct-in {
-            width: 100% !important;
-            max-width: 100% !important;
-            height: 38px;
-            font-size: 13.5px;
-        }
-        .ct-left-res-form button.ct-btn,
-        .ct-left-res-form .ct-comp-badge {
-            width: 100% !important;
-            height: 38px;
-            font-size: 13.5px;
-        }
-        .ct-left-detect-form {
-            width: 100%;
-        }
-        .ct-left-detect-form button.ct-btn {
-            width: 100%;
-            height: 36px;
-        }
-    }
-
-    /* Responsive for mobile settings table (<= 640px) */
-    @media (max-width: 640px) {
-        .ct-settings-card { padding: 14px; }
-        .ct-thresholds-wrapper { padding: 12px; }
-        .ct-thresholds-table thead { display: none; }
-        .ct-thresholds-table,
-        .ct-thresholds-table tbody,
-        .ct-thresholds-table tr,
-        .ct-thresholds-table td {
-            display: block;
-            width: 100%;
-            box-sizing: border-box;
-        }
-        .ct-thresholds-table tr {
-            background: rgba(var(--fm-tint-rgb), 0.025);
-            border: 1px solid rgba(var(--fm-tint-rgb), 0.08);
-            border-radius: 10px;
-            padding: 12px;
-            margin-bottom: 10px;
-        }
-        .ct-thresholds-table td {
-            padding: 6px 0;
-            border-bottom: none;
-        }
-        .ct-thresholds-table .col-role {
-            padding-bottom: 8px;
-            margin-bottom: 6px;
-            border-bottom: 1px solid rgba(var(--fm-tint-rgb), 0.06);
-        }
-        .ct-field-with-suffix { width: 100%; }
-        .ct-field-with-suffix input.ct-in { width: 100%; }
-        .ct-settings-footer {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 10px;
-        }
-        .ct-save-btn { width: 100%; height: 40px; }
-    }
-
-    /* ==========================================================================
-       Audit Log Feed ("Registro dadi e contratti")
-       ========================================================================== */
-    .ct-log-card {
-        background: var(--fm-card, var(--panel-2, var(--fm-surface)));
-        border: 1px solid var(--fm-border, var(--line, rgba(var(--fm-tint-rgb), 0.1)));
-        border-radius: 14px;
-        padding: 20px 22px;
-        margin-top: 22px;
-        box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
-    }
-    .ct-log-feed {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        margin-top: 12px;
-    }
-    .ct-log-item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 8px 12px;
-        border-radius: 8px;
-        background: rgba(var(--fm-tint-rgb), 0.02);
-        border: 1px solid rgba(var(--fm-tint-rgb), 0.04);
-        font-size: 12.5px;
-        transition: background .12s ease;
-    }
-    .ct-log-item:hover {
-        background: rgba(var(--fm-tint-rgb), 0.04);
-    }
-    .ct-log-left {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-width: 0;
-        flex: 1;
-        flex-wrap: wrap;
-    }
-    .ct-log-time {
-        font-size: 11.5px;
-        color: var(--muted, var(--fm-slate-400));
-        font-family: monospace;
-        background: rgba(var(--fm-tint-rgb), 0.05);
-        padding: 2px 6px;
-        border-radius: 4px;
-    }
-    .ct-log-kind {
-        font-weight: 700;
-        color: var(--fm-strong);
-    }
-    .ct-log-target {
-        color: var(--ink, #f1f5f9);
-    }
-    .ct-log-right {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        flex-shrink: 0;
-    }
-    @media (max-width: 680px) {
-        .ct-log-item {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 6px;
-        }
-    }
-</style>
-
-
-<div class="ct-page">
-<div class="ct-head">
-    <div class="ct-head-info">
-        <div class="ct-head-title-wrap">
-            <div class="ct-head-icon">
-                <svg class="ic" style="width:20px;height:20px"><use href="#i-shield"/></svg>
-            </div>
-            <h1>Contratti di permanenza</h1>
-        </div>
-        <div class="ct-head-sub">
-            Dado contratti all'acquisto (clausola per ruolo, blocco portieri, scommessa Under 21), rinnovi col dado verde/rosso a fine contratto. Regolamento comma 4.
-        </div>
+<div class="wk">
+<div class="wk-head">
+    <div>
+        {% if current_league and current_league.contracts_enabled %}<p>Stagione {{ current_league.season_number }}{% if current_league.renewals_open %}, rinnovi aperti{% endif %}</p>{% endif %}
+        <h1>Contratti</h1>
     </div>
     {% if current_league and current_league.contracts_enabled %}
-    <div class="ct-bar fm-onerow">
-        <span class="ct-season-pill">
-            <svg class="ic" style="width:14px;height:14px"><use href="#i-calendar"/></svg>
-            <span>Stagione <b>{{ current_league.season_number }}</b></span>
-        </span>
-        {% if current_league.renewals_open %}
-        <span class="ct-pill warn">
-            <span class="ct-status-dot" style="background:var(--fm-amber-400)"></span>
-            <span>Rinnovi aperti</span>
-        </span>
-        {% endif %}
-        <form method="post" action="{% url 'admin_contracts_action' %}" onsubmit="return confirm('Iniziare una nuova stagione? Tutti i contratti scalano di un anno e si aprono i rinnovi per quelli scaduti.');">
-            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}">
-            <input type="hidden" name="action" value="new_season">
-            <button type="submit" class="ct-btn go">
-                <svg class="ic" style="width:14px;height:14px"><use href="#i-plus"/></svg>
-                <span>Nuova stagione</span>
-            </button>
-        </form>
-        <a class="ct-btn" target="_blank" rel="noopener"
-           href="{% url 'admin_print_renewals' %}?league={{ current_league.id }}"
-           title="Il foglio «Rinnovo contratti» con i contratti scaduti e gli esiti già decisi">
-            <svg class="ic" style="width:14px;height:14px"><use href="#i-file"/></svg>
-            <span>Lista rinnovi</span>
-        </a>
-        <a class="ct-btn" href="{% url 'admin_export_renewals' %}?league={{ current_league.id }}">
-            <svg class="ic" style="width:14px;height:14px"><use href="#i-download"/></svg>
-            <span>Excel</span>
-        </a>
-        {% if current_league.renewals_open %}
-        <form method="post" action="{% url 'admin_contracts_action' %}">
-            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}">
-            <input type="hidden" name="action" value="close_renewals">
-            <button type="submit" class="ct-btn">Chiudi rinnovi</button>
-        </form>
-        {% endif %}
-    </div>
+    {% if current_league.renewals_open %}
+    <form method="post" action="{% url 'admin_contracts_action' %}">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="close_renewals">
+        <button type="submit" class="fc-go">Chiudi rinnovi</button>
+    </form>
+    {% elif pending_total %}
+    <a class="fc-go" href="#ct-squadre">Tira i dadi</a>
     {% endif %}
+    {% endif %}
+</div>
+
+{% if current_league and current_league.contracts_enabled %}
+<ol class="wk-steps">
+    <li{% if step == "dadi" %} class="now" aria-current="step"{% endif %}><a href="#ct-squadre"><b>Dadi degli acquisti</b><span>{% if pending_total %}{{ pending_total }} da tirare{% else %}tutti tirati{% endif %}</span></a></li>
+    <li{% if step == "stagione" %} class="now" aria-current="step"{% endif %}><a href="#ct-stagione"><b>Stagione in corso</b><span>{{ last_total }} all'ultimo anno</span></a></li>
+    <li{% if step == "rinnovi" %} class="now" aria-current="step"{% endif %}><a href="#ct-squadre"><b>Rinnovi</b><span>{% if current_league.renewals_open %}{{ renewals_total }} dichiarati, {{ expired_total }} scaduti{% else %}a fine campionato{% endif %}</span></a></li>
+</ol>
+{% endif %}
 </div>
 
 {% if current_league %}
@@ -1183,12 +36,10 @@
         Qui gestisci i <b>contratti di permanenza</b>: quanti anni ogni giocatore resta nella sua squadra e chi si rinnova a fine contratto.
         <ol>
             {% if not current_league.contracts_enabled %}
-            <li>I contratti sono spenti: in <b>Regole e Parametri Contratti</b> accendi <b>Abilita Contratti di Permanenza</b>,
+            <li>I contratti sono spenti: in <b>Regole dei contratti</b> accendi <b>Abilita Contratti di Permanenza</b>,
                 controlla le <b>Facce Dado Contratti</b> e le soglie per ruolo, poi premi <b>Salva impostazioni</b>.</li>
             {% else %}
-            <li>In <b>Regole e Parametri Contratti</b> controlla le <b>Facce Dado Contratti</b> e, per ogni ruolo,
-                la <b>clausola FM</b> e l'<b>incasso max</b>. Se cambi qualcosa premi <b>Salva impostazioni</b>.</li>
-            <li>Apri una squadra in <b>Squadre della Lega</b>: per ogni giocatore <b>da tirare</b> premi <b>Tira</b>.
+                        <li>Apri una squadra in <b>Le squadre</b>: per ogni giocatore <b>da tirare</b> premi <b>Tira</b>.
                 Lascia per il dado virtuale, oppure scegli il numero se avete tirato un dado vero.</li>
             <li>Per correggere un contratto scrivi gli anni accanto al giocatore e premi <b>Imposta</b>.</li>
             {% if current_league.renewals_open %}
@@ -1199,6 +50,7 @@
             <li>A fine campionato premi <b>Nuova stagione</b>: i contratti scalano di un anno e si aprono i rinnovi per quelli scaduti.</li>
             {% endif %}
             {% endif %}
+            {% if current_league.contracts_enabled %}<li>Facce del dado, clausole e incassi per ruolo sono in fondo, in <b>Regole dei contratti</b>.</li>{% endif %}
             <li>In <b>Usciti dalla Serie A</b> trovi chi ha lasciato il campionato.
                 {% if apifootball %}Premi <b>Controlla tutte le rose</b> per cercarli da solo, oppure segnalali{% else %}Segnalali{% endif %}
                 con <b>Segnala uscita</b>; poi scegli l'esito e premi <b>Conferma</b>: la squadra incassa il compenso.</li>
@@ -1217,217 +69,68 @@
 {% endif %}
 
 {% if not current_league %}
-<div class="panel muted" style="padding:24px;text-align:center">Seleziona una lega dal menu in alto.</div>
+<div class="panel muted">Seleziona una lega dal menu.</div>
 {% else %}
-<!-- ==========================================================================
-     Contracts Settings Card
-     ========================================================================== -->
-<div class="panel ct-settings-card">
-    <div class="ct-settings-head">
-        <div class="ct-settings-title-group">
-            <div class="ct-settings-icon-badge">
-                <svg class="ic" style="width:20px;height:20px"><use href="#i-gear"/></svg>
-            </div>
-            <div>
-                <h2 class="ct-settings-title">Regole e Parametri Contratti</h2>
-                <div class="ct-settings-sub">Configurazione delle regole contrattuali per la lega <b>{{ current_league.name }}</b></div>
-            </div>
-        </div>
-        <div class="ct-status-chip {% if current_league.contracts_enabled %}active{% endif %}" id="ct-status-chip">
-            <span class="ct-status-dot"></span>
-            <span>{% if current_league.contracts_enabled %}Contratti Attivi{% else %}Contratti Disattivati{% endif %}</span>
-        </div>
-    </div>
 
-    <form method="post" action="{% url 'admin_contracts_action' %}" class="ct-settings-form">
-        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <input type="hidden" name="league_id" value="{{ current_league.id }}">
-        <input type="hidden" name="action" value="settings">
-
-        <!-- Top Settings Grid -->
-        <div class="ct-config-grid">
-            <!-- Toggle Activation Card -->
-            <label class="ct-config-card ct-toggle-card" for="ct-contracts-toggle">
-                <input type="checkbox" name="contracts_enabled" value="1"{% if current_league.contracts_enabled %} checked{% endif %} class="ct-switch-input" id="ct-contracts-toggle">
-                <span class="ct-switch-track">
-                    <span class="ct-switch-thumb"></span>
-                </span>
-                <div class="ct-config-card-text">
-                    <span class="ct-card-label">Abilita Contratti di Permanenza</span>
-                    <span class="ct-card-desc">Attiva i contratti pluriennali, rinnovi col dado e clausole</span>
-                </div>
-            </label>
-
-            <!-- Dice Faces Field Card -->
-            <div class="ct-config-card">
-                <div class="ct-config-card-header">
-                    <label for="ct-faces" class="ct-card-label">
-                        <span class="ct-label-icon">🎲</span> Facce Dado Contratti
-                    </label>
-                    <span class="ct-badge-info">Anni</span>
-                </div>
-                <div class="ct-input-wrap">
-                    <input id="ct-faces" class="ct-in" name="faces" value="{{ crules.faces|join:',' }}" placeholder="1,1,2,2,3,3" title="Anni di ogni faccia, separati da virgola" style="width:100%">
-                </div>
-                <div class="ct-card-desc">Anni assegnati da ogni faccia del dado (es. <code>1,1,2,2,3,3</code>)</div>
-            </div>
-
-            <!-- Il limite dei portieri è una regola della rosa: si imposta con la lega. -->
-            <div class="ct-config-card">
-                <div class="ct-config-card-header">
-                    <span class="ct-card-label"><span class="ct-label-icon">🧤</span> Max Squadre Serie A Portieri</span>
-                    <span class="ct-badge-info">Portieri</span>
-                </div>
-                <div class="ct-card-desc">{% if current_league.gk_max_clubs %}Al massimo {{ current_league.gk_max_clubs }} squadre{% else %}Nessun limite{% endif %}. Si imposta nelle <a href="{% purl 'admin_league_settings' %}?league={{ current_league.id }}#set-rosa-{{ current_league.id }}">impostazioni della lega</a> (Rosa).</div>
-            </div>
-        </div>
-
-        <!-- Section: Thresholds & Buyout Clauses -->
-        <div class="ct-thresholds-wrapper">
-            <div class="ct-section-intro">
-                <h3 class="ct-section-title">Soglie Clausole e Massimali di Incasso per Ruolo</h3>
-                <p class="ct-section-desc">
-                    La <b>clausola FM</b> stabilisce il costo d'asta minimo per sbloccare 2 o 3 anni di contratto. L'<b>incasso max</b> è il tetto massimo recuperabile in FM in caso di rescissione.
-                </p>
-            </div>
-
-            <!-- Semantic Responsive Table -->
-            <div class="ct-thresholds-table-container">
-                <table class="ct-thresholds-table">
-                    <thead>
-                        <tr>
-                            <th class="col-role">Ruolo</th>
-                            <th class="col-clause">
-                                <span>Clausola FM (2 / 3 anni)</span>
-                                <span class="th-hint">Prezzo asta minimo per sbloccare 2 o 3 anni</span>
-                            </th>
-                            <th class="col-cap">
-                                <span>Incasso Max da Rescissione</span>
-                                <span class="th-hint">Tetto massimo indennizzo FM recuperabile</span>
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for code, label in roles %}
-                        <tr class="ct-role-row">
-                            <td class="col-role">
-                                <div class="ct-role-pill">
-                                    <span class="role-badge role-{{ code }}">{{ code }}</span>
-                                    <span class="ct-role-text">{{ label }}</span>
-                                </div>
-                            </td>
-                            <td class="col-clause">
-                                <div class="ct-field-with-suffix">
-                                    <input class="ct-in ct-in-number" name="thr_{{ code }}" value="{% for role, pair in crules.thresholds.items %}{% if role == code %}{{ pair|join:',' }}{% endif %}{% endfor %}" placeholder="es. 100,150">
-                                    <span class="ct-suffix">FM</span>
-                                </div>
-                                <span class="ct-cell-helper">Separati da virgola: <code>soglia 2 anni, soglia 3 anni</code></span>
-                            </td>
-                            <td class="col-cap">
-                                <div class="ct-field-with-suffix">
-                                    <input class="ct-in ct-in-number" name="cap_{{ code }}" value="{% for role, cap in crules.rescind_proceeds_cap.items %}{% if role == code %}{{ cap }}{% endif %}{% endfor %}" placeholder="es. 150">
-                                    <span class="ct-suffix">FM</span>
-                                </div>
-                                <span class="ct-cell-helper">Valore massimo recuperabile</span>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- Submit Footer -->
-        <div class="ct-settings-footer">
-            <button type="submit" class="ct-btn go ct-save-btn">
-                <svg class="ic" style="width:16px;height:16px"><use href="#i-save"/></svg>
-                <span>Salva impostazioni</span>
-            </button>
-            <div class="ct-footer-hint">
-                Le modifiche alle soglie influenzeranno immediatamente i contratti e le rescissioni.
-            </div>
-        </div>
-    </form>
-</div>
-
-<!-- ==========================================================================
-     Teams Grid Section
-     ========================================================================== -->
 {% if current_league.contracts_enabled %}
-<div class="ct-teams-bar">
-    <span class="ct-teams-label">
-        <svg class="ic" style="width:18px;height:18px;color:var(--accent)"><use href="#i-users"/></svg>
-        <span>Squadre della Lega</span>
-    </span>
-    <div class="ct-teams-actions fm-onerow">
-        <button type="button" class="ct-btn" data-teams="open">Espandi tutte</button>
-        <button type="button" class="ct-btn" data-teams="close">Comprimi tutte</button>
-    </div>
-</div>
-
-<div class="ct-grid">
+<section class="pn-sec" id="ct-squadre">
+    <h2 class="fc-h">Le squadre
+        <span class="pn-acts fm-onerow">
+            <button type="button" class="fm-btn fm-btn-secondary fm-btn-sm" data-teams="open">Espandi tutte</button>
+            <button type="button" class="fm-btn fm-btn-secondary fm-btn-sm" data-teams="close">Comprimi tutte</button>
+        </span></h2>
+    <div class="ct-list">
     {% for t in teams %}
     <details class="panel ct-team" id="team-{{ t.team.id }}">
         <summary>
-            <div class="ct-team-summary-title">
-                <span class="ct-team-chevron">▶</span>
-                <span>{{ t.team.display_name }}</span>
-            </div>
-            <div class="ct-team-badges fm-onerow">
-                <span class="ct-pill">{{ t.players|length }} giocator{{ t.players|length|pluralize:"e,i" }}</span>
-                {% if t.pending %}<span class="ct-pill info">{{ t.pending }} da tirare</span>{% endif %}
-                {% if t.expired %}<span class="ct-pill bad">{{ t.expired }} scadut{{ t.expired|pluralize:"o,i" }}</span>{% endif %}
-                {% if t.last_year %}<span class="ct-pill warn">{{ t.last_year }} all'ultimo anno</span>{% endif %}
-            </div>
+            <span class="wk-team"><i style="{% divisa t.team %}"></i>{{ t.team.display_name }}</span>
+            <span class="ct-sum">
+                {% if t.pending %}<em>{{ t.pending }} da tirare</em>{% endif %}
+                {% if t.expired %}<em>{{ t.expired }} scadut{{ t.expired|pluralize:"o,i" }}</em>{% endif %}
+                {% if t.last_year %}<span>{{ t.last_year }} all'ultimo anno</span>{% endif %}
+                <span class="hide-s">{{ t.players|length }} giocator{{ t.players|length|pluralize:"e,i" }}</span>
+            </span>
         </summary>
-        <div class="ct-team-roster">
+        {% if t.players %}
+        <div class="fg-grid is-wide">
             {% for p in t.players %}
-            <div class="ct-row">
-                <div class="ct-row-top">
-                    <span class="role-badge role-{{ p.role }}">{{ p.role }}</span>
-                    <span class="ct-name" title="{{ p.name }}">{{ p.name }}</span>
-                    <span class="ct-cost">{{ p.cost|floatformat:0 }} FM</span>
-                    <span class="ct-years{% if p.contract_years is None %} pending{% elif p.contract_years == 0 %} exp{% elif p.contract_years == 1 %} last{% endif %}">
-                        {% if p.contract_years is None %}da tirare{% if p.min_years > 1 %} (min {{ p.min_years }}){% endif %}
-                        {% elif p.contract_years == 0 %}scaduto{% if p.renewal_declared %} · rinnovo{% endif %}
-                        {% else %}{{ p.contract_years }} ann{{ p.contract_years|pluralize:"o,i" }}{% endif %}
-                    </span>
-                </div>
-                <div class="ct-act">
-                    {% if p.contract_years is None %}
-                    <form method="post" action="{% url 'admin_contracts_action' %}" data-dice="contract" data-player="{{ p.name }}">
-                        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}">
-                        <input type="hidden" name="action" value="roll"><input type="hidden" name="player_id" value="{{ p.id }}">
-                        <select name="manual_face" title="Lascia per il dado virtuale o scegli il risultato del dado vero">
-                            <option value="">🎲</option>{% for f in contract_faces %}<option value="{{ f }}">{{ f }}</option>{% endfor %}
-                        </select>
-                        <button type="submit" class="ct-btn go">Tira</button>
-                    </form>
-                    {% elif p.contract_years == 0 and p.renewal_declared and current_league.renewals_open %}
-                    <form method="post" action="{% url 'admin_contracts_action' %}" data-dice="renewal" data-player="{{ p.name }}">
-                        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}">
-                        <input type="hidden" name="action" value="renew"><input type="hidden" name="player_id" value="{{ p.id }}">
-                        <select name="manual_outcome" title="Dado rinnovo"><option value="">🎲</option><option value="green">🟢</option><option value="red">🔴</option></select>
-                        <select name="manual_face" title="Dado contratti (se verde inserito a mano)"><option value="">🎲</option>{% for f in contract_faces %}<option value="{{ f }}">{{ f }}</option>{% endfor %}</select>
-                        <button type="submit" class="ct-btn go">Rinnovo</button>
-                    </form>
-                    {% else %}
-                    <form method="post" action="{% url 'admin_contracts_action' %}">
-                        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}">
-                        <input type="hidden" name="action" value="set"><input type="hidden" name="player_id" value="{{ p.id }}">
-                        <input type="number" name="years" min="0" max="4" value="{{ p.contract_years|default_if_none:'' }}" style="width:48px" title="Anni di contratto">
-                        <button type="submit" class="ct-btn">Imposta</button>
-                    </form>
-                    {% endif %}
-                </div>
-            </div>
-            {% empty %}
-            <div class="muted" style="font-size:12.5px;padding:12px;text-align:center">Rosa vuota.</div>
+            <article class="fg">
+                <span class="fg-ro">{{ p.role }}</span>
+                {% if p.contract_years is not None %}<span class="fg-qt" title="Anni di contratto">{{ p.contract_years }}a</span>{% endif %}
+                <span class="fg-pic">{% figura p %}</span>
+                <b class="fg-nm">{{ p.name }}</b>
+                <span class="fg-cl">{{ p.team }}, {{ p.cost|floatformat:0 }} FM</span>
+                <span class="fg-ft ct-ft{% if p.contract_years is None or p.contract_years == 0 %} is-ask{% endif %}">{% if p.contract_years is None %}da tirare{% if p.min_years > 1 %} (min {{ p.min_years }}){% endif %}{% elif p.contract_years == 0 %}scaduto{% if p.renewal_declared %}, da rinnovare{% endif %}{% elif p.contract_years == 1 %}ultimo anno{% else %}{{ p.contract_years }} anni{% endif %}</span>
+                {% if p.contract_years is None %}
+                <form class="ct-act" method="post" action="{% url 'admin_contracts_action' %}" data-dice="contract" data-player="{{ p.name }}">
+                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="roll"><input type="hidden" name="player_id" value="{{ p.id }}">
+                    <select name="manual_face" aria-label="Risultato del dado per {{ p.name }}" title="Lascia «Dado» per il dado virtuale o scegli il risultato del dado vero">
+                        <option value="">Dado</option>{% for f in contract_faces %}<option value="{{ f }}">{{ f }}</option>{% endfor %}
+                    </select>
+                    <button type="submit" class="go">Tira</button>
+                </form>
+                {% elif p.contract_years == 0 and p.renewal_declared and current_league.renewals_open %}
+                <form class="ct-act is-two" method="post" action="{% url 'admin_contracts_action' %}" data-dice="renewal" data-player="{{ p.name }}">
+                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="renew"><input type="hidden" name="player_id" value="{{ p.id }}">
+                    <select name="manual_outcome" aria-label="Dado rinnovo per {{ p.name }}" title="Dado rinnovo"><option value="">Dado</option><option value="green">Verde</option><option value="red">Rosso</option></select>
+                    <select name="manual_face" aria-label="Dado contratti per {{ p.name }}" title="Dado contratti (se verde inserito a mano)"><option value="">Anni</option>{% for f in contract_faces %}<option value="{{ f }}">{{ f }}</option>{% endfor %}</select>
+                    <button type="submit" class="go">Rinnovo</button>
+                </form>
+                {% else %}
+                <form class="ct-act" method="post" action="{% url 'admin_contracts_action' %}">
+                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="set"><input type="hidden" name="player_id" value="{{ p.id }}">
+                    <input type="number" name="years" min="0" max="4" value="{{ p.contract_years|default_if_none:'' }}" aria-label="Anni di contratto di {{ p.name }}">
+                    <button type="submit">Imposta</button>
+                </form>
+                {% endif %}
+            </article>
             {% endfor %}
         </div>
+        {% else %}<p class="fc-note">Rosa vuota.</p>{% endif %}
     </details>
     {% endfor %}
-</div>
+    </div>
+</section>
 
 {% include "auctions/_dice_roll.html" %}
 <script>
@@ -1478,104 +181,31 @@
         });
     });
 
-    var toggle = document.getElementById("ct-contracts-toggle");
-    var chip = document.getElementById("ct-status-chip");
-    if (toggle && chip) {
-        toggle.addEventListener("change", function () {
-            if (toggle.checked) {
-                chip.classList.add("active");
-                chip.querySelector("span:last-child").textContent = "Contratti Attivi";
-            } else {
-                chip.classList.remove("active");
-                chip.querySelector("span:last-child").textContent = "Contratti Disattivati";
-            }
-        });
-    }
 })();
 </script>
+
+<section class="pn-sec" id="ct-stagione">
+    <h2 class="fc-h">Fine stagione e rinnovi</h2>
+    <ul class="fc-rows">
+        <li><span>Nuova stagione<small>A fine campionato: i contratti scalano di un anno e si aprono i rinnovi per quelli scaduti.</small></span>
+            <form method="post" action="{% url 'admin_contracts_action' %}" onsubmit="return confirm('Iniziare una nuova stagione? Tutti i contratti scalano di un anno e si aprono i rinnovi per quelli scaduti.');">
+                {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="new_season">
+                <button type="submit" class="fm-btn fm-btn-secondary">Nuova stagione</button>
+            </form></li>
+        <li><span>Lista rinnovi<small>Il foglio «Rinnovo contratti» con i contratti scaduti e gli esiti già decisi.</small></span>
+            <span class="pn-acts fm-onerow">
+                <a class="fm-btn fm-btn-secondary" target="_blank" rel="noopener" href="{% url 'admin_print_renewals' %}?league={{ current_league.id }}">Stampa</a>
+                <a class="fm-btn fm-btn-secondary" href="{% url 'admin_export_renewals' %}?league={{ current_league.id }}">Excel</a>
+            </span></li>
+    </ul>
+</section>
 {% endif %}
 
-<!-- ==========================================================================
-     Departures ("Usciti dalla Serie A") Panel
-     ========================================================================== -->
-<div class="panel ct-departures-card">
-    <div class="ct-departures-head">
-        <div class="ct-departures-title-group">
-            <h3 class="ct-departures-title">Usciti dalla Serie A (5.05 – 5.09)</h3>
-        </div>
-        <div class="ct-departures-pills">
-            {% if apifootball and api_status.outage %}
-            <span class="ct-pill warn" title="{{ api_status.outage.reason }}">
-                <span class="ct-status-dot" style="background:var(--fm-amber-500)"></span>
-                <span>API-Football ferma fino alle {{ api_status.outage.until|time:"H:i" }}</span>
-            </span>
-            {% elif apifootball %}
-            <span class="ct-pill good">
-                <span class="ct-status-dot" style="background:var(--fm-green-500)"></span>
-                <span>API-Football attiva</span>
-            </span>
-            {% else %}
-            <span class="ct-pill bad">
-                <span class="ct-status-dot" style="background:var(--fm-red-500)"></span>
-                <span>API-Football non configurata</span>
-            </span>
-            {% endif %}
-            <span class="ct-pill{% if not uefa_count or uefa_stale %} warn{% endif %}"{% if uefa_count %} title="Oltre {{ uefa_max_age }} giorni si riscarica da solo alla prossima ricerca"{% endif %}>
-                Ranking UEFA: {{ uefa_count }} club salvati{% if uefa_saved_at %} · aggiornato il {{ uefa_saved_at|date:"d/m/Y" }}{% if uefa_stale %} (da aggiornare){% endif %}{% endif %}
-            </span>
-        </div>
-    </div>
-
+<section class="pn-sec" id="ct-usciti">
+    <h2 class="fc-h">Usciti dalla Serie A <small>regolamento 5.05 – 5.09</small></h2>
     {% include "auctions/_api_status.html" with remedy="indica a mano il club di destinazione di ogni uscito (Segnala / Conferma qui sotto)." %}
-    <div class="muted" style="font-size:12.5px;margin-bottom:14px;line-height:1.45">
-        Quando importi il listone ufficiale, chi è in una rosa ma non compare più viene rilevato automaticamente.
-        {% if apifootball %}API-Football cerca subito il club di destinazione con la posizione nel ranking UEFA.{% else %}Con API-Football attiva il club di destinazione e il ranking UEFA si cercherebbero automaticamente.{% endif %}
-        Puoi anche segnalare manualmente i trasferimenti qui sotto. «Conferma» chiude il caso accreditando il compenso della tabella coefficienti.
-    </div>
-
-    <!-- Departures Unified Toolbar -->
-    <div class="ct-departures-toolbar">
-        <div class="ct-toolbar-group">
-            <form method="post" action="{% url 'admin_contracts_action' %}" style="margin:0">
-                {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="left_check_all">
-                <button type="submit" class="ct-btn go"{% if not apifootball or roster_check.status == "running" %} disabled{% endif %} title="Cerca su API-Football chi ha lasciato la Serie A">
-                    <svg class="ic" style="width:14px;height:14px"><use href="#i-search"/></svg>
-                    <span>Controlla tutte le rose</span>
-                </button>
-            </form>
-            {% if to_detect %}
-            <form method="post" action="{% url 'admin_contracts_action' %}" style="margin:0">
-                {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="left_detect_all">
-                <button type="submit" class="ct-btn go"{% if not apifootball %} disabled{% endif %}>
-                    Rileva tutti ({{ to_detect }})
-                </button>
-            </form>
-            {% endif %}
-            {% if priced %}
-            <form method="post" action="{% url 'admin_contracts_action' %}" style="margin:0"
-                  onsubmit="return confirm('Confermare {{ priced|length }} uscit{{ priced|length|pluralize:"a,e" }}? Le squadre incassano {{ priced_total|floatformat:0 }} FM in totale e perdono i giocatori.');">
-                {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="left_resolve_priced">
-                <button type="submit" class="ct-btn go">
-                    Conferma tutte con compenso ({{ priced|length }} · {{ priced_total|floatformat:0 }} FM)
-                </button>
-            </form>
-            {% endif %}
-        </div>
-
-        <div class="ct-toolbar-group">
-            <form method="post" action="{% url 'admin_contracts_action' %}" class="ct-manual-flag-form">
-                {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="left_flag">
-                <span style="font-weight:700;font-size:12.5px;color:var(--fm-strong)">Segnala a mano:</span>
-                <select name="player_id">
-                    {% for p in flaggable %}<option value="{{ p.id }}">{{ p.owner.display_name }} · {{ p.role }} {{ p.name }}</option>{% endfor %}
-                </select>
-                <button type="submit" class="ct-btn">Segnala uscita</button>
-            </form>
-        </div>
-    </div>
-
     {% if roster_check %}
-    <div id="roster-check" data-status="{{ roster_check.status }}" style="font-size:12.5px;margin-bottom:14px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);{% if roster_check.status == 'done' and roster_check.found %}background:rgba(234,179,8,0.12);border-color:rgba(234,179,8,0.3){% else %}background:rgba(var(--fm-tint-rgb),0.03){% endif %}">
+    <div id="roster-check" data-status="{{ roster_check.status }}" class="pn-note{% if roster_check.status == 'done' and roster_check.found %} is-ask{% endif %}">
         {% if roster_check.status == "running" %}
             <b>Controllo delle rose in corso</b>{% if roster_check.total %}: {{ roster_check.done }}/{{ roster_check.total }} club{% endif %} · avviato alle {{ roster_check.started_at|date:"H:i" }}. La pagina si aggiorna da sola.
         {% elif roster_check.status == "interrupted" %}
@@ -1589,87 +219,86 @@
     {% endif %}
     {% endif %}
 
-    <!-- Departures List -->
+    <div class="panel">
+    <div class="pn-acts fm-onerow">
+        <form method="post" action="{% url 'admin_contracts_action' %}">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="left_check_all">
+            <button type="submit" class="fm-btn fm-btn-primary"{% if not apifootball or roster_check.status == "running" %} disabled{% endif %} title="Cerca su API-Football chi ha lasciato la Serie A">Controlla tutte le rose</button>
+        </form>
+        {% if to_detect %}
+        <form method="post" action="{% url 'admin_contracts_action' %}">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="left_detect_all">
+            <button type="submit" class="fm-btn fm-btn-secondary"{% if not apifootball %} disabled{% endif %}>Rileva tutti ({{ to_detect }})</button>
+        </form>
+        {% endif %}
+        {% if priced %}
+        <form method="post" action="{% url 'admin_contracts_action' %}"
+              onsubmit="return confirm('Confermare {{ priced|length }} uscit{{ priced|length|pluralize:"a,e" }}? Le squadre incassano {{ priced_total|floatformat:0 }} FM in totale e perdono i giocatori.');">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="left_resolve_priced">
+            <button type="submit" class="fm-btn fm-btn-secondary">Conferma tutte con compenso ({{ priced|length }} · {{ priced_total|floatformat:0 }} FM)</button>
+        </form>
+        {% endif %}
+    </div>
+    <form method="post" action="{% url 'admin_contracts_action' %}" class="pn-line">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="left_flag">
+        <label for="ct-flag">Segnala a mano</label>
+        <select name="player_id" id="ct-flag">
+            {% for p in flaggable %}<option value="{{ p.id }}">{{ p.owner.display_name }} · {{ p.role }} {{ p.name }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="fm-btn fm-btn-secondary">Segnala uscita</button>
+    </form>
+    <p class="fc-note">
+        Quando importi il listone ufficiale, chi è in una rosa ma non compare più viene rilevato da solo.
+        {% if not apifootball %}API-Football non è configurata: con API-Football attiva club di destinazione e ranking UEFA si cercherebbero da soli.{% elif api_status.outage %}API-Football è ferma fino alle {{ api_status.outage.until|time:"H:i" }}.{% else %}API-Football è attiva: cerca il club di destinazione e la sua posizione nel ranking UEFA.{% endif %}
+        «Conferma» chiude il caso e accredita il compenso.
+    </p>
+    </div>
+
     {% for p in left %}
-    <div class="ct-left-item">
-        <div class="ct-left-info">
-            <span class="role-badge role-{{ p.role }}">{{ p.role }}</span>
-            <div class="ct-left-meta-main">
-                <span class="ct-name">{{ p.name }}</span>
-                <span class="ct-left-details">
-                    <b style="color:var(--fm-strong)">{{ p.owner.display_name }}</b>
-                    <span>· fuori dal {{ p.left_serie_a_at|date:"d/m" }}</span>
-                    {% if p.left_club %}<span>· → <b style="color:var(--accent)">{{ p.left_club }}</b></span>{% endif %}
-                </span>
-            </div>
-        </div>
-        <div class="ct-left-act">
-            <form method="post" action="{% url 'admin_contracts_action' %}" class="ct-left-res-form">
-                {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}">
-                <input type="hidden" name="action" value="left_resolve"><input type="hidden" name="player_id" value="{{ p.id }}">
-                <input name="club" value="{{ p.left_club }}" placeholder="Club di destinazione" class="ct-in ct-in-club">
-                <select name="outcome" class="ct-in ct-in-outcome">
-                    <option value="uefa"{% if p.left_rank_kind != "fifa" %} selected{% endif %}>Club UEFA</option>
-                    <option value="fifa"{% if p.left_rank_kind == "fifa" %} selected{% endif %}>Nazione FIFA</option>
-                    <option value="free">Svincolato/ritirato</option>
-                    <option value="list">Lista ceduti</option>
-                    <option value="dismiss">Falso allarme</option>
-                </select>
-                <input name="position" value="{{ p.left_rank_pos|default_if_none:'' }}" placeholder="Pos." class="ct-in ct-in-pos" title="Posizione nel ranking (vuoto = soglia minima)">
-                {% if p.preview is not None %}
-                <span class="ct-comp-badge" title="Valore recuperato in base al ranking">+{{ p.preview|floatformat:0 }} FM</span>
-                {% endif %}
-                <button type="submit" class="ct-btn go">Conferma</button>
-            </form>
-            <form method="post" action="{% url 'admin_contracts_action' %}" class="ct-left-detect-form">
-                {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}">
-                <input type="hidden" name="action" value="left_detect"><input type="hidden" name="player_id" value="{{ p.id }}">
-                <button type="submit" class="ct-btn"{% if not apifootball %} disabled{% endif %} title="Rileva club e ranking UEFA">Rileva</button>
-            </form>
-        </div>
+    <div class="ct-out">
+        <span class="fg-pic">{% figura p %}</span>
+        <div class="who"><b>{{ p.name }}</b><span>{{ p.role }}, {{ p.owner.display_name }}, fuori dal {{ p.left_serie_a_at|date:"d/m" }}{% if p.left_club %}, ora al {{ p.left_club }}{% endif %}</span></div>
+        {% if p.preview is not None %}<strong title="Valore recuperato in base al ranking">+{{ p.preview|floatformat:0 }} FM</strong>{% endif %}
+        <form method="post" action="{% url 'admin_contracts_action' %}" class="pn-line">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="left_resolve"><input type="hidden" name="player_id" value="{{ p.id }}">
+            <input name="club" value="{{ p.left_club }}" placeholder="Club di destinazione" aria-label="Club di destinazione">
+            <select name="outcome" aria-label="Esito">
+                <option value="uefa"{% if p.left_rank_kind != "fifa" %} selected{% endif %}>Club UEFA</option>
+                <option value="fifa"{% if p.left_rank_kind == "fifa" %} selected{% endif %}>Nazione FIFA</option>
+                <option value="free">Svincolato/ritirato</option>
+                <option value="list">Lista ceduti</option>
+                <option value="dismiss">Falso allarme</option>
+            </select>
+            <input name="position" class="is-short" value="{{ p.left_rank_pos|default_if_none:'' }}" placeholder="Pos." aria-label="Posizione nel ranking" title="Posizione nel ranking (vuoto = soglia minima)">
+            <button type="submit" class="fm-btn fm-btn-primary">Conferma</button>
+        </form>
+        <form method="post" action="{% url 'admin_contracts_action' %}">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="left_detect"><input type="hidden" name="player_id" value="{{ p.id }}">
+            <button type="submit" class="fm-btn fm-btn-secondary"{% if not apifootball %} disabled{% endif %} title="Rileva club e ranking UEFA">Rileva</button>
+        </form>
     </div>
     {% empty %}
-    <div class="muted" style="font-size:13px;padding:16px 0;text-align:center">Nessun giocatore segnalato tra gli usciti dalla Serie A.</div>
+    <p class="wk-box fc-note" style="padding:14px 16px">Nessun giocatore segnalato tra gli usciti dalla Serie A.</p>
     {% endfor %}
 
-    <!-- Listed Abroad Outflows -->
     {% if listed %}
-    <h4 style="margin:20px 0 10px;font-size:14.5px;font-weight:800;color:var(--fm-strong);display:flex;align-items:center;gap:8px">
-        <span>Lista ceduti temporanei</span>
-        <span class="ct-pill info">{{ listed|length }}</span>
-    </h4>
+    <h3 class="pn-h">Lista ceduti temporanei</h3>
     {% for p in listed %}
-    <div class="ct-left-item">
-        <div class="ct-left-info">
-            <span class="role-badge role-{{ p.role }}">{{ p.role }}</span>
-            <div class="ct-left-meta-main">
-                <span class="ct-name">{{ p.name }}</span>
-                <span class="ct-left-details">
-                    <b style="color:var(--fm-strong)">{{ p.owner.display_name }}</b>
-                    <span>· {{ p.left_club|default:"estero" }}</span>
-                    <span>· {{ p.contract_years|default_if_none:"?" }} ann{{ p.contract_years|pluralize:"o,i" }}</span>
-                </span>
-            </div>
-        </div>
-        <div class="ct-left-act">
-            <form method="post" action="{% url 'admin_contracts_action' %}" style="display:flex;gap:8px;align-items:center">
-                {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}">
-                <input type="hidden" name="action" value="list_release"><input type="hidden" name="player_id" value="{{ p.id }}">
-                <span class="ct-comp-badge">+{{ p.abroad_compensation|floatformat:0 }} FM</span>
-                <button type="submit" class="ct-btn go">Svincola e incassa</button>
-            </form>
-        </div>
+    <div class="ct-out">
+        <span class="fg-pic">{% figura p %}</span>
+        <div class="who"><b>{{ p.name }}</b><span>{{ p.role }}, {{ p.owner.display_name }}, {{ p.left_club|default:"estero" }}, {{ p.contract_years|default_if_none:"?" }} ann{{ p.contract_years|pluralize:"o,i" }}</span></div>
+        <strong>+{{ p.abroad_compensation|floatformat:0 }} FM</strong>
+        <form method="post" action="{% url 'admin_contracts_action' %}">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="list_release"><input type="hidden" name="player_id" value="{{ p.id }}">
+            <button type="submit" class="fm-btn fm-btn-primary">Svincola e incassa</button>
+        </form>
     </div>
     {% endfor %}
     {% endif %}
 
-    <!-- UEFA Ranking Accordion -->
-    <details id="uefa-ranking" style="margin-top:16px;background:rgba(var(--fm-tint-rgb),0.02);border:1px solid rgba(var(--fm-tint-rgb),0.06);border-radius:10px;padding:12px 14px"{% if not uefa_count %} open{% endif %}>
-        <summary style="cursor:pointer;font-size:13.5px;font-weight:800;color:var(--fm-strong);user-select:none;display:flex;align-items:center;gap:8px">
-            <span style="color:var(--accent)">🌍</span>
-            <span>Ranking UEFA club{% if uefa_count %} · <b>{{ uefa_count }} club</b> registrati{% endif %}</span>
-        </summary>
-        <p class="muted" style="font-size:12px;margin:10px 0;line-height:1.5">
+    <details id="uefa-ranking" class="pn-more"{% if not uefa_count %} open{% endif %}>
+        <summary>Ranking UEFA club{% if uefa_count %} · <b>{{ uefa_count }} club</b> registrati{% if uefa_saved_at %}, aggiornato il {{ uefa_saved_at|date:"d/m/Y" }}{% if uefa_stale %} (da aggiornare){% endif %}{% endif %}{% endif %}</summary>
+        <p class="muted" style="font-size:13px;margin:10px 0;line-height:1.5">
             Serve a calcolare il compenso di chi va all'estero. Si scarica automaticamente quando manca o ha più di {{ uefa_max_age }} giorni.
             Per forzare l'aggiornamento usa «Scarica da uefa.com». Se il sito non risponde,
             apri la <a href="{{ uefa_ranking_page }}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">classifica club su uefa.com</a>,
@@ -1678,59 +307,54 @@
         <div style="display:flex;gap:12px;align-items:flex-start;margin-top:12px;flex-wrap:wrap">
             <form method="post" action="{% url 'admin_contracts_action' %}">
                 {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="uefa_fetch">
-                <button type="submit" class="ct-btn go">Scarica da uefa.com</button>
+                <button type="submit" class="fm-btn fm-btn-primary">Scarica da uefa.com</button>
             </form>
             <form method="post" action="{% url 'admin_contracts_action' %}" style="display:flex;gap:8px;align-items:flex-start;flex:1 1 280px;max-width:100%;flex-wrap:wrap">
                 {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="uefa_paste">
-                <textarea name="ranking" rows="3" aria-label="Ranking UEFA da incollare" placeholder="Incolla qui la tabella copiata da uefa.com&#10;oppure una riga per club:&#10;1;Real Madrid&#10;2;Bayern München" style="flex:1 1 240px;min-width:0;max-width:100%;font-size:12px;border-radius:8px;border:1px solid var(--line);background:var(--fm-well);color:inherit;padding:8px 10px;box-sizing:border-box"></textarea>
-                <button type="submit" class="ct-btn">Salva incollato</button>
+                <textarea name="ranking" rows="3" aria-label="Ranking UEFA da incollare" placeholder="Incolla qui la tabella copiata da uefa.com&#10;oppure una riga per club:&#10;1;Real Madrid&#10;2;Bayern München" style="flex:1 1 240px;min-width:0"></textarea>
+                <button type="submit" class="fm-btn fm-btn-secondary">Salva incollato</button>
             </form>
         </div>
     </details>
-</div>
+</section>
 
-<!-- ==========================================================================
-     Audit Log ("Registro dadi e contratti")
-     ========================================================================== -->
-<div class="panel ct-log-card">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <h3 style="margin:0;font-size:15.5px;font-weight:800;color:var(--fm-strong);display:flex;align-items:center;gap:8px">
-            <svg class="ic" style="width:16px;height:16px;color:var(--accent)"><use href="#i-clock"/></svg>
-            <span>Registro Dadi e Contratti</span>
-        </h3>
-        <span class="ct-pill">{{ events|length }} event{{ events|length|pluralize:"o,i" }}</span>
-    </div>
-    <div class="ct-log-feed">
+<section class="pn-sec" id="ct-regole">
+<details class="pn-more"{% if not current_league.contracts_enabled %} open{% endif %}>
+    <summary>Regole dei contratti<small>{% if current_league.contracts_enabled %}attivi, dado {{ crules.faces|join:", " }}{% else %}contratti spenti{% endif %}</small></summary>
+    <form method="post" action="{% url 'admin_contracts_action' %}">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="settings">
+        <label class="pn-check"><input type="checkbox" name="contracts_enabled" value="1"{% if current_league.contracts_enabled %} checked{% endif %}>
+            <span><b>Abilita Contratti di Permanenza</b>Contratti pluriennali, rinnovi col dado e clausole.</span></label>
+        <div class="pn-field"><label for="ct-faces">Facce Dado Contratti</label>
+            <input id="ct-faces" name="faces" value="{{ crules.faces|join:',' }}" placeholder="1,1,2,2,3,3" style="max-width:220px">
+            <small>Gli anni di ogni faccia, separati da virgola: 1,1,2,2,3,3.</small></div>
+        <div class="fm-scroll-x"><table class="wk-ros ct-rules">
+            <thead><tr><th>Ruolo</th><th>2 anni da</th><th>3 anni da</th><th>Incasso max</th></tr></thead>
+            <tbody>
+            {% for r in role_rules %}
+            <tr><td>{{ r.label }}</td>
+                <td><input name="thr_{{ r.code }}" inputmode="numeric" value="{{ r.two }}" aria-label="{{ r.label }}: FM per 2 anni"> FM</td>
+                <td><input name="thr_{{ r.code }}" inputmode="numeric" value="{{ r.three }}" aria-label="{{ r.label }}: FM per 3 anni"> FM</td>
+                <td><input name="cap_{{ r.code }}" inputmode="numeric" value="{{ r.cap }}" aria-label="{{ r.label }}: incasso massimo"> FM</td></tr>
+            {% endfor %}
+            </tbody>
+        </table></div>
+        <p class="fc-note">Chi è costato almeno quella cifra ha un contratto di almeno 2 o 3 anni. L'incasso max è il tetto di quanto si recupera con una rescissione.
+            Portieri: {% if current_league.gk_max_clubs %}al massimo {{ current_league.gk_max_clubs }} squadre di Serie A{% else %}nessun limite di squadre di Serie A{% endif %}, si cambia nelle <a href="{% purl 'admin_league_settings' %}?league={{ current_league.id }}#set-rosa-{{ current_league.id }}">impostazioni della lega</a>.</p>
+        <button type="submit" class="fc-go" style="margin-top:14px">Salva impostazioni</button>
+    </form>
+</details>
+<details class="pn-more">
+    <summary>Registro dadi e contratti<small>{{ events|length }} event{{ events|length|pluralize:"o,i" }}</small></summary>
+    <ul class="fc-rows">
         {% for e in events %}
-        <div class="ct-log-item">
-            <div class="ct-log-left">
-                <span class="ct-log-time">{{ e.created_at|date:"d/m H:i" }} · st.{{ e.season }}</span>
-                <span class="ct-log-kind">{{ e.get_kind_display }}</span>
-                <span class="ct-log-target">
-                    {% if e.player_name %}<b>{{ e.player_name }}</b>{% endif %}
-                    {% if e.participant_name %}<span class="muted">({{ e.participant_name }})</span>{% endif %}
-                </span>
-            </div>
-            <div class="ct-log-right">
-                {% if e.roll is not None and e.kind != "rescinded" %}
-                <span class="ct-pill info">dado {{ e.roll }}</span>
-                {% endif %}
-                {% if e.years is not None %}
-                <span class="ct-pill good">{{ e.years }} ann{{ e.years|pluralize:"o,i" }}</span>
-                {% endif %}
-                {% if e.manual %}
-                <span class="ct-pill warn" title="Inserito manualmente dall'admin">manuale</span>
-                {% endif %}
-                {% if e.note %}
-                <span class="muted" style="font-size:11.5px">{{ e.note }}</span>
-                {% endif %}
-            </div>
-        </div>
+        <li><span>{% if e.player_name %}{{ e.player_name }}{% else %}{{ e.get_kind_display }}{% endif %}<small>{{ e.created_at|date:"d/m H:i" }}, stagione {{ e.season }}{% if e.player_name %}, {{ e.get_kind_display|lower }}{% endif %}{% if e.participant_name %}, {{ e.participant_name }}{% endif %}{% if e.note %}, {{ e.note }}{% endif %}</small></span>
+            <span>{% if e.roll is not None and e.kind != "rescinded" %}dado {{ e.roll }}{% if e.manual %} a mano{% endif %}{% elif e.manual %}a mano{% endif %}{% if e.years is not None %} <strong>{{ e.years }}a</strong>{% endif %}</span></li>
         {% empty %}
-        <div class="muted" style="font-size:13px;padding:12px 0;text-align:center">Nessun evento registrato finora.</div>
+        <li><span>Nessun evento registrato finora.</span></li>
         {% endfor %}
-    </div>
-</div>
+    </ul>
+</details>
+</section>
 {% endif %}
-</div>
 {% endblock %}

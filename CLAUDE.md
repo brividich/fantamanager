@@ -50,6 +50,10 @@ stessi testi**.
   testata `_formation_admin_head.html`; view `admin_formation_edit`).
   Un tocco sulla figurina e uno su chi entra: le figurine le disegna lo script,
   ma si salvano i `<select name="starter">` che stanno sotto.
+- La settimana della lega (giornata, tasto del passo di adesso, partite, rose
+  posto per posto, da sistemare): `_week.html`, prima scheda della Dashboard
+  della console e della Regia dell'app; dati da `league_week`
+  (`services/week.py`), test in `test_week.py`.
 - La classifica del campionato: `_league_table.html`, in Home e Lega (app) e in
   Competizioni (console). Prossima sfida, classifica e premi di giornata
   vengono da `services/matchday_view.py`; il tabellino è `_match_sides.html`,
@@ -336,10 +340,11 @@ filtri a chip) va a capo su due righe, a nessuna larghezza.
   c'è altro. Il titolo della pagina sta fuori dalla riga.
 - Se la riga è dentro un contenitore flex in colonna, quel contenitore vuole
   `min-width: 0`, altrimenti si allarga quanto la riga ed esce dallo schermo.
-- La barra principale della console (`_console_head.html`) non scorre: le
-  voci che non ci stanno passano in «Altro» (mai la pagina attiva).
-- Ogni voce della barra ha il nome della pagina a cui porta (e lo stesso
-  nome e ordine negli Strumenti della Regia dell'app). Due pagine vicine sono
+- Il menu della console (`_console_head.html`) è una colonna fissa a sinistra
+  da 1100px in su; sotto, si apre dal tasto ☰ in alto. I numeretti gialli
+  vengono da `menu_counts` (`services/week.py`).
+- Ogni voce del menu ha il nome della pagina a cui porta (e lo stesso
+  nome, ordine e gruppi — Questa settimana, La lega, Il presidente — negli Strumenti della Regia dell'app). Due pagine vicine sono
   una voce sola, con le schede in cima a entrambe (`_page_tabs.html`):
   «Stagione e storico» (Stagione | Storico), «Importa ed esporta» (Importa
   rose | Riepilogo ed export). «Leghe e salvataggi» (`admin_config`) tiene
@@ -365,16 +370,31 @@ disegno, insieme al colore della barra del telefono.
   `--fm-green-500`, `--fm-amber-500`… (sul chiaro diventano più scuri).
   Il bianco resta bianco solo sopra un pieno colorato (tasto primario, badge
   rosso); sul colore dell'accento il testo è `--fm-on-accent`.
-- **La veste di app e console è un quotidiano sportivo**: carta rosa e
-  inchiostro nel tema chiaro, la stessa pagina in negativo nello scuro; i
-  colori solo nei token di `static/css/console.css` (l'app non ne ha di suoi),
-  il resto in fondo a `static/css/calcio.css`. Veli dell'accento:
-  `rgba(var(--fm-accent-rgb), a)`, mai un blu scritto a mano. Una barra di
-  schede nuova entra nell'elenco di «Schede» in `calcio.css`. Un accento solo (l'inchiostro), sezioni divise da filetti (`fc-sec`, `fc-h`, `fc-rows`)
-  e non da riquadri, angoli vivi, niente ombre, sfumature, pillole, maiuscole
-  spaziate o emoji. Il carattere è Archivo (`static/fonts/`, serviti dal sito).
-  Il colore vero lo portano solo maglie, foto e campo. Sul computer le sezioni
-  stanno in riga sotto la testata e le pagine vanno su due o tre colonne.
+- **La veste di app e console è un album di figurine**: un calciatore è una
+  figurina (`.fg` dentro `.fg-grid`: ruolo, numero grande, maglia, nome, riga in
+  fondo), un posto libero in rosa è `.fg-hole`. Tutto in `static/css/calcio.css`
+  (sostituisce, non aggiunge); i colori solo nei token di `console.css`.
+- La testata dell'app ha i colori della squadra (`--kit-a`, `--kit-b` e
+  l'inchiostro leggibile, da `services/team_colors.py`: `{% divisa team %}`),
+  scelti da chi la allena in Profilo o dall'admin in Squadre → Scheda
+  (`_team_colors.html`, view `team_colors_save`). La console è verde
+  (`--fm-rail`). Il giallo (`--fm-note`) sta solo su quello che chiede
+  qualcosa a chi legge.
+- Riquadri pieni senza bordo, niente riquadri dentro riquadri, ombre,
+  sfumature, pillole, maiuscole spaziate o emoji; testo mai sotto i 13px. Il
+  carattere è Barlow (`static/fonts/`, serviti dal sito). Veli dell'accento:
+  `rgba(var(--fm-accent-rgb), a)`. Una barra di schede nuova entra nell'elenco
+  di «Schede» in `calcio.css`.
+- Una pagina di gestione usa i pezzi `pn-*` di `calcio.css` (passi `pn-steps`,
+  passi numerati `pn-num`, riga di campi `pn-line`, tasti `pn-acts`, parti
+  secondarie in `details.pn-more`) e le righe `fc-rows`: niente stili suoi nella
+  pagina.
+- Il Supervisor ha la sua colonna (`_supervisor_head.html`, voce accesa da
+  `sup_tab`); il menu ☰ di console e Supervisor è `_menu_js.html`.
+- La regia dell'asta (`admin_dashboard.html`) è a due colonne: lotto
+  (`dashboard/_live_board.html`), comandi (`_live_controls.html`) e prossimi
+  (`_live_next.html`) a sinistra, `_live_side.html` a destra. La maglia del
+  lotto arriva nello stato (`player.kit`) e si disegna con `fmKit` (`base.html`).
 - Restano fuori dal tema le stampe (fondo bianco loro), le email, il
   maxischermo (`data-theme-fixed="dark"`, token suoi in `body.role-tv`) e l'erba del campo della formazione.
 

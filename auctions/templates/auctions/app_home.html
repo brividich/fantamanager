@@ -1,30 +1,13 @@
 {% extends "auctions/app_base.html" %}
-{% block title %}Home — FantaManager{% endblock %}
+{% load fm_calcio %}{% block title %}Partita — FantaManager{% endblock %}
 {% block app %}
+<div class="tab-head">
+    <h1>{% if next_giornata %}Giornata {{ next_giornata.number }}{% else %}La tua squadra{% endif %}</h1>
+    <p>{% if match %}{{ match.fixture.competition.name|default:"Campionato" }}{% if match.opponent %}, {% if match.at_home %}in casa{% else %}fuori casa{% endif %}{% endif %}{% else %}{{ participant.display_name }}{% endif %}</p>
+</div>
 {% include "auctions/_co_invites_pending.html" %}
 <div class="fc-cols">
 <div class="fc-col">
-<!-- La partita: si parte da qui -->
-<section class="fc-match">
-    <div class="fc-over"><b>{% if next_giornata %}Giornata {{ next_giornata.number }}{% else %}La tua squadra{% endif %}</b><span>{% if match %}{{ match.fixture.competition.name|default:"Campionato" }}{% if match.opponent %}, {% if match.at_home %}in casa{% else %}fuori casa{% endif %}{% endif %}{% else %}{{ app_league.name|default:"FantaManager" }}{% endif %}</span></div>
-    {% if match and match.opponent and not match.at_home %}
-    {% include "auctions/_match_sides.html" with a=match.opponent posa=match.opp_pos b=participant posb=match.my_pos %}
-    {% else %}
-    {% include "auctions/_match_sides.html" with a=participant posa=match.my_pos b=match.opponent posb=match.opp_pos %}
-    {% endif %}
-    <div class="fc-foot">
-        {% if roster_count %}
-        <a class="fc-go" href="{% url 'app_formazione' %}">{% if lineup_incomplete %}Schiera la formazione{% else %}Controlla la formazione{% endif %}</a>
-        <p>{% if match and not match.opponent %}In questa giornata riposi. {% endif %}{% if gone_starters %}<b>{{ gone_starters|join:", " }} non {% if gone_starters|length == 1 %}è{% else %}sono{% endif %} più in rosa: scegli chi gioca.</b> {% endif %}{% if lineup_incomplete %}<b>Hai {{ lineup_done }} titolari su {{ lineup_target }}.</b>{% else %}Formazione salvata.{% endif %}{% if next_giornata.starts_at %} Si chiude {{ next_giornata.starts_at|date:"l j F, H:i"|lower }}.{% endif %}</p>
-        {% else %}
-        <a class="fc-go" href="{% url 'app_mercato' %}">Vai al mercato</a>
-        <p>La rosa è vuota: i giocatori arrivano dall'asta e dal mercato.</p>
-        {% endif %}
-    </div>
-</section>
-
-
-
 {% if sala_entry %}
 <a class="a-cta" href="{% url 'app_sala_enter' %}" style="background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.4)">
     <svg class="ic" style="color:var(--fm-red-500)"><use href="#i-gavel"/></svg>
@@ -94,6 +77,39 @@
 </a>
 {% endif %}
 
+
+<section class="app-bleed" aria-label="La prossima partita">
+<div class="fc-match">
+    {% if match and match.opponent and not match.at_home %}
+    {% include "auctions/_match_sides.html" with a=match.opponent posa=match.opp_pos b=participant posb=match.my_pos when=next_giornata.starts_at %}
+    {% elif match or next_giornata %}
+    {% include "auctions/_match_sides.html" with a=participant posa=match.my_pos b=match.opponent posb=match.opp_pos when=next_giornata.starts_at %}
+    {% endif %}
+</div>
+{% if roster_count %}
+{% if lineup_incomplete %}
+<a class="fc-alert" href="{% url 'app_formazione' %}">
+    <span>{% if gone_starters %}<b>{{ gone_starters|join:", " }} non {% if gone_starters|length == 1 %}è{% else %}sono{% endif %} più in rosa.</b> Scegli chi gioca: hai {{ lineup_done }} titolari su {{ lineup_target }}.{% else %}<b>Hai {{ lineup_done }} titolari su {{ lineup_target }}.</b> Completa la formazione{% if next_giornata.starts_at %} prima che si chiuda{% endif %}.{% endif %}</span><u>Scegli</u>
+</a>
+{% endif %}
+<a class="fc-field" href="{% url 'app_formazione' %}" aria-label="La tua formazione: tocca per cambiarla">
+    {% for row in field_rows %}
+    <span class="ln">{% for slot in row.slots %}<span class="pl">{% if slot.player %}{% figura slot.player %}{{ slot.player.name }}{% else %}<span class="hole">+</span>Scegli{% endif %}</span>{% endfor %}</span>
+    {% endfor %}
+</a>
+{% if field_bench %}
+<div class="fc-bench">Panchina, in ordine di entrata
+    <ol>{% for pl in field_bench|slice:":7" %}<li>{% figura pl %}{{ pl.name }}</li>{% endfor %}</ol>
+</div>
+{% endif %}
+{% else %}
+<div class="fc-alert"><span><b>La rosa è vuota.</b> I giocatori arrivano dall'asta e dal mercato.</span><a href="{% url 'app_mercato' %}">Vai al mercato</a></div>
+{% endif %}
+</section>
+{% if roster_count %}
+<a class="fc-go is-block" href="{% url 'app_formazione' %}">{% if lineup_incomplete %}Schiera la formazione{% else %}Cambia la formazione{% endif %}</a>
+<p class="fc-note" style="margin:0">{% if not lineup_incomplete %}Formazione salvata.{% endif %}{% if next_giornata.starts_at %} Si chiude {{ next_giornata.starts_at|date:"l j F, H:i"|lower }}.{% endif %}</p>
+{% endif %}
 <details class="howto noprint">
     <summary><svg class="ic"><use href="#i-shield"/></svg> Cosa fare in questa pagina <span class="chev">▼</span></summary>
     <div class="howto-body">
@@ -107,7 +123,7 @@
             <li>La tua rosa è ancora vuota: i giocatori arrivano dall'asta e dal <b>Mercato</b>. Quando ne avrai, da <b>Formazione</b> schieri i titolari.</li>
             {% endif %}
             {% if sala_entry or active_auction %}
-            <li><b>Asta in corso:</b> tocca il riquadro rosso <b>Asta in corso</b> per entrare nella sala offerte come {{ participant.display_name }}.</li>
+            <li><b>Asta in corso:</b> tocca il riquadro giallo <b>Asta in corso</b> per entrare nella sala offerte come {{ participant.display_name }}.</li>
             {% endif %}
             {% if open_market %}
             <li>Mercato aperto, <b>{{ open_market.title }}</b>: tocca il suo riquadro per fare le tue mosse{% if open_market.closes_at %} entro il {{ open_market.closes_at|date:"d/m H:i" }}{% endif %}.{% if release_list_empty %} Prima compila «Chi lasceresti andare» (scheda Le mie Buste): senza, le buste non partono.{% endif %}</li>
@@ -116,39 +132,19 @@
             <li><b>Adesso:</b> hai vinto giocatori alle buste <b>{{ release_session.title }}</b>: tocca il riquadro giallo e conferma chi esce dalla rosa al loro posto{% if release_deadline %} entro il {{ release_deadline|date:"d/m H:i" }} (poi esce chi è nella tua lista){% endif %}.</li>
             {% endif %}
             {% if incoming_trades %}
-            <li>Hai proposte di scambio da altre squadre: tocca il riquadro arancione per accettarle o rifiutarle.</li>
+            <li>Hai proposte di scambio da altre squadre: tocca il riquadro giallo per accettarle o rifiutarle.</li>
             {% endif %}
-            <li>Dai riquadri: <b>La mia Rosa</b> (giocatori e contratti), <b>Mercato</b> (offerte e svincoli), <b>Risultati Live</b> (voti e punti della giornata).</li>
-            <li><b>Classifica lampo</b>: tocca <b>Vedi tutta</b> per classifiche e calendario della lega.</li>
+            <li>Tocca il campo per cambiare chi gioca. A partite iniziate i voti sono in <b>Live e voti</b>, qui sopra.</li>
+            <li><b>Classifica</b>: tocca <b>Vedi tutta</b> per classifiche e calendario della lega.</li>
         </ol>
-        <div class="tip"><svg class="ic"><use href="#i-bulb"/></svg> <b>Budget Libero</b> è quanto puoi ancora spendere tra asta e mercato.</div>
+        <div class="tip"><svg class="ic"><use href="#i-bulb"/></svg> <b>Budget libero</b> è quanto puoi ancora spendere tra asta e mercato.</div>
     </div>
 </details>
-{% if manages_app_league %}
-<a class="a-cta" href="{% url 'app_regia' %}?league={{ app_league.id }}" style="background:rgba(255,181,38,.08);border-color:rgba(255,181,38,.35)">
-    <svg class="ic" style="color:var(--paused)"><use href="#i-gavel"/></svg>
-    <span class="t">
-        <b>Regia di {{ app_league.name }}</b>
-        <span>{% if admin_todo %}{{ admin_todo|length }} cos{{ admin_todo|length|pluralize:"a,e" }} da fare{% else %}Tutto in ordine · squadre, aste e buste{% endif %}</span>
-    </span>
-    <span class="go" style="color:var(--paused)">›</span>
-</a>
-{% endif %}
-<nav class="fc-sec" aria-label="La tua squadra">
-    <h2 class="fc-h">La tua squadra</h2>
-    <ul class="fc-rows">
-        <li><a href="{% url 'app_rosa' %}">La mia Rosa</a><span>{{ roster_count }}{% if slots_total %} su {{ slots_total }}{% endif %} giocatori</span></li>
-        <li><a href="{% url 'app_mercato' %}">Mercato</a><span>Budget Libero {{ participant.remaining_credits|floatformat:0 }} FM</span></li>
-        <li><a href="{% url 'app_live' %}">Risultati Live</a><span>voti e punti</span></li>
-        <li><a href="{% url 'app_scambi' %}">Scambi</a><span>{% if incoming_trades %}{{ incoming_trades }} da valutare{% else %}nessuna proposta{% endif %}</span></li>
-    </ul>
-</nav>
-{% if plan.slot_limits or cap %}<div>{% include "auctions/_slot_strip.html" with hide_credits=True %}</div>{% endif %}
 </div>
 
 <div class="fc-col">
 <section class="fc-sec">
-    <h2 class="fc-h">Classifica lampo <a href="{% url 'app_lega' %}">Vedi tutta</a></h2>
+    <h2 class="fc-h">Classifica <a href="{% url 'app_lega' %}">Vedi tutta</a></h2>
     {% if table %}
     {% include "auctions/_league_table.html" with rows=table_rows kind=table.kind me=participant.id %}
     {% if not table.started %}<p class="fc-note">Si parte da zero: la classifica si muove dalla prima giornata calcolata.</p>{% endif %}
@@ -165,6 +161,17 @@
     {% endif %}
 </section>
 
+
+<nav aria-label="La tua squadra">
+    <h2 class="fc-h">La tua squadra</h2>
+    <ul class="fc-rows">
+        <li><a href="{% url 'app_rosa' %}">La mia rosa</a><span>{{ roster_count }}{% if slots_total %} su {{ slots_total }}{% endif %} giocatori</span></li>
+        <li><a href="{% url 'app_mercato' %}">Mercato</a><span>Budget libero {{ participant.remaining_credits|floatformat:0 }} FM</span></li>
+        <li><a href="{% url 'app_scambi' %}">Scambi</a><span>{% if incoming_trades %}{{ incoming_trades }} da valutare{% else %}nessuna proposta{% endif %}</span></li>
+        {% if manages_app_league %}<li><a href="{% url 'app_regia' %}?league={{ app_league.id }}">Regia di {{ app_league.name }}</a><span>{% if admin_todo %}{{ admin_todo|length }} cos{{ admin_todo|length|pluralize:"a,e" }} da fare{% else %}tutto in ordine{% endif %}</span></li>{% endif %}
+    </ul>
+</nav>
+{% if cap %}{% include "auctions/_slot_strip.html" with hide_credits=True %}{% endif %}
 </div>
 </div>
 {% endblock %}

@@ -637,7 +637,7 @@ class SetupWizardTests(TestCase):
         """
         resp = self.client.get("/admin-auction/")
         body = resp.content.decode()
-        self.assertIn("Da dove vuoi partire?", body)
+        self.assertIn("Le tue leghe", body)
         for absent in ("rb-activate", "Gestione squadre", "Classifica squadre",
                        "Attività live", "Cosa fare in questa pagina", "Registro offerte"):
             self.assertNotIn(absent, body)
@@ -648,7 +648,7 @@ class SetupWizardTests(TestCase):
                                          status=Auction.Status.READY)
         body = self.client.get(f"/admin-auction/?auction={auction.id}").content.decode()
         self.assertIn("Accesso da internet", body)
-        self.assertIn("Gestione squadre", body)
+        self.assertIn("Partecipanti all'asta", body)
 
 
 class WatchlistTests(TestCase):
@@ -740,7 +740,7 @@ class WatchlistTests(TestCase):
         resp = self.client.get(f"/bid/{self.auction.id}/")
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "I miei obiettivi")
-        self.assertContains(resp, "Max su questo")
+        self.assertContains(resp, "al massimo su questo")
 
     def test_bid_page_exposes_watch_max_prices_for_the_live_target_chip(self):
         """The "sopra/sotto il tuo obiettivo" chip (bid.html) needs each
@@ -1530,7 +1530,7 @@ class AppShellTests(TestCase):
     def test_home_shows_roster_and_standings(self):
         self._login()
         resp = self.client.get("/app/")
-        self.assertContains(resp, "Classifica lampo")
+        self.assertContains(resp, "Classifica")
         self.assertContains(resp, "Rivale")          # other league team in standings
         self.assertContains(resp, "Mister")          # my own team highlighted in standings
 
@@ -1753,7 +1753,7 @@ class ConsoleLandingTests(TestCase):
         r = self.client.get("/admin-auction/?home=1")
         self.assertEqual(r.status_code, 200)
         self.assertIsNone(r.context["selected"])          # the dashboard, not the regia
-        self.assertContains(r, "Console Gestionale")
+        self.assertContains(r, "La settimana")
 
 
 

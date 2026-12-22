@@ -1,43 +1,11 @@
-{% extends page_frame|default:"auctions/_frame_console.html" %}{% load fm_pages %}
+{% extends page_frame|default:"auctions/_frame_console.html" %}{% load fm_pages fm_calcio %}
 {% block title %}Stagione — FantaManager{% endblock %}
 
 {% block page %}
-<style>
-    .ss-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .ss-step { padding: 14px 16px; }
-    .ss-step h3 { margin: 0 0 4px; font-size: 15px; display: flex; gap: 8px; align-items: center; }
-    .ss-step p { margin: 0 0 10px; font-size: 12px; color: var(--muted); line-height: 1.45; }
-    .ss-num { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-              background: var(--accent); color: var(--fm-on-accent); font-size: 12px; font-weight: 900; }
-    .ss-btn { height: 32px; padding: 0 14px; border-radius: 8px; font-weight: 800; font-size: 12.5px; cursor: pointer;
-              border: 1px solid var(--accent); background: var(--accent); color: var(--fm-on-accent); }
-    .ss-btn.ghost { background: transparent; color: inherit; border-color: var(--line); }
-    .ss-btn:disabled { opacity: .45; cursor: not-allowed; }
-    .ss-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; }
-    .ss-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    .ss-table th { text-align: left; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 6px; }
-    .ss-table td { padding: 5px 6px; border-top: 1px solid var(--line); }
-    .ss-in { width: 54px; height: 28px; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--fm-well); color: inherit; box-sizing: border-box; }
-    .ss-wide { width: 100%; height: 30px; }
-    .ss-num-col { text-align: right; font-variant-numeric: tabular-nums; }
-    .ss-bar { height: 6px; border-radius: 3px; background: rgba(var(--fm-tint-rgb),0.08); overflow: hidden; margin-top: 3px; }
-    .ss-bar i { display: block; height: 100%; background: var(--accent); }
-    .ss-bar i.hot { background: var(--fm-yellow-500); }
-    .ss-decrees { display: grid; gap: 8px; margin-bottom: 10px; }
-    .ss-decree { padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line); font-size: 12.5px; }
-    .ss-decree.on { border-color: var(--accent-line); background: var(--accent-soft); }
-    .ss-decree .muted { margin: 3px 0 6px; font-size: 11.5px; }
-    .ss-set { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 8px 12px; align-items: center; font-size: 12.5px; }
-    @media (max-width: 1100px) { .ss-steps, .ss-grid { grid-template-columns: minmax(0, 1fr); } }
-</style>
-
-
-<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap">
-    <div>
-        <h1 style="margin:0;font-size:26px">Stagione{% if current_league %} {{ current_league.season_number }}{% endif %}</h1>
-        <div class="muted" style="font-size:13px;margin-top:4px">Classifiche, tetto salariale, Decreto Salvacalcio e passaggi di stagione (regolamento comma 3 e 4).</div>
-    </div>
-</div>
+<div class="wk-head"><div>
+    <h1>Stagione{% if current_league %} {{ current_league.season_number }}{% endif %}</h1>
+    <p>Classifiche, tetto salariale, Decreto Salvacalcio e passaggi di stagione</p>
+</div></div>
 {% include "auctions/_page_tabs.html" with tabs="season" active="season" lg=current_league %}
 
 {% if current_league %}
@@ -47,7 +15,7 @@
         Qui porti la lega da una stagione all'altra: classifiche, <b>tetto salariale</b> e <b>Decreto Salvacalcio</b>.
         <ol>
             {% if not current_league.salary_cap_enabled %}
-            <li>Il tetto è spento: apri <b>Impostazioni economia (comma 3)</b>, spunta <b>attivo</b> accanto a
+            <li>Il tetto è spento: apri <b>Impostazioni economia</b> in fondo, spunta <b>attivo</b> accanto a
                 <b>Tetto salariale</b>, controlla le tabelle e premi <b>Salva</b>.</li>
             {% endif %}
             <li>Se è la prima stagione che gestisci qui, scrivi nella colonna <b>Anno prec.</b> la posizione finale
@@ -66,7 +34,7 @@
             {% if phases %}
             <li>Per una multa o un correttivo usa <b>Rettifica tetto</b>: scegli la squadra, scrivi importo e motivo e premi <b>Applica</b>.</li>
             {% endif %}
-            <li>Il <b>Decreto Salvacalcio</b> (a destra): accendi <b>invernale</b> e/o <b>estivo</b>. Parte da solo con
+            <li>Il <b>Decreto Salvacalcio</b>, sotto le classifiche: accendi <b>invernale</b> e/o <b>estivo</b>. Parte da solo con
                 «Metà stagione» e «Nuova stagione», oppure subito con il suo <b>Assegna ora</b> (una volta per stagione).</li>
         </ol>
         <div class="tip"><svg class="ic"><use href="#i-bulb"/></svg> Budget, tetto e movimenti di ogni squadra, come nel tabellone Excel: scheda <b>Tabellone budget</b> qui sopra (la vedono anche i manager).</div>
@@ -96,137 +64,136 @@
     {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="previous_ranking">
 </form>
 
-<div class="ss-steps">
-    <section class="panel ss-step">
-        <h3><span class="ss-num">1</span> Nuova stagione</h3>
-        <p>A fine campionato: salva la classifica finale, assegna il Decreto di fine stagione, scala i contratti e apre i rinnovi (se non ce ne sono apre subito la fase estiva).
-            La classifica la prendo {% if current_league.standings_url %}dal sito di lega{% elif app_ranking_available %}dalla classifica interna{% else %}dalla colonna «Fine stagione» qui sotto{% endif %}.</p>
-        <button type="submit" form="f-new" class="ss-btn">Nuova stagione</button>
-    </section>
-    <section class="panel ss-step">
-        <h3><span class="ss-num">2</span> Chiudi rinnovi</h3>
-        <p>Quando le squadre hanno dichiarato i rinnovi e tirato i dadi: apre la fase estiva e calcola i tetti (base per classifica + giocatori persi + rinnovi mancati).</p>
+<ol class="pn-steps">
+    <li class="{% if current_league.renewals_open %}done{% elif has_winter %}done{% else %}now{% endif %}">
+        <b>Metà stagione</b>
+        <p>A fine girone d'andata: salva la classifica, assegna il Decreto invernale e aggiunge i fondi invernali del tetto con i nuovi bonus.</p>
+        <button type="submit" form="f-mid" class="fm-btn {% if not has_winter and not current_league.renewals_open %}fm-btn-primary{% else %}fm-btn-secondary{% endif %}"{% if has_winter %} disabled title="Fase invernale già aperta"{% endif %}>Metà stagione</button>
+    </li>
+    <li class="{% if current_league.renewals_open %}done{% elif has_winter %}now{% endif %}">
+        <b>Nuova stagione</b>
+        <p>A fine campionato: salva la classifica finale, assegna il Decreto estivo, scala i contratti e apre i rinnovi (se non ce ne sono apre subito la fase estiva).
+            La classifica la prendo {% if current_league.standings_url %}dal sito di lega{% elif app_ranking_available %}dalla classifica interna{% else %}dalla colonna «Fine» qui sotto{% endif %}.</p>
+        <button type="submit" form="f-new" class="fm-btn {% if has_winter and not current_league.renewals_open %}fm-btn-primary{% else %}fm-btn-secondary{% endif %}">Nuova stagione</button>
+    </li>
+    <li class="{% if current_league.renewals_open %}now{% endif %}">
+        <b>Chiudi rinnovi</b>
+        <p>Quando le squadre hanno dichiarato i rinnovi e tirato i dadi: apre la fase estiva e calcola i tetti (base per classifica, giocatori persi, rinnovi mancati).</p>
         <form method="post" action="{% url 'admin_season_action' %}">
             {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="close_renewals">
-            <button type="submit" class="ss-btn"{% if not current_league.renewals_open %} disabled title="I rinnovi non sono aperti"{% endif %}>Chiudi rinnovi</button>
+            <button type="submit" class="fm-btn {% if current_league.renewals_open %}fm-btn-primary{% else %}fm-btn-secondary{% endif %}"{% if not current_league.renewals_open %} disabled title="I rinnovi non sono aperti"{% endif %}>Chiudi rinnovi</button>
         </form>
-    </section>
-    <section class="panel ss-step">
-        <h3><span class="ss-num">3</span> Metà stagione</h3>
-        <p>A fine girone d'andata: salva la classifica, assegna il Decreto di metà stagione e aggiunge i fondi invernali del tetto con i nuovi bonus.</p>
-        <button type="submit" form="f-mid" class="ss-btn"{% if has_winter %} disabled title="Fase invernale già aperta"{% endif %}>Metà stagione</button>
-    </section>
-</div>
+    </li>
+</ol>
 
-<div class="ss-grid">
-    <section class="panel">
-        <h3 style="margin:0 0 8px;font-size:15px">Squadre, classifiche e tetto salariale</h3>
-        <div class="table-scroll">
-        <table class="ss-table">
+<section class="pn-sec">
+    <h2 class="fc-h">Classifiche e tetto salariale</h2>
+    <div class="wk-box fm-scroll-x"><table class="wk-ros ss-table">
             <thead><tr>
                 <th>Squadra</th>
                 <th title="Classifica finale della stagione precedente (base del tetto estivo)">Anno prec.</th>
                 <th title="Metà stagione (fondi invernali e Decreto)">Metà</th>
                 <th title="Fine stagione (Decreto e base del prossimo anno)">Fine</th>
-                <th class="ss-num-col">Tetto</th><th class="ss-num-col">Spesi</th><th class="ss-num-col">Margine</th>
+                <th class="r">Tetto</th><th class="r">Spesi</th><th class="r">Margine</th>
             </tr></thead>
             <tbody>
             {% for c in caps %}
             <tr>
-                <td><b>{{ c.team.display_name }}</b><div class="muted" style="font-size:11px">{{ c.team.remaining_credits|floatformat:0 }} FM di budget</div></td>
+                <td><span class="wk-team"><i style="{% divisa c.team %}"></i>{{ c.team.display_name }}</span><small>{{ c.team.remaining_credits|floatformat:0 }} FM di budget</small></td>
                 <td>{% if c.final_pos %}{{ c.final_pos }}°{% else %}<input class="ss-in" form="f-prev" name="prev_{{ c.team.id }}" inputmode="numeric" placeholder="—">{% endif %}</td>
                 <td>{% if c.mid_pos %}{{ c.mid_pos }}°{% else %}<input class="ss-in" form="f-mid" name="mid_{{ c.team.id }}" inputmode="numeric" placeholder="—">{% endif %}</td>
                 <td><input class="ss-in" form="f-new" name="final_{{ c.team.id }}" inputmode="numeric" placeholder="{% if c.end_pos %}{{ c.end_pos }}{% else %}—{% endif %}"></td>
                 {% if c.status %}
-                <td class="ss-num-col" title="{% for e in c.status.entries %}{{ e.get_kind_display }}: {{ e.amount|floatformat:0 }} ({{ e.note }})&#10;{% endfor %}{% if c.status.cap_before_max > c.status.cap %}Limite annuale {{ c.status.max_per_year|floatformat:0 }}{% endif %}">{{ c.status.cap|floatformat:0 }}</td>
-                <td class="ss-num-col">{{ c.status.spent|floatformat:0 }}</td>
-                <td class="ss-num-col"><b>{{ c.status.left|floatformat:0 }}</b>
+                <td class="r" title="{% for e in c.status.entries %}{{ e.get_kind_display }}: {{ e.amount|floatformat:0 }} ({{ e.note }})&#10;{% endfor %}{% if c.status.cap_before_max > c.status.cap %}Limite annuale {{ c.status.max_per_year|floatformat:0 }}{% endif %}">{{ c.status.cap|floatformat:0 }}</td>
+                <td class="r">{{ c.status.spent|floatformat:0 }}</td>
+                <td class="r"><b>{{ c.status.left|floatformat:0 }}</b>
                     <div class="ss-bar"><i class="{% if c.status.left < 200 %}hot{% endif %}" style="width:{% widthratio c.status.spent c.status.cap 100 %}%"></i></div></td>
                 {% else %}
-                <td colspan="3" class="muted" style="font-size:11.5px">{% if current_league.salary_cap_enabled %}fase non ancora aperta{% else %}tetto non attivo{% endif %}</td>
+                <td colspan="3" class="muted">{% if current_league.salary_cap_enabled %}fase non ancora aperta{% else %}tetto non attivo{% endif %}</td>
                 {% endif %}
             </tr>
             {% endfor %}
             </tbody>
-        </table>
-        </div>
-        <div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap;font-size:12px">
-            <button type="submit" form="f-prev" class="ss-btn ghost">Salva classifica anno precedente</button>
-            <span class="muted">Serve solo alla prima stagione gestita qui. Le posizioni «Fine» e «Metà» si usano solo se non c'è una fonte automatica.</span>
-            {% if not phases and current_league.salary_cap_enabled %}
-            <form method="post" action="{% url 'admin_season_action' %}" style="margin-left:auto">
+        </table></div>
+    <div class="pn-acts fm-onerow" style="margin-top:10px">
+        <button type="submit" form="f-prev" class="fm-btn fm-btn-secondary">Salva classifica anno precedente</button>
+        {% if not phases and current_league.salary_cap_enabled %}
+        <form method="post" action="{% url 'admin_season_action' %}">
                 {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="open_summer">
-                <button type="submit" class="ss-btn ghost">Apri ora la fase estiva</button>
+                <button type="submit" class="fm-btn fm-btn-secondary">Apri ora la fase estiva</button>
             </form>
-            {% endif %}
-        </div>
-        {% if phases %}
-        <form method="post" action="{% url 'admin_season_action' %}" style="display:flex;gap:6px;align-items:center;margin-top:12px;font-size:12px;flex-wrap:wrap">
-            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="adjust">
-            Rettifica tetto (es. multa modulo asta −200):
-            <select name="participant_id" class="ss-in" style="width:auto">{% for t in teams %}<option value="{{ t.id }}">{{ t.display_name }}</option>{% endfor %}</select>
-            <input class="ss-in" name="amount" placeholder="±FM" style="width:70px">
-            <input class="ss-in" name="note" placeholder="Motivo" style="width:180px">
-            <button type="submit" class="ss-btn ghost">Applica</button>
-        </form>
         {% endif %}
-    </section>
+    </div>
+    <p class="fc-note">L'anno precedente serve solo alla prima stagione gestita qui. «Metà» e «Fine» si usano solo se non c'è una fonte automatica.</p>
+    {% if phases %}
+    <div class="panel" style="margin-top:10px">        <form method="post" action="{% url 'admin_season_action' %}" class="pn-line">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="adjust">
+            <label for="ss-adj">Rettifica tetto</label>
+            <select name="participant_id" id="ss-adj">{% for t in teams %}<option value="{{ t.id }}">{{ t.display_name }}</option>{% endfor %}</select>
+            <input class="is-short" name="amount" placeholder="±FM" aria-label="Importo">
+            <input name="note" placeholder="Motivo, es. multa modulo asta" aria-label="Motivo">
+            <button type="submit" class="fm-btn fm-btn-secondary">Applica</button>
+        </form></div>
+    {% endif %}
+</section>
 
-    <section class="panel">
-        <h3 style="margin:0 0 8px;font-size:15px">Decreto Salvacalcio</h3>
-        <form id="f-decree" method="post" action="{% url 'admin_season_action' %}">
+<section class="pn-sec">
+    <h2 class="fc-h">Decreto Salvacalcio</h2>
+    <form id="f-decree" method="post" action="{% url 'admin_season_action' %}">
             {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="decree_switches">
         </form>
-        <div class="ss-decrees">
+
+    <div class="ss-decrees">
             {% for kind, label, on, done, field, form_id, when in decree_rows %}
             <div class="ss-decree{% if on %} on{% endif %}">
                 <label><input type="checkbox" form="f-decree" name="{{ field }}" value="1"{% if on %} checked{% endif %} onchange="this.form.requestSubmit ? this.form.requestSubmit() : this.form.submit()"> <b>{{ label }}</b></label>
-                <div class="muted">{% if done %}✓ Assegnato in questa stagione.{% elif on %}Parte con «{{ when }}», oppure adesso:{% else %}Spento: non si assegna.{% endif %}</div>
+                <div class="muted">{% if done %}Assegnato in questa stagione.{% elif on %}Parte con «{{ when }}», oppure adesso:{% else %}Spento: non si assegna.{% endif %}</div>
                 {% if on and not done %}
-                <button type="submit" form="{{ form_id }}" class="ss-btn ghost" formaction="{% url 'admin_season_action' %}" name="action" value="{{ kind }}"
+                <button type="submit" form="{{ form_id }}" class="fm-btn fm-btn-secondary" formaction="{% url 'admin_season_action' %}" name="action" value="{{ kind }}"
                         onclick="if (!confirm('Assegnare adesso il {{ label }}? I crediti vanno subito alle squadre secondo la classifica (colonna {% if kind == 'decree_mid_now' %}Metà{% else %}Fine{% endif %}, sito di lega o classifica dell\'app).')) return false; this.form.dataset.now = '1'; return true;">Assegna ora</button>
                 {% endif %}
             </div>
             {% endfor %}
         </div>
+        
+    {% if decrees %}
+    <ul class="fc-rows" style="margin-top:8px">
         {% for d in decrees %}
-        <div style="font-size:12.5px;padding:6px 0;border-bottom:1px solid var(--line)">
-            <b>Stagione {{ d.season }} · {{ d.get_kind_display }}</b>
-            <div class="muted">{% for row in d.details %}{{ row.position }}° {{ row.name }} +{{ row.credited|default:row.credits }}{% if row.euro %} (+{{ row.euro }}€){% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}</div>
-        </div>
-        {% empty %}
-        <div class="muted" style="font-size:12.5px">Nessun decreto assegnato.</div>
+        <li><span>Stagione {{ d.season }}, {{ d.get_kind_display }}<small>{% for row in d.details %}{{ row.position }}° {{ row.name }} +{{ row.credited|default:row.credits }}{% if row.euro %} (+{{ row.euro }}€){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</small></span></li>
         {% endfor %}
+    </ul>
+    {% else %}<p class="fc-note">Nessun decreto assegnato.</p>{% endif %}
+</section>
 
-        {% if current_league.standings_url %}
-        <form method="post" action="{% url 'admin_season_action' %}" style="margin-top:12px">
-            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="test_standings">
-            <button type="submit" class="ss-btn ghost">Prova lettura classifica dal sito</button>
-        </form>
-        {% endif %}
-        <details style="margin-top:14px"{% if not current_league.salary_cap_enabled %} open{% endif %}>
-            <summary style="cursor:pointer;font-weight:800;font-size:13px">Impostazioni economia (comma 3)</summary>
-            <form method="post" action="{% url 'admin_season_action' %}" class="ss-set" style="margin-top:10px">
+<section class="pn-sec">
+<details class="pn-more"{% if not current_league.salary_cap_enabled %} open{% endif %}>
+    <summary>Impostazioni economia<small>regolamento, comma 3</small></summary>
+    <form method="post" action="{% url 'admin_season_action' %}" class="ss-set">
                 {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="settings">
                 <span>Tetto salariale</span><label><input type="checkbox" name="salary_cap_enabled" value="1"{% if current_league.salary_cap_enabled %} checked{% endif %}> attivo</label>
                 <span>Decreto Salvacalcio</span><span><label><input type="checkbox" name="decree_mid_enabled" value="1"{% if current_league.decree_mid_enabled %} checked{% endif %}> invernale</label>
                     &nbsp; <label><input type="checkbox" name="decree_final_enabled" value="1"{% if current_league.decree_final_enabled %} checked{% endif %}> estivo</label></span>
-                <span>Spesa conteggiata</span><select name="salary_cap_spend" class="ss-in ss-wide">{% for v, l in spend_modes %}<option value="{{ v }}"{% if current_league.salary_cap_spend == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
-                <span>Pagina classifica di lega</span><input class="ss-in ss-wide" name="standings_url" value="{{ current_league.standings_url }}" placeholder="https://www.fantapazz.com/fantacalcio/fantaclassifiche-competizione/…">
+                <span>Spesa conteggiata</span><select name="salary_cap_spend" class="">{% for v, l in spend_modes %}<option value="{{ v }}"{% if current_league.salary_cap_spend == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+                <span>Pagina classifica di lega</span><input class="" name="standings_url" value="{{ current_league.standings_url }}" placeholder="https://www.fantapazz.com/fantacalcio/fantaclassifiche-competizione/…">
                 {% for key, value in rule_tables %}
                 <span>{% if key == "base_by_rank" %}Tetto base per posizione{% elif key == "winter_by_rank" %}Fondi girone di ritorno{% elif key == "decree_mid" %}Decreto invernale (metà stagione){% else %}Decreto estivo (fine stagione){% endif %}</span>
-                <input class="ss-in ss-wide" name="{{ key }}" value="{{ value }}">
+                <input class="" name="{{ key }}" value="{{ value }}">
                 {% endfor %}
-                <span>Punti giocatori persi per ruolo</span><input class="ss-in ss-wide" name="lost_points" value="{{ lost_points }}">
-                <span>Estensioni (punti:FM;…)</span><input class="ss-in ss-wide" name="lost_bonus" value="{{ lost_bonus }}">
+                <span>Punti giocatori persi per ruolo</span><input class="" name="lost_points" value="{{ lost_points }}">
+                <span>Estensioni (punti:FM;…)</span><input class="" name="lost_bonus" value="{{ lost_bonus }}">
                 {% for key, value in rule_numbers %}
                 <span>{% if key == "max_per_year" %}Spesa massima annua{% elif key == "budget_max" %}Budget massimo (oltre si brucia){% elif key == "renewal_lost_bonus" %}Bonus per rinnovo mancato{% elif key == "extra_cap_cost" %}Extra cap: FM di budget…{% else %}…per FM di tetto{% endif %}</span>
-                <input class="ss-in ss-wide" name="{{ key }}" value="{{ value }}">
+                <input class="" name="{{ key }}" value="{{ value }}">
                 {% endfor %}
-                <span></span><button type="submit" class="ss-btn" style="justify-self:start">Salva</button>
+                <span></span><button type="submit" class="fc-go" style="justify-self:start">Salva</button>
             </form>
-        </details>
-    </section>
-</div>
+    {% if current_league.standings_url %}
+    <form method="post" action="{% url 'admin_season_action' %}" style="margin-top:12px">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="test_standings">
+            <button type="submit" class="fm-btn fm-btn-secondary">Prova lettura classifica dal sito</button>
+        </form>
+    {% endif %}
+</details>
+</section>
 {% endif %}
 {% endblock %}

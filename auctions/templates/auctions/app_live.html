@@ -2,25 +2,18 @@
 {% block title %}Live risultati — FantaManager{% endblock %}
 {% block app %}
 <style>
-    .giornate-strip { gap: 18px; border-bottom: 1px solid var(--line); }
-    .g-chip { flex: 0 0 auto; min-width: 26px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
-              color: var(--muted); font: 500 16px/1 var(--sans); font-variant-numeric: tabular-nums; text-decoration: none; border-bottom: 3px solid transparent; }
-    .g-chip.active { color: var(--fm-strong); font-weight: 800; border-color: var(--fm-strong); }
-    .g-chip.is-live { color: var(--fm-red-500); }
+    .giornate-strip { gap: 5px; }
+    .g-chip { flex: 0 0 auto; min-width: 46px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+              background: var(--panel); color: var(--fm-strong); font: 700 19px/1 var(--display); font-variant-numeric: tabular-nums; text-decoration: none; }
+    .g-chip.active { background: var(--accent); color: var(--fm-on-accent); }
+    .g-chip.is-live:not(.active) { background: var(--fm-note); color: var(--fm-on-note); }
+    .live-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0; padding: 0 16px 14px; }
+    .live-foot a:not(.fc-go) { color: var(--fm-strong); text-decoration: underline; text-underline-offset: 3px; }
 </style>
 
-<div class="tab-head" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px">
-    <div>
-        <h1>Live risultati</h1>
-        
-    </div>
-    {% if giornata %}
-    <div style="display:flex;gap:8px;align-items:center">
-        <a href="?giornata={{ giornata.number }}" class="btn btn-ghost" style="padding:6px 12px;font-size:14px;font-weight:700;min-height:42px" title="Aggiorna Voti Live">
-            ↻ Aggiorna
-        </a>
-    </div>
-    {% endif %}
+<div class="tab-head">
+    <h1>{% if giornata %}Giornata {{ giornata.number }}{% else %}Live risultati{% endif %}</h1>
+    <p>{% if giornata %}Live risultati{% if opponent %}, {{ fixture.competition.name|default:"Campionato"|lower }}{% endif %}: {{ giornata.get_status_display|lower }}{% else %}Ancora nessuna giornata{% endif %}</p>
 </div>
 
 <details class="howto noprint">
@@ -29,7 +22,7 @@
         I voti e i punti della giornata: la tua squadra, {% if opponent %}la sfida con {{ opponent.display_name }}, {% endif %}i subentri dalla panchina e la classifica di giornata.
         {% if giornata %}
         <ol>
-            <li>Scegli la giornata dalla fila di numeri: quella in rosso è in corso.</li>
+            <li>Scegli la giornata dalla fila di numeri: quella in giallo è in corso.</li>
             <li>Tocca <b>↻ Aggiorna</b> per ricaricare i voti: la pagina non si aggiorna da sola.</li>
             {% if opponent and opp_live %}
             <li>I voti dell'avversario: sul telefono tocca <b>{{ opponent.display_name }}</b> sotto il risultato, sul computer sono accanto ai tuoi.</li>
@@ -50,14 +43,7 @@
 {% endif %}
 
 {% if active_auction %}
-<a class="a-cta" href="{% url 'bid' active_auction.id %}" style="background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.4);margin-bottom:12px;">
-    <svg class="ic" style="color:var(--fm-red-500)"><use href="#i-gavel"/></svg>
-    <span class="t">
-        <b>Asta in diretta: {{ active_auction.title }}</b>
-        <span>Entra subito nella sala offerte</span>
-    </span>
-    <span class="go" style="color:var(--fm-red-500)">›</span>
-</a>
+<a class="a-cta" href="{% url 'bid' active_auction.id %}"><span class="t"><b>Asta in diretta: {{ active_auction.title }}</b><span>Entra subito nella sala offerte</span></span><span class="go">›</span></a>
 {% endif %}
 
 {% if giornate %}
@@ -74,19 +60,19 @@
 {% if giornata %}
 
 {% if my_live %}
-<section class="fc-match">
-    <div class="fc-over"><b>Giornata {{ giornata.number }}</b><span>{% if opponent %}{{ fixture.competition.name|default:"Campionato" }}, {% endif %}{{ giornata.get_status_display|lower }}</span></div>
+<section class="fc-match app-bleed">
     {% if opponent and opp_live %}
-    {% include "auctions/_match_sides.html" with a=active_team pa=my_live.total ga=my_live.goals b=opponent pb=opp_live.total gb=opp_live.goals %}
+    {% include "auctions/_match_sides.html" with a=active_team started=started pa=my_live.total ga=my_live.goals b=opponent pb=opp_live.total gb=opp_live.goals %}
     {% else %}
-    {% include "auctions/_match_sides.html" with a=participant pa=my_live.total ga=my_live.goals b=None %}
+    {% include "auctions/_match_sides.html" with a=participant started=started pa=my_live.total ga=my_live.goals b=None %}
     {% endif %}
-    <div class="fc-foot">
+    <div class="live-foot">
     {% if not started %}
+        <span>{% if giornata.starts_at %}Si comincia {{ giornata.starts_at|date:"l j F, H:i"|lower }}.{% else %}Ancora da giocare.{% endif %}</span>
         <a class="fc-go" href="{% url 'app_formazione' %}">Vai alla formazione</a>
-        <p>{% if giornata.starts_at %}Si comincia {{ giornata.starts_at|date:"l j F, H:i"|lower }}.{% else %}Ancora da giocare.{% endif %}</p>
     {% else %}
-        <p>{% if opponent and opp_live %}<b>{% if my_live.goals > opp_live.goals %}{% if fixture.computed %}Vittoria{% else %}In vantaggio{% endif %}{% elif my_live.goals < opp_live.goals %}{% if fixture.computed %}Sconfitta{% else %}In svantaggio{% endif %}{% else %}Pareggio{% endif %}.</b> {% endif %}{% if goal_next %}Mancano {{ goal_next.missing|floatformat:1 }} fantapunti al prossimo gol di {{ active_team.display_name }}.{% endif %}</p>
+        <span>{% if opponent and opp_live %}<b>{% if my_live.goals > opp_live.goals %}{% if fixture.computed %}Vittoria{% else %}In vantaggio{% endif %}{% elif my_live.goals < opp_live.goals %}{% if fixture.computed %}Sconfitta{% else %}In svantaggio{% endif %}{% else %}Pareggio{% endif %}.</b> {% endif %}{% if goal_next %}Mancano {{ goal_next.missing|floatformat:1 }} fantapunti al prossimo gol di {{ active_team.display_name }}.{% endif %}</span>
+        <a href="?giornata={{ giornata.number }}">↻ Aggiorna</a>
     {% endif %}
     </div>
 </section>

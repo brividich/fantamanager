@@ -119,6 +119,9 @@ def app_home(request):
         "lineup_done": fstate["starters_count"],
         "lineup_target": fstate["starters_target"],
         "gone_starters": fstate["gone_starters"],
+        # Il campo di «Partita», in sola lettura (stessi dati di Formazione).
+        "field_rows": fstate["rows"],
+        "field_bench": fstate["bench"],
         "lineup_incomplete": plan["owned"] > 0 and fstate["starters_count"] < fstate["starters_target"],
         "co_invites": onboarding.pending_co_invites(request.user),
     })
@@ -207,6 +210,7 @@ def app_rosa(request):
         groups.append({
             "code": code, "label": label, "list": players,
             "slots": slots, "cost": sum(p.cost for p in players),
+            "free": range(max(0, slots - len(players))),
         })
     fms = [p.fanta_avg for p in roster if p.fanta_avg is not None]
     league_teams = list(league.participants.order_by("display_name")) if league else []

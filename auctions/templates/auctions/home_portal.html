@@ -66,7 +66,7 @@
         color: var(--fm-strong);
     }
     .hp-pro-tag {
-        font-size: 10px;
+        font-size: 13px;
         font-weight: 900;
         letter-spacing: .1em;
         padding: 3px 8px;
@@ -86,7 +86,7 @@
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 600;
         padding: 6px 14px;
         border-radius: 999px;
@@ -129,7 +129,7 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        font-size: 11px;
+        font-size: 13px;
         font-weight: 900;
         letter-spacing: .12em;
         text-transform: uppercase;
@@ -159,7 +159,7 @@
         letter-spacing: .02em;
     }
     .hp-live-details span {
-        font-size: 12px;
+        font-size: 13px;
         color: var(--fm-text-secondary);
     }
     .hp-live-actions {
@@ -179,7 +179,7 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        font-size: 11px;
+        font-size: 13px;
         font-weight: 800;
         letter-spacing: .18em;
         text-transform: uppercase;
@@ -260,7 +260,7 @@
         gap: 12px;
     }
     .hp-door-badge {
-        font-size: 10.5px;
+        font-size: 13px;
         font-weight: 800;
         letter-spacing: .12em;
         text-transform: uppercase;
@@ -336,7 +336,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 10px;
+        font-size: 13px;
         font-weight: 900;
         flex-shrink: 0;
         margin-top: 1px;
@@ -411,7 +411,7 @@
         gap: 12px;
     }
     .hp-login-label {
-        font-size: 11px;
+        font-size: 13px;
         font-weight: 700;
         letter-spacing: .12em;
         text-transform: uppercase;
@@ -441,7 +441,7 @@
         box-shadow: 0 0 12px rgba(var(--fm-accent-rgb),.3);
     }
     .hp-pin-hint {
-        font-size: 11px;
+        font-size: 13px;
         color: var(--fm-text-muted);
         text-align: center;
     }
@@ -452,7 +452,7 @@
         color: var(--fm-danger);
         padding: 8px 12px;
         border-radius: var(--fm-radius-sm);
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 600;
         text-align: center;
     }
@@ -470,7 +470,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        font-size: 12.5px;
+        font-size: 13px;
         font-weight: 700;
         color: var(--fm-success);
     }
@@ -484,7 +484,7 @@
         background: var(--fm-card);
         border: 1px solid var(--fm-border);
         border-radius: var(--fm-radius-md);
-        font-size: 12.5px;
+        font-size: 13px;
         color: var(--fm-text-muted);
         flex-wrap: wrap;
         gap: 12px;
@@ -527,7 +527,7 @@
             <div class="hp-status-chip">
                 <svg class="ic" style="width:14px;height:14px"><use href="#i-trophy"/></svg>
                 <span>{{ current_league.name }}</span>
-                <a href="{% url 'home' %}?league=all" style="color:var(--fm-primary-light);margin-left:6px;font-size:11px;text-decoration:underline" title="Azzera selezione lega">Cambia</a>
+                <a href="{% url 'home' %}?league=all" style="color:var(--fm-primary-light);margin-left:6px;font-size:13px;text-decoration:underline" title="Azzera selezione lega">Cambia</a>
             </div>
             {% elif leagues %}
             <div class="hp-status-chip">
@@ -574,7 +574,7 @@
         </div>
         <div class="fm-onerow" style="gap:8px">
             {% for lg in leagues %}
-            <a class="fm-btn fm-btn-ghost fm-btn-sm" href="{% url 'home' %}?league={{ lg.id }}" style="font-size:12px">
+            <a class="fm-btn fm-btn-ghost fm-btn-sm" href="{% url 'home' %}?league={{ lg.id }}" style="font-size:13px">
                 #{{ lg.id }} {{ lg.name }}
             </a>
             {% endfor %}
@@ -752,7 +752,7 @@
                     <form method="post" action="{% url 'home_portal' %}" style="display:inline">
                         {% csrf_token %}
                         <input type="hidden" name="action" value="logout">
-                        <button type="submit" class="fm-btn fm-btn-ghost fm-btn-sm" style="padding:4px 8px;font-size:11px">
+                        <button type="submit" class="fm-btn fm-btn-ghost fm-btn-sm" style="padding:4px 8px;font-size:13px">
                             Blocca Regia
                         </button>
                     </form>

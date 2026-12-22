@@ -10,7 +10,7 @@ salvataggio finché non si preme «Salva»). Solo superuser.
 {% block wrapclass %}wrap-wide{% endblock %}
 
 {% block content %}
-{% include "auctions/_console_head.html" %}
+{% include "auctions/_supervisor_head.html" with sup_tab="algo" %}
 <style>
     .va { --va-up: var(--fm-success); --va-down: var(--fm-danger); --va-old: rgba(170,187,208,.38); }
     .va [hidden] { display:none !important; }
@@ -43,7 +43,7 @@ salvataggio finché non si preme «Salva»). Solo superuser.
         display:flex; align-items:center; gap:8px; font-size:14px; }
     .va-card > .va-card-h { cursor:default; }
     .va-card > summary::-webkit-details-marker { display:none; }
-    .va-card > summary .count { margin-left:auto; font-weight:600; font-size:12px; color:var(--fm-warning); }
+    .va-card > summary .count { margin-left:auto; font-weight:600; font-size:13px; color:var(--fm-warning); }
     .va-card > summary .chev { transition:transform .15s; color:var(--fm-text-muted); }
     .va-card[open] > summary .chev { transform:rotate(180deg); }
     .va-body { padding:0 14px 12px; }
@@ -52,25 +52,25 @@ salvataggio finché non si preme «Salva»). Solo superuser.
                 padding:9px 0; border-top:1px solid var(--fm-border); }
     .va-field:first-child { border-top:0; }
     .va-field .lbl { font-size:13.5px; display:flex; align-items:center; gap:6px; min-width:0; }
-    .va-field .hint { grid-column:1 / 2; font-size:11.5px; color:var(--fm-text-muted); }
-    .va-field .meta { grid-column:2 / 3; font-size:11.5px; color:var(--fm-text-muted); text-align:right; white-space:nowrap; }
+    .va-field .hint { grid-column:1 / 2; font-size:13px; color:var(--fm-text-muted); }
+    .va-field .meta { grid-column:2 / 3; font-size:13px; color:var(--fm-text-muted); text-align:right; white-space:nowrap; }
     .va-field.is-dirty .lbl::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--fm-warning); flex:none; }
     .va-field.is-error input { border-color:var(--fm-danger); }
-    .va-field .err { grid-column:1 / -1; font-size:12px; color:var(--fm-rose-300); }
+    .va-field .err { grid-column:1 / -1; font-size:13px; color:var(--fm-rose-300); }
     .va-num { display:flex; align-items:center; gap:4px; }
     .va-num input { width:88px; text-align:right; font-variant-numeric:tabular-nums; padding:6px 8px; }
     .va-num button { width:30px; height:30px; padding:0; display:grid; place-items:center; flex:none; }
-    .va-reset { background:none; border:0; color:var(--fm-primary-light); cursor:pointer; padding:0; font-size:11.5px; filter:none; }
+    .va-reset { background:none; border:0; color:var(--fm-primary-light); cursor:pointer; padding:0; font-size:13px; filter:none; }
     .va-reset:hover { text-decoration:underline; filter:none; }
     .va-toggle { display:flex; align-items:center; gap:8px; font-size:13px; }
     .va-toggle input { width:18px; height:18px; }
 
     .va-table-wrap { overflow-x:auto; margin:0 -14px; padding:0 14px; }
-    .va-table { border-collapse:collapse; font-size:12.5px; width:100%; }
+    .va-table { border-collapse:collapse; font-size:13px; width:100%; }
     .va-table th, .va-table td { padding:6px 6px; border-top:1px solid var(--fm-border); text-align:right; white-space:nowrap; }
     .va-table th:first-child, .va-table td:first-child { text-align:left; position:sticky; left:0; background:var(--fm-surface); }
-    .va-table thead th { font-weight:600; color:var(--fm-text-secondary); font-size:11.5px; border-top:0; vertical-align:bottom; }
-    .va-table input { width:64px; text-align:right; padding:4px 6px; font-size:12.5px; font-variant-numeric:tabular-nums; }
+    .va-table thead th { font-weight:600; color:var(--fm-text-secondary); font-size:13px; border-top:0; vertical-align:bottom; }
+    .va-table input { width:64px; text-align:right; padding:4px 6px; font-size:13px; font-variant-numeric:tabular-nums; }
     .va-table td.unused input { opacity:.45; }
     .va-table td.is-dirty input { border-color:var(--fm-warning); }
     .va-table td.is-error input { border-color:var(--fm-danger); }
@@ -79,19 +79,19 @@ salvataggio finché non si preme «Salva»). Solo superuser.
                   border:1px solid var(--fm-border-active); border-radius:var(--fm-radius-md);
                   background:linear-gradient(145deg, rgba(var(--fm-navy-rgb),.98), rgba(var(--fm-navy-rgb),.99)); box-shadow:var(--fm-shadow); }
     .va-actions input[name=note] { flex:1 1 160px; min-width:120px; }
-    .va-actions .dirty-n { font-size:12px; color:var(--fm-warning); white-space:nowrap; }
+    .va-actions .dirty-n { font-size:13px; color:var(--fm-warning); white-space:nowrap; }
 
     .va-kpis { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; padding:0 14px 12px; }
     @media (min-width: 560px) { .va-kpis { grid-template-columns:repeat(4, minmax(0,1fr)); } }
     .va-kpi { border:1px solid var(--fm-border); border-radius:var(--fm-radius-sm); padding:8px 10px; min-width:0; }
-    .va-kpi .k { font-size:11px; color:var(--fm-text-muted); }
+    .va-kpi .k { font-size:13px; color:var(--fm-text-muted); }
     .va-kpi .v { font-family:var(--fm-display); font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.15; }
-    .va-kpi .s { font-size:11.5px; color:var(--fm-text-secondary); }
+    .va-kpi .s { font-size:13px; color:var(--fm-text-secondary); }
     .va-up { color:var(--va-up); } .va-down { color:var(--va-down); } .va-flat { color:var(--fm-text-secondary); }
 
     .va-sec { padding:10px 14px 12px; border-top:1px solid var(--fm-border); }
     .va-sec h3 { margin:0 0 8px; font-size:13px; font-weight:700; display:flex; gap:8px; align-items:baseline; }
-    .va-sec h3 small { font-weight:400; color:var(--fm-text-muted); font-size:11.5px; }
+    .va-sec h3 small { font-weight:400; color:var(--fm-text-muted); font-size:13px; }
 
     .va-hist { display:flex; align-items:flex-end; gap:6px; height:150px; padding-top:16px; }
     .va-hist .bin { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; }
@@ -99,58 +99,58 @@ salvataggio finché non si preme «Salva»). Solo superuser.
     .va-hist .bar { width:42%; max-width:16px; border-radius:3px 3px 0 0; min-height:1px; position:relative; }
     .va-hist .bar.old { background:var(--va-old); }
     .va-hist .bar.new { background:var(--fm-primary-light); }
-    .va-hist .x { font-size:11px; color:var(--fm-text-secondary); font-variant-numeric:tabular-nums; }
-    .va-legend { display:flex; gap:14px; font-size:11.5px; color:var(--fm-text-secondary); margin-top:6px; }
+    .va-hist .x { font-size:13px; color:var(--fm-text-secondary); font-variant-numeric:tabular-nums; }
+    .va-legend { display:flex; gap:14px; font-size:13px; color:var(--fm-text-secondary); margin-top:6px; }
     .va-legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
 
-    .va-rt { width:100%; border-collapse:collapse; font-size:12.5px; font-variant-numeric:tabular-nums; }
+    .va-rt { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
     .va-rt th, .va-rt td { padding:6px 4px; white-space:nowrap; text-align:right; border-top:1px solid var(--fm-border); }
     .va-rt th:first-child, .va-rt td:first-child { text-align:left; }
-    .va-rt thead th { border-top:0; color:var(--fm-text-muted); font-weight:600; font-size:11.5px; }
+    .va-rt thead th { border-top:0; color:var(--fm-text-muted); font-weight:600; font-size:13px; }
     .va-rt tr.tot td { font-weight:700; }
     .va-rt .arrow { color:var(--fm-text-muted); padding:0 3px; }
 
     .va-pf { display:flex; flex-direction:column; gap:6px; }
     .va-pf .it { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 10px; padding:7px 9px;
-                 border:1px solid var(--fm-border); border-radius:var(--fm-radius-sm); font-size:12.5px; }
+                 border:1px solid var(--fm-border); border-radius:var(--fm-radius-sm); font-size:13px; }
     .va-pf .it .l { font-weight:600; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .va-pf .it .d { font-variant-numeric:tabular-nums; text-align:right; font-weight:700; }
-    .va-pf .it .s { grid-column:1 / -1; color:var(--fm-text-muted); font-size:11.5px; }
+    .va-pf .it .s { grid-column:1 / -1; color:var(--fm-text-muted); font-size:13px; }
 
-    .va-mv { width:100%; border-collapse:collapse; font-size:12.5px; font-variant-numeric:tabular-nums; }
+    .va-mv { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
     .va-mv td, .va-mv th { padding:6px 4px; border-top:1px solid var(--fm-border); text-align:right; }
     .va-mv td:first-child, .va-mv th:first-child { text-align:left; }
-    .va-mv thead th { border-top:0; color:var(--fm-text-muted); font-weight:600; font-size:11.5px; }
+    .va-mv thead th { border-top:0; color:var(--fm-text-muted); font-weight:600; font-size:13px; }
     .va-mv tr.va-mvrow { cursor:pointer; }
     .va-mv tr.va-mvrow:hover td { background:rgba(var(--fm-tint-rgb),.03); }
     .va-mv .who small { color:var(--fm-text-muted); }
     .va-mv tr.va-mvdet td { padding:0 4px 8px; border-top:0; }
     .va-bd { display:grid; grid-template-columns:auto repeat(3, auto); gap:2px 14px; justify-content:start;
-             font-size:11.5px; color:var(--fm-text-secondary); padding:6px 8px; background:rgba(var(--fm-tint-rgb),.03); border-radius:6px; }
+             font-size:13px; color:var(--fm-text-secondary); padding:6px 8px; background:rgba(var(--fm-tint-rgb),.03); border-radius:6px; }
     .va-bd b { color:var(--fm-text); font-weight:600; }
 
-    .va-empty { font-size:12.5px; color:var(--fm-text-muted); padding:4px 0; }
+    .va-empty { font-size:13px; color:var(--fm-text-muted); padding:4px 0; }
     .va-loading { opacity:.55; transition:opacity .15s; }
-    .va-ref { font-size:12.5px; line-height:1.6; }
+    .va-ref { font-size:13px; line-height:1.6; }
 
-    .va-ver { width:100%; border-collapse:collapse; font-size:12.5px; }
+    .va-ver { width:100%; border-collapse:collapse; font-size:13px; }
     .va-ver td, .va-ver th { padding:7px 4px; border-top:1px solid var(--fm-border); text-align:left; vertical-align:middle; }
-    .va-ver thead th { border-top:0; color:var(--fm-text-muted); font-weight:600; font-size:11.5px; }
-    .va-ver .badge { font-size:11px; padding:2px 8px; border-radius:99px; background:rgba(22,217,104,.14); color:var(--fm-green-200); }
+    .va-ver thead th { border-top:0; color:var(--fm-text-muted); font-weight:600; font-size:13px; }
+    .va-ver .badge { font-size:13px; padding:2px 8px; border-radius:99px; background:rgba(22,217,104,.14); color:var(--fm-green-200); }
     .va-ver form { margin:0; }
-    .va-ver button { padding:4px 10px; font-size:12px; }
+    .va-ver button { padding:4px 10px; font-size:13px; }
     /* Voti di riferimento e taratura */
     .va-wide { margin-bottom:14px; }
-    .va-note { font-size:11.5px; color:var(--fm-text-muted); line-height:1.5; }
+    .va-note { font-size:13px; color:var(--fm-text-muted); line-height:1.5; }
     .va-refs { display:flex; flex-direction:column; gap:8px; }
-    .va-refitem { border:1px solid var(--fm-border); border-radius:var(--fm-radius-sm); padding:8px 10px; font-size:12.5px; min-width:0; }
+    .va-refitem { border:1px solid var(--fm-border); border-radius:var(--fm-radius-sm); padding:8px 10px; font-size:13px; min-width:0; }
     .va-refitem .top { display:flex; gap:8px 12px; align-items:center; flex-wrap:wrap; }
     .va-refitem .top b { font-size:13.5px; }
     .va-refitem .top form { margin:0 0 0 auto; }
     .va-refitem details { margin-top:6px; }
-    .va-refitem details summary { cursor:pointer; color:var(--fm-primary-light); font-size:12px; }
-    .va-refitem ul { margin:6px 0 0; padding-left:18px; columns:2 220px; font-size:12px; color:var(--fm-text-secondary); }
-    .va-pill { font-size:11.5px; padding:2px 8px; border-radius:99px; border:1px solid var(--fm-border); white-space:nowrap; }
+    .va-refitem details summary { cursor:pointer; color:var(--fm-primary-light); font-size:13px; }
+    .va-refitem ul { margin:6px 0 0; padding-left:18px; columns:2 220px; font-size:13px; color:var(--fm-text-secondary); }
+    .va-pill { font-size:13px; padding:2px 8px; border-radius:99px; border:1px solid var(--fm-border); white-space:nowrap; }
     .va-pill.ok { color:var(--fm-green-200); border-color:rgba(22,217,104,.35); }
     .va-pill.warn { color:var(--fm-warning); border-color:rgba(255,181,38,.35); }
     .va-upload { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--fm-border); }
@@ -161,23 +161,23 @@ salvataggio finché non si preme «Salva»). Solo superuser.
     .va-controls { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
     @media (min-width:900px) { .va-controls { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); } }
     .va-controls .box { border:1px solid var(--fm-border); border-radius:var(--fm-radius-sm); padding:8px 10px; min-width:0; }
-    .va-controls .box h4 { margin:0 0 6px; font-size:12px; font-weight:600; color:var(--fm-text-secondary); }
+    .va-controls .box h4 { margin:0 0 6px; font-size:13px; font-weight:600; color:var(--fm-text-secondary); }
     .va-prud { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
     .va-prud input[type=range] { flex:1 1 140px; min-width:0; }
     .va-prud .fm-onerow { display:flex; gap:6px; }
     .va-fitres { margin-top:12px; display:flex; flex-direction:column; gap:10px; }
-    .va-warn { padding:8px 12px; border-radius:var(--fm-radius-sm); font-size:12.5px; border:1px solid rgba(255,181,38,.4); background:rgba(255,181,38,.10); color:var(--fm-amber-200); }
-    .va-flag { font-size:10.5px; padding:1px 6px; border-radius:99px; background:rgba(255,181,38,.15); color:var(--fm-amber-200); margin-left:4px; white-space:nowrap; }
-    .va-heat { border-collapse:collapse; font-size:10.5px; font-variant-numeric:tabular-nums; margin:0 auto; }
+    .va-warn { padding:8px 12px; border-radius:var(--fm-radius-sm); font-size:13px; border:1px solid rgba(255,181,38,.4); background:rgba(255,181,38,.10); color:var(--fm-amber-200); }
+    .va-flag { font-size:13px; padding:1px 6px; border-radius:99px; background:rgba(255,181,38,.15); color:var(--fm-amber-200); margin-left:4px; white-space:nowrap; }
+    .va-heat { border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; margin:0 auto; }
     .va-heat td, .va-heat th { width:28px; height:24px; padding:0; text-align:center; }
     .va-heat th { color:var(--fm-text-muted); font-weight:500; }
     .va-heat td { border:1px solid rgba(var(--fm-tint-rgb),.05); color:var(--fm-text); }
     .va-heat td.diag { outline:1.5px solid rgba(var(--fm-tint-rgb),.55); outline-offset:-2px; }
-    .va-heat caption { caption-side:bottom; font-size:11px; color:var(--fm-text-muted); padding-top:6px; }
+    .va-heat caption { caption-side:bottom; font-size:13px; color:var(--fm-text-muted); padding-top:6px; }
     .va-rt.va-fittab td:first-child { white-space:normal; min-width:140px; }
-    .va-2x2 { border-collapse:collapse; font-size:12.5px; font-variant-numeric:tabular-nums; }
+    .va-2x2 { border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
     .va-2x2 td, .va-2x2 th { padding:5px 10px; border:1px solid var(--fm-border); text-align:right; }
-    .va-2x2 th { color:var(--fm-text-muted); font-weight:600; font-size:11.5px; text-align:left; }
+    .va-2x2 th { color:var(--fm-text-muted); font-weight:600; font-size:13px; text-align:left; }
 </style>
 
 <div class="va">
@@ -201,7 +201,7 @@ salvataggio finché non si preme «Salva»). Solo superuser.
     </div>
     <div class="va-spacer"></div>
     <form method="get" action="{% url 'supervisor_algo' %}">
-        <label for="va-sample" class="muted" style="font-size:12px">Campione</label>
+        <label for="va-sample" class="muted" style="font-size:13px">Campione</label>
         <select id="va-sample" name="campione" onchange="this.form.submit()">
             {% for s in samples %}
             <option value="{{ s.key }}" {% if s.key == sample_key %}selected{% endif %}>{{ s.name }}{% if s.rows %} · {{ s.rows }} prestazioni{% endif %}</option>
@@ -215,7 +215,7 @@ salvataggio finché non si preme «Salva»). Solo superuser.
         <button type="submit" class="fm-btn-secondary" title="Importa da API-Football le prestazioni vere di una giornata di Serie A">Importa da API-Football</button>
     </form>
     {% else %}
-    <span class="muted" style="font-size:12px">Per provare su giornate vere serve API-Football (APIFOOTBALL_KEY).</span>
+    <span class="muted" style="font-size:13px">Per provare su giornate vere serve API-Football (APIFOOTBALL_KEY).</span>
     {% endif %}
     {% if sample_key != "sim" %}
     <form method="post" action="{% url 'supervisor_algo_sample_delete' sample_key %}" onsubmit="return confirm('Eliminare questo campione?')">
@@ -355,10 +355,10 @@ salvataggio finché non si preme «Salva»). Solo superuser.
                     <div class="lbl" style="font-weight:600">Calibra sul campione</div>
                     <div class="hint">Calcola scala e spostamento perché i voti della bozza abbiano la media e la dispersione indicate sul campione scelto.</div>
                     <div class="fm-onerow" style="display:flex;gap:8px;align-items:center;margin-top:6px">
-                        <label style="font-size:12px">Media <input type="number" id="va-cal-mean" value="6.0" step="0.05" min="5" max="7" style="width:76px"></label>
-                        <label style="font-size:12px">Dev. std <input type="number" id="va-cal-sd" value="0.6" step="0.05" min="0.2" max="1.5" style="width:76px"></label>
+                        <label style="font-size:13px">Media <input type="number" id="va-cal-mean" value="6.0" step="0.05" min="5" max="7" style="width:76px"></label>
+                        <label style="font-size:13px">Dev. std <input type="number" id="va-cal-sd" value="0.6" step="0.05" min="0.2" max="1.5" style="width:76px"></label>
                         <button type="button" class="fm-btn-secondary" id="va-calibrate">Calcola</button>
-                        <span id="va-cal-msg" style="font-size:12px;color:var(--fm-text-muted)"></span>
+                        <span id="va-cal-msg" style="font-size:13px;color:var(--fm-text-muted)"></span>
                     </div>
                 </div>
                 {% endif %}
@@ -389,7 +389,7 @@ salvataggio finché non si preme «Salva»). Solo superuser.
                 </table>
                 </div>
                 {% if t.key == "perf_weights" %}
-                <div class="hint" style="margin-top:10px;font-size:12px;font-weight:600;color:var(--fm-text-secondary)">Malus per tutti i ruoli</div>
+                <div class="hint" style="margin-top:10px;font-size:13px;font-weight:600;color:var(--fm-text-secondary)">Malus per tutti i ruoli</div>
                 <div class="va-table-wrap">
                 <table class="va-table"><tbody><tr>
                     {% for m in malus %}
@@ -414,7 +414,7 @@ salvataggio finché non si preme «Salva»). Solo superuser.
         </form>
 
         <div class="va-card">
-            <div class="va-card-h">Storico <span style="margin-left:auto;font-weight:400;font-size:12px;color:var(--fm-text-muted)">ogni salvataggio è una versione</span></div>
+            <div class="va-card-h">Storico <span style="margin-left:auto;font-weight:400;font-size:13px;color:var(--fm-text-muted)">ogni salvataggio è una versione</span></div>
             <div class="va-body">
                 {% if versions %}
                 <div class="va-table-wrap">
@@ -456,7 +456,7 @@ salvataggio finché non si preme «Salva»). Solo superuser.
     <!-- Impatto -->
     <div class="va-col va-impact">
         <div class="va-card" id="va-impact">
-            <div class="va-card-h">Cosa cambia <span id="va-impact-sub" style="margin-left:auto;font-weight:400;font-size:12px;color:var(--fm-text-muted)"></span></div>
+            <div class="va-card-h">Cosa cambia <span id="va-impact-sub" style="margin-left:auto;font-weight:400;font-size:13px;color:var(--fm-text-muted)"></span></div>
             <div class="va-kpis">
                 <div class="va-kpi"><div class="k">Voti cambiati</div><div class="v" id="k-changed">—</div><div class="s" id="k-changed-s">&nbsp;</div></div>
                 <div class="va-kpi"><div class="k">Media</div><div class="v" id="k-mean">—</div><div class="s" id="k-mean-s">&nbsp;</div></div>
@@ -862,7 +862,7 @@ salvataggio finché non si preme «Salva»). Solo superuser.
         const prud = document.getElementById("va-prud"), prudV = document.getElementById("va-prud-v");
         const PRESETS = [["bassa", "Bassa"], ["media", "Media"], ["alta", "Alta"]];
         document.getElementById("va-prud-presets").innerHTML = PRESETS.map(([k, l]) =>
-            `<button type="button" class="fm-btn-secondary" data-preset="${k}" style="padding:4px 10px;font-size:12px">${l}</button>`).join("");
+            `<button type="button" class="fm-btn-secondary" data-preset="${k}" style="padding:4px 10px;font-size:13px">${l}</button>`).join("");
         const lam = () => Math.pow(10, Number(prud.value));
         function showLam() {
             const v = lam();

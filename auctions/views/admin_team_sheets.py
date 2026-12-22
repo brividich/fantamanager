@@ -3,20 +3,23 @@ import json
 
 from django.contrib import messages
 from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from .. import team_sheets
 from ..models import Participant
 from ..providers import team_sheet_import
+from ..services.team_colors import clean_color
 from ..uploads import UploadRejected, clean_image
 from .common import (
     FORBIDDEN_LEAGUE_MSG,
+    _session_participant,
     league_scope_or_403,
     managed_or_403,
     safe_next,
     staff_member_required,
     target_league,
+    user_can_manage_league,
     user_can_manage_scope,
 )
 
@@ -183,6 +186,29 @@ def admin_participant_profile(request, participant_id):
     p.save()
     messages.success(request, f"Scheda di «{p.display_name}» aggiornata.")
     return redirect(safe_next(request, fallback))
+
+
+@require_POST
+def team_colors_save(request, participant_id):
+    """I due colori della squadra: li sceglie il suo manager (app, Altro) o chi
+    gestisce la lega (scheda della squadra, console e app)."""
+    team = get_object_or_404(Participant, pk=participant_id)
+    mine = _session_participant(request)
+    allowed = (mine is not None and mine.id == team.id) or (
+        request.user.is_authenticated
+        and (team.has_account(request.user) or (team.league_id and user_can_manage_league(request.user, team.league))))
+    if not allowed:
+        return HttpResponseForbidden("Puoi cambiare i colori solo della tua squadra.")
+    pair = (request.POST.get("pair") or "").split(",")
+    a, b = pair if len(pair) == 2 else (request.POST.get("color_a"), request.POST.get("color_b"))
+    a, b = clean_color(a), clean_color(b)
+    if a and b:
+        team.color_a, team.color_b = a, b
+        team.save(update_fields=["color_a", "color_b"])
+        messages.success(request, f"Colori di «{team.display_name}» salvati.")
+    else:
+        messages.error(request, "Colori non validi: tocca una delle divise pronte o scegline due e premi «Salva i colori».")
+    return redirect(safe_next(request, "/app/altro/"))
 
 
 def _positive(raw):

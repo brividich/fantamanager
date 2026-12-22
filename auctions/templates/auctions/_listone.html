@@ -11,15 +11,15 @@ Non dipende da API-Football: funziona anche quando l'API non risponde.
 
 Dati da views/footballers.py:listone_context (lst_*).
 {% endcomment %}
-{% load fm_pages %}
+{% load fm_pages fm_calcio %}
 <style>
     /* Conteggi: una riga di chip (sono anche filtri), non una griglia di riquadri. */
     .lst-stats { gap:6px; margin-bottom:10px; }
     .lst-chip { display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 10px 0 6px; border-radius:16px;
-        background:var(--fm-card); border:1px solid var(--fm-border); font-size:12px; color:var(--fm-text-muted);
+        background:var(--fm-card); border:1px solid var(--fm-border); font-size:13px; color:var(--fm-text-muted);
         text-decoration:none; }
     .lst-chip b { font-family:var(--fm-display); font-weight:800; font-size:15px; color:var(--fm-text); }
-    .lst-chip .role-badge { width:20px; height:20px; font-size:10px; }
+    .lst-chip .role-badge { width:20px; height:20px; font-size:13px; }
     .lst-chip.on { border-color:var(--fm-primary-light); background:rgba(var(--fm-accent-rgb),.14); }
     .lst-chip.is-free b { color:var(--fm-success); }
     .lst-chip.is-total { padding-left:10px; }
@@ -34,17 +34,17 @@ Dati da views/footballers.py:listone_context (lst_*).
     .lst-steps { list-style:none; padding:0; margin:8px 0 0; display:flex; flex-direction:column; gap:6px; }
     .lst-steps li { display:flex; gap:10px; align-items:flex-start; }
     .lst-steps .dot { flex:0 0 22px; height:22px; border-radius:50%; display:inline-flex; align-items:center;
-        justify-content:center; font-size:11px; font-weight:800; background:rgba(var(--fm-tint-rgb),.06); color:var(--fm-text-muted); }
+        justify-content:center; font-size:13px; font-weight:800; background:rgba(var(--fm-tint-rgb),.06); color:var(--fm-text-muted); }
     .lst-steps li.ok .dot { background:rgba(22,217,104,.18); color:var(--fm-success); }
     .lst-steps li.now .dot { background:rgba(var(--fm-accent-rgb),.25); color:var(--fm-primary-light); }
     .lst-steps li.now > span:last-child { color:var(--fm-text); }
     .lst-tools { margin-bottom:10px; }
     .lst-tools > summary { list-style:none; cursor:pointer; display:flex; align-items:center; gap:9px;
         padding:9px 12px; border-radius:var(--fm-radius-md); background:var(--fm-card); border:1px solid var(--fm-border);
-        font-size:12.5px; font-weight:600; color:var(--fm-text-secondary); }
+        font-size:13px; font-weight:600; color:var(--fm-text-secondary); }
     .lst-tools > summary::-webkit-details-marker { display:none; }
     .lst-tools > summary .ic { color:var(--fm-primary-light); }
-    .lst-tools > summary .chev { margin-left:auto; font-size:11px; transition:transform .18s; }
+    .lst-tools > summary .chev { margin-left:auto; font-size:13px; transition:transform .18s; }
     .lst-tools[open] > summary .chev { transform:rotate(180deg); }
     .lst-tools-body { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr)); gap:12px; margin-top:12px; }
     .lst-tools-body .fm-card { margin-bottom:0; }
@@ -55,7 +55,7 @@ Dati da views/footballers.py:listone_context (lst_*).
     .lst-form .opts { display:flex; flex-direction:column; gap:9px; }
     .lst-form .btns { display:flex; gap:10px; flex-wrap:wrap; }
     .lst-opt { display:flex; align-items:center; gap:8px; cursor:pointer; margin:0;
-        text-transform:none; letter-spacing:0; font-size:12.5px; color:var(--fm-text); font-weight:500; }
+        text-transform:none; letter-spacing:0; font-size:13px; color:var(--fm-text); font-weight:500; }
     .lst-opt input { width:auto; }
     .lst-msg { margin:14px 0 0; font-size:13px; font-weight:700; display:none; }
     .lst-cover { display:flex; gap:14px; align-items:center; flex-wrap:wrap; padding:14px 16px; border-radius:12px;
@@ -68,13 +68,9 @@ Dati da views/footballers.py:listone_context (lst_*).
     .lst-filters select { width:auto; height:34px; padding-top:0; padding-bottom:0; font-size:13px; }
     .lst-filters .fm-btn { height:34px; }
     .lst-tools-links { grid-column:1 / -1; display:flex; gap:8px; }
-    .fb-row.lst-row { padding:7px 10px; gap:2px 10px; grid-template-columns:32px minmax(0,1fr) auto; }
-    .lst-row .lst-role { width:32px; display:flex; flex-direction:column; align-items:center; gap:3px; }
-    .lst-row .lst-mroles { font-size:10px; font-weight:800; letter-spacing:.05em; color:var(--fm-text-muted);
-        max-width:32px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .lst-quota { font-family:var(--fm-display); font-weight:800; font-size:15px; color:var(--fm-primary-light); }
     .lst-actions { display:inline-flex; gap:6px; justify-content:flex-end; margin-top:4px; }
-    .lst-actions button { height:26px; padding:0 9px; font-size:11.5px; }
+    .lst-actions button { height:26px; padding:0 9px; font-size:13px; }
     @media (max-width:600px) { .lst-actions { justify-content:flex-start; } }
     #assign-overlay { display:none; position:fixed; inset:0; background:var(--fm-scrim); z-index:100;
         align-items:center; justify-content:center; }
@@ -245,7 +241,7 @@ Dati da views/footballers.py:listone_context (lst_*).
                         <input type="file" id="stats-file" accept=".xlsx,.xls,.csv"></div>
                     <div class="btns"><button type="button" onclick="importStats(true)" class="btn-ok">Importa dal file</button></div>
                 </div>
-                <p class="muted" style="font-size:12px;margin:12px 0 0;line-height:1.6">
+                <p class="muted" style="font-size:13px;margin:12px 0 0;line-height:1.6">
                     Additivo: aggiorna solo i giocatori già presenti nel listone, senza toccare proprietà o prezzi.
                 </p>
             </details>
@@ -295,33 +291,29 @@ Dati da views/footballers.py:listone_context (lst_*).
         </div>
     </form>
 
-    <div class="fb-list" id="player-list">
+    <div class="fg-grid is-wide" id="player-list">
     {% for p in lst_rows %}
-        <div class="fb-row lst-row">
-            <div class="lst-role"><span class="role-badge role-{{ p.role }}">{{ p.role }}</span>{% if lst_mantra and p.roles_display %}<span class="lst-mroles" title="Ruoli Mantra">{{ p.roles_display }}</span>{% endif %}</div>
-            <div class="fb-main">
-                <div class="fb-name">{{ p.name }}</div>
-                <div class="fb-sub"><span>{{ p.team|default:"—" }}</span></div>
-            </div>
-            <div class="fb-league">
-                {% if p.owner_id %}<span class="owner">{{ p.owner.display_name }}</span>
-                <span class="as">pagato {{ p.cost|floatformat:0 }} FM · quot. <span class="lst-quota">{{ p.initial_price|floatformat:0 }}</span></span>
-                {% elif not p.in_listone %}<span class="out" title="Non è più nel listone: non si compra e non è fra gli svincolati. Torna se ricompare in un listone.">Fuori listone</span>
-                {% else %}<span class="free">Svincolato</span>
-                <span class="as">quot. <span class="lst-quota">{{ p.initial_price|floatformat:0 }}</span> FM</span>{% endif %}
-                {% if lst_can_manage %}
-                <div class="lst-actions">
-                    <button type="button" class="btn-ghost" title="Assegna / correggi proprietario e prezzo"
-                            data-id="{{ p.id }}" data-name="{{ p.name }}" data-price="{{ p.initial_price|floatformat:0 }}" data-owner="{{ p.owner_id|default:'' }}"
-                            onclick="openAssign(this)">Assegna</button>
-                    {% if p.owner_id %}
-                    <button type="button" class="btn-warn" title="Svincola: rimette il giocatore tra i liberi" onclick="releasePlayer({{ p.id }}, this)">Svincola</button>
-                    {% endif %}
-                    <button type="button" class="btn-ghost" title="Elimina dal listone" aria-label="Elimina dal listone" onclick="deletePlayer({{ p.id }}, this)">✕</button>
-                </div>
+        <article class="fg{% if not p.owner_id and not p.in_listone %} is-out{% endif %}">
+            <span class="fg-ro">{{ p.role }}{% if lst_mantra and p.roles_display %} <small title="Ruoli Mantra">{{ p.roles_display }}</small>{% endif %}</span>
+            <span class="fg-qt" title="Quotazione">{{ p.initial_price|floatformat:0 }}</span>
+            <span class="fg-pic">{% figura p %}</span>
+            <b class="fg-nm">{{ p.name }}</b>
+            <span class="fg-cl">{{ p.team|default:"—" }}</span>
+            {% if p.owner_id %}<span class="fg-ft"><span>{{ p.owner.display_name }}</span><span title="Pagato">{{ p.cost|floatformat:0 }} FM</span></span>
+            {% elif not p.in_listone %}<span class="fg-ft" title="Non è più nel listone: non si compra e non è fra gli svincolati. Torna se ricompare in un listone."><span>Fuori listone</span></span>
+            {% else %}<span class="fg-ft is-free"><span>Svincolato</span></span>{% endif %}
+            {% if lst_can_manage %}
+            <div class="fg-acts">
+                <button type="button" title="Assegna / correggi proprietario e prezzo"
+                        data-id="{{ p.id }}" data-name="{{ p.name }}" data-price="{{ p.initial_price|floatformat:0 }}" data-owner="{{ p.owner_id|default:'' }}"
+                        onclick="openAssign(this)">Assegna</button>
+                {% if p.owner_id %}
+                <button type="button" title="Svincola: rimette il giocatore tra i liberi" onclick="releasePlayer({{ p.id }}, this)">Svincola</button>
                 {% endif %}
+                <button type="button" title="Elimina dal listone" aria-label="Elimina dal listone" onclick="deletePlayer({{ p.id }}, this)">✕</button>
             </div>
-        </div>
+            {% endif %}
+        </article>
     {% empty %}
         <div class="fb-empty">
             {% if lst_filters.q or lst_filters.role or lst_filters.team or lst_filters.status %}Nessun giocatore per questi filtri.
@@ -488,14 +480,14 @@ Dati da views/footballers.py:listone_context (lst_*).
             return `<div style="padding:12px 14px;border:1px solid var(--fm-border);border-radius:10px;margin-bottom:10px">` +
                 `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">` +
                 `<b style="flex:1 1 200px">${fmEsc(s.title || "(senza titolo)")}</b>` +
-                `<span class="muted" style="font-size:12px">${fmEsc(s.source)}</span>` +
+                `<span class="muted" style="font-size:13px">${fmEsc(s.source)}</span>` +
                 `<select data-sheet-map="${fmEsc(s.index)}" style="width:auto;min-width:190px;margin:0">` +
                 `<option value="">Riconosci dal titolo</option>${opts}` +
                 `<option value="new" ${pick === "new" ? "selected" : ""}>➕ Nuova squadra</option>` +
                 `<option value="skip" ${pick === "skip" ? "selected" : ""}>Salta questa scheda</option></select></div>` +
-                `<div style="font-size:12.5px;margin-top:6px">${s.created_team ? "<b style='color:var(--gold)'>Nuova squadra</b> · " : ""}${counts}</div>` +
-                (head ? `<div class="muted" style="font-size:12px;margin-top:2px">${head}</div>` : "") +
-                `<div style="font-size:12px;margin-top:4px">` +
+                `<div style="font-size:13px;margin-top:6px">${s.created_team ? "<b style='color:var(--gold)'>Nuova squadra</b> · " : ""}${counts}</div>` +
+                (head ? `<div class="muted" style="font-size:13px;margin-top:2px">${head}</div>` : "") +
+                `<div style="font-size:13px;margin-top:4px">` +
                 sheetList("Nuovi nel listone", s.created_players, "var(--gold)") +
                 sheetList("Spostati da un'altra squadra", s.moved, "var(--accent)") +
                 sheetList("Fuori dalla Serie A", s.flagged_out, "#f8a77a") +
@@ -504,7 +496,7 @@ Dati da views/footballers.py:listone_context (lst_*).
         }).join("");
         const box = document.getElementById("sheet-preview");
         box.innerHTML = cards + (data.errors && data.errors.length
-            ? `<div style="color:var(--closed);font-size:12.5px">${data.errors.map(fmEsc).join("<br>")}</div>` : "");
+            ? `<div style="color:var(--closed);font-size:13px">${data.errors.map(fmEsc).join("<br>")}</div>` : "");
         box.style.display = "block";
     }
 
@@ -555,7 +547,7 @@ Dati da views/footballers.py:listone_context (lst_*).
         if (!confirm("Eliminare questo giocatore dal listone?")) return;
         const data = await lstPost(lstUrl(LST_URLS.del, id));
         if (!data.ok) { alert(data.error); return; }
-        btn.closest(".lst-row").remove();
+        btn.closest(".fg").remove();
     }
 
     async function releasePlayer(id, btn) {

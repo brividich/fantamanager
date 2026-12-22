@@ -16,11 +16,11 @@
         <td style="text-align:right;white-space:nowrap">
             {% if r.player_id %}
                 {% if r.assigned %}
-                    <button type="button" class="btn-ghost" style="padding:6px 10px;font-size:12px"
+                    <button type="button" class="btn-ghost" style="padding:6px 10px;font-size:13px"
                             title="Svincola — annulla l'aggiudicazione e riaccredita il costo"
                             onclick="releaseFromStorico({{ r.player_id }}, this)">Svincola</button>
                 {% else %}
-                    <button type="button" class="btn-ghost" style="padding:6px 10px;font-size:12px"
+                    <button type="button" class="btn-ghost" style="padding:6px 10px;font-size:13px"
                             title="Rimette il giocatore in asta"
                             onclick="retryFromStorico({{ r.player_id }}, this)">Rifai asta</button>
                 {% endif %}

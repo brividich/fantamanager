@@ -80,7 +80,7 @@
             nessuna configurazione del router, nessuna porta da aprire.
             {% if lan_url %}<br>In casa, sullo stesso wifi, va già bene <code>{{ lan_url }}</code>.{% endif %}
         </p>
-        <div class="muted" id="rmp-detail" style="font-size:12.5px;margin-top:12px"></div>
+        <div class="muted" id="rmp-detail" style="font-size:13px;margin-top:12px"></div>
     </div>
 </div>
 
@@ -98,7 +98,7 @@
                         <a id="rmp-open" class="fm-btn fm-btn-ghost fm-btn-sm" href="#" target="_blank" rel="noopener">
                             <svg class="ic"><use href="#i-eye"/></svg> Apri</a>
                     </div>
-                    <p class="muted" style="font-size:12.5px;margin:12px 0 0;line-height:1.6">
+                    <p class="muted" style="font-size:13px;margin:12px 0 0;line-height:1.6">
                         Finché è attivo, l'ingresso libero scrivendo un nome è disattivato: si entra
                         solo col <b style="color:var(--fm-text)">link personale</b> della squadra.
                     </p>
@@ -107,7 +107,7 @@
                     <!-- src is set by rmRender once the tunnel answers: asking
                          for it while the tunnel is closed is a guaranteed 404. -->
                     <img id="rmp-qr" src="" alt="QR indirizzo pubblico">
-                    <div class="muted" style="font-size:11px;margin-top:6px">Inquadra per aprire</div>
+                    <div class="muted" style="font-size:13px;margin-top:6px">Inquadra per aprire</div>
                 </div>
             </div>
         </section>
@@ -115,7 +115,7 @@
         <section class="fm-card">
             <div class="fm-section-title"><svg class="ic"><use href="#i-lock"/></svg> PIN regia <span class="sep"></span></div>
             <div id="rmp-pin" class="rm-pin">——————</div>
-            <p class="muted" style="font-size:12.5px;margin:8px 0 0;line-height:1.6">
+            <p class="muted" style="font-size:13px;margin:8px 0 0;line-height:1.6">
                 Serve solo a te, per aprire <i>questa</i> regia da un altro dispositivo.
                 Non darlo agli allenatori.
             </p>
@@ -147,7 +147,7 @@
             <div class="row"><span class="k">Indirizzo sul wifi</span><span class="v">{{ lan_url|default:"—" }}</span></div>
             <div class="row"><span class="k">Provider</span><span class="v">Cloudflare quick tunnel</span></div>
         </div>
-        <p class="muted" style="font-size:11.5px;margin:10px 0 0">
+        <p class="muted" style="font-size:13px;margin:10px 0 0">
             Numero di connessioni, latenza e regione non sono esposti dal tunnel: non li
             inventiamo, quindi non compaiono qui.
         </p>

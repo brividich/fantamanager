@@ -1,0 +1,14 @@
+{# Le azioni della pagina: una riga, sopra il lotto. #}
+<div class="lv-acts fm-onerow" data-msec="asta">
+    <a class="fm-btn fm-btn-secondary fm-btn-sm" href="{% url 'screen' selected.id %}?t={{ selected.public_token }}" target="_blank">Maxischermo</a>
+    <button type="button" class="fm-btn fm-btn-secondary fm-btn-sm" onclick="openEditAuction()">Impostazioni</button>
+            <form method="post" action="{% url 'admin_save_session' selected.id %}"
+                onsubmit="this.querySelector('[name=name]').value = prompt('Nome sessione da salvare:', '{{ selected.title|escapejs }}') || ''; return this.querySelector('[name=name]').value !== '';">
+                {% csrf_token %}
+                <input type="hidden" name="name" value="">
+                <button type="submit" class="fm-btn fm-btn-secondary fm-btn-sm">Salva sessione</button>
+            </form>
+    {% if request.user.is_superuser %}
+    <button type="button" class="fm-btn fm-btn-secondary fm-btn-sm" onclick="openSystemLogs()" title="Visualizza i log di sistema in tempo reale">Log sistema</button>
+    {% endif %}
+</div>

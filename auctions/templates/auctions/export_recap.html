@@ -1,75 +1,30 @@
-{% extends page_frame|default:"auctions/_frame_console.html" %}{% load fm_pages %}
+{% extends page_frame|default:"auctions/_frame_console.html" %}{% load fm_pages fm_calcio %}
 {% block title %}Riepilogo rose — FantaManager{% endblock %}
 
 {% block page %}
 <style>
-    .exp-header { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
-    .exp-header .brand { flex:1 1 auto; }
-    .exp-actions { display:flex; gap:10px; flex-wrap:wrap; }
-    .exp-actions a, .exp-actions button {
-        text-decoration:none; font-weight:700; font-size:14px; padding:9px 14px;
-        border-radius:9px; border:1px solid var(--accent-line); color:var(--fm-text);
-        background:var(--panel,#15171c); cursor:pointer;
-    }
-    .exp-actions a.primary { background:var(--accent); color: var(--fm-on-accent); border-color:var(--accent); }
-    .exp-sheets { flex-basis:100%; min-width:0; display:flex; flex-wrap:wrap; align-items:center; gap:10px 24px; margin-top:2px; }
-    .exp-sheets .exp-actions { align-items:center; }
-    .exp-label { font-size:11px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
-    .exp-sheets .exp-label + a { margin-left:-2px; }
-    .team-sheet-link { font-size:12px; font-weight:700; margin-left:10px; color:var(--accent); text-decoration:none; }
-
-    table.recap { width:100%; border-collapse:collapse; font-size:14px; }
-    table.recap th, table.recap td { padding:8px 10px; border-bottom:1px solid var(--line); }
-    table.recap th { text-align:left; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
-    table.recap td.num, table.recap th.num { text-align:right; font-variant-numeric:tabular-nums; }
-
-    .team-block { margin:22px 0; break-inside:avoid; }
-    .team-block h3 { margin:0 0 8px; display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
-    .team-block .meta { font-size:13px; color:var(--muted); font-weight:500; }
-    .role-badge { display:inline-block; width:22px; text-align:center; border-radius:5px; font-weight:800; font-size:12px; }
-    .role-P{background:#f59e0b22;color:var(--fm-amber-500)}.role-D{background:#38bdf822;color:var(--fm-sky-400)}
-    .role-C{background:#13b5ff22;color:var(--fm-sky)}.role-A{background:#ff6b7f22;color:var(--fm-rose-400)}
-
+    .ex-rose { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(300px,100%),1fr)); gap:8px; align-items:start; }
+    .team-block { break-inside:avoid; background:var(--panel); padding:14px 16px; }
+    .team-block h3 { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:0; font:700 23px/1.05 var(--display); color:var(--fm-strong); }
+    .team-block h3 a { font:500 14px/1 var(--sans); color:var(--fm-strong); text-decoration:underline; text-underline-offset:3px; }
+    .team-block .meta { margin:3px 0 8px; font-size:14px; color:var(--muted); }
+    .team-block table { width:100%; border-collapse:collapse; }
+    .team-block td { padding:5px 0; border:0; border-top:1px solid var(--line); font-size:14.5px; }
+    .team-block td:first-child { width:22px; color:var(--muted); } .team-block td:nth-child(2) { font-weight:600; color:var(--fm-strong); }
+    .team-block td small { font-size:13px; font-weight:500; color:var(--muted); }
+    .team-block td:last-child { text-align:right; font:700 18px/1 var(--display); color:var(--fm-strong); }
     @media print {
-        .exp-actions, .exp-header select, nav, .role-edge, .team-sheet-link, .howto { display:none !important; }
+        .ex-files, .fm-chrome, .fm-subnav, .fm-onerow, .wk-head button, .howto, .team-block h3 a, .page-foot { display:none !important; }
         body { background:#fff !important; color:#000 !important; }
-        table.recap th { color:#444; }
+        .ex-rose { grid-template-columns:repeat(2,1fr); }
     }
 </style>
 
-
-{% include "auctions/_page_tabs.html" with tabs="rose" active="export" lg=league %}
-<div class="exp-header">
-    <div class="brand">
-        <h1 style="margin:0">Riepilogo rose</h1>
-        <div class="muted">{% if league %}{{ league.name }}{% else %}Pool globale{% endif %}</div>
-    </div>
-    <div class="exp-actions fm-onerow">
-        <a class="primary" href="{% url 'admin_export_xlsx' %}{% if league %}?league={{ league.id }}{% endif %}"><svg class="ic"><use href="#i-import"/></svg> Excel (.xlsx)</a>
-        <a href="{% url 'admin_export_csv' %}{% if league %}?league={{ league.id }}{% endif %}"><svg class="ic"><use href="#i-import"/></svg> CSV</a>
-        <a href="{% url 'admin_export_leghe' %}{% if league %}?league={{ league.id }}{% endif %}" title="CSV con Id ufficiale, da caricare in Rose → Importa rose"><svg class="ic"><use href="#i-import"/></svg> Per Leghe Fantacalcio</a>
-        <button onclick="window.print()"><svg class="ic"><use href="#i-print"/></svg> Stampa / PDF</button>
-    </div>
-    {% if league %}
-    <div class="exp-sheets">
-        <div class="exp-actions fm-onerow">
-            <span class="exp-label">Schede squadra</span>
-            <a class="primary" href="{% url 'admin_export_team_sheets' %}?league={{ league.id }}" title="Una scheda per squadra, un foglio per scheda: si modifica e si reimporta da Giocatori → Importa schede squadra"><svg class="ic"><use href="#i-import"/></svg> Excel</a>
-            <a href="{% url 'admin_print_team_sheets' %}?league={{ league.id }}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-print"/></svg> Stampa / PDF</a>
-        </div>
-        <div class="exp-actions fm-onerow">
-            <span class="exp-label">Rinnovo contratti</span>
-            <a href="{% url 'admin_export_renewals' %}?league={{ league.id }}"><svg class="ic"><use href="#i-import"/></svg> Excel</a>
-            <a href="{% url 'admin_print_renewals' %}?league={{ league.id }}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-print"/></svg> Stampa / PDF</a>
-        </div>
-    </div>
-    {% endif %}
-    <p class="exp-note" style="margin:10px 0 0;font-size:12px;color:var(--fm-text-secondary);line-height:1.5">
-        <b>Per Leghe Fantacalcio:</b> carica il CSV da PC in <b>Rose → Importa rose</b> e associa ogni rosa alla fantasquadra.
-        Perché l'import vada a buon fine, sulla lega di Leghe Fantacalcio <b>budget e slot per ruolo devono coincidere</b> con quelli dell'asta.
-        Il file usa l'<b>Id ufficiale</b> del listone per riconoscere i giocatori (le colonne/separatore sono selezionabili nell'importer).
-    </p>
+<div class="wk-head">
+    <div><h1>Riepilogo rose</h1><p>{% if league %}{{ league.name }}{% else %}Tutti i giocatori, senza lega{% endif %}</p></div>
+    <button type="button" class="fc-go" onclick="window.print()">Stampa / PDF</button>
 </div>
+{% include "auctions/_page_tabs.html" with tabs="rose" active="export" lg=league %}
 
 <details class="howto noprint">
     <summary><svg class="ic"><use href="#i-shield"/></svg> Cosa fare in questa pagina <span class="chev">▼</span></summary>
@@ -77,10 +32,10 @@
         Il riepilogo di rose e crediti{% if league %} di <b>{{ league.name }}</b>{% endif %}, da scaricare, stampare o caricare su un altro sito.
         <ol>
             <li>Premi <b>Excel (.xlsx)</b> o <b>CSV</b> per scaricare classifica e rose.</li>
-            <li>Per portare le rose su Leghe Fantacalcio premi <b>Per Leghe Fantacalcio</b> e segui la nota qui sopra.</li>
+            <li>Per portare le rose su Leghe Fantacalcio premi <b>Per Leghe Fantacalcio</b> e segui la nota accanto.</li>
             <li><b>Stampa / PDF</b> stampa questa pagina, senza pulsanti.</li>
             {% if league %}
-            <li>In <b>Schede squadra</b> scarichi una scheda per squadra in <b>Excel</b> (si modifica e si reimporta da Giocatori)
+            <li>In <b>Schede squadra</b> scarichi una scheda per squadra in <b>Excel</b> (si modifica e si reimporta da Calciatori)
                 o la stampi; il link <b>Scheda</b> accanto a ogni squadra stampa solo la sua.</li>
             <li>In <b>Rinnovo contratti</b> trovi il foglio dei rinnovi, in Excel o da stampare.</li>
             {% endif %}
@@ -88,57 +43,62 @@
     </div>
 </details>
 
-<h2 style="margin:0 0 10px">Classifica</h2>
-<div class="table-scroll">
-<table class="recap">
-    <thead><tr>
-        <th>#</th><th>Squadra</th>
-        <th class="num">Budget</th><th class="num">Spesi</th><th class="num">Residui</th>
-        <th class="num">P</th><th class="num">D</th><th class="num">C</th><th class="num">A</th>
-        <th class="num">Tot</th>
-    </tr></thead>
+<section class="pn-sec ex-files">
+    <h2 class="fc-h">Da scaricare</h2>
+    <ul class="fc-rows">
+        <li><span>Classifica e rose<small>Budget, spesa e giocatori di ogni squadra.</small></span>
+            <span class="pn-acts fm-onerow"><a class="fm-btn fm-btn-secondary" href="{% url 'admin_export_xlsx' %}{% if league %}?league={{ league.id }}{% endif %}">Excel (.xlsx)</a>
+            <a class="fm-btn fm-btn-secondary" href="{% url 'admin_export_csv' %}{% if league %}?league={{ league.id }}{% endif %}">CSV</a></span></li>
+        <li><span>Per Leghe Fantacalcio<small>CSV con l'Id ufficiale: caricalo da PC in Rose → Importa rose e associa ogni rosa alla fantasquadra. Budget e posti per ruolo di là devono essere gli stessi dell'asta.</small></span>
+            <a class="fm-btn fm-btn-secondary" href="{% url 'admin_export_leghe' %}{% if league %}?league={{ league.id }}{% endif %}">Per Leghe Fantacalcio</a></li>
+        {% if league %}
+        <li><span>Schede squadra<small>Un foglio per squadra: si modifica e si reimporta da Calciatori → Importa schede squadra.</small></span>
+            <span class="pn-acts fm-onerow"><a class="fm-btn fm-btn-secondary" href="{% url 'admin_export_team_sheets' %}?league={{ league.id }}">Excel</a>
+            <a class="fm-btn fm-btn-secondary" href="{% url 'admin_print_team_sheets' %}?league={{ league.id }}" target="_blank" rel="noopener">Stampa / PDF</a></span></li>
+        <li><span>Rinnovo contratti<small>Il foglio dei contratti scaduti con gli esiti.</small></span>
+            <span class="pn-acts fm-onerow"><a class="fm-btn fm-btn-secondary" href="{% url 'admin_export_renewals' %}?league={{ league.id }}">Excel</a>
+            <a class="fm-btn fm-btn-secondary" href="{% url 'admin_print_renewals' %}?league={{ league.id }}" target="_blank" rel="noopener">Stampa / PDF</a></span></li>
+        {% endif %}
+    </ul>
+</section>
+
+<section class="pn-sec">
+<h2 class="fc-h">Classifica</h2>
+<div class="wk-box fm-scroll-x">
+<table class="wk-ros">
+    <thead><tr><th>#</th><th>Squadra</th><th class="r">Budget</th><th class="r">Spesi</th><th class="r">Residui</th>
+        <th class="r">P</th><th class="r">D</th><th class="r">C</th><th class="r">A</th><th class="r">Tot</th></tr></thead>
     <tbody>
     {% for s in standings %}
-        <tr>
-            <td>{{ forloop.counter }}</td>
-            <td style="font-weight:700">{{ s.name }}</td>
-            <td class="num">{{ s.credits|floatformat:0 }}</td>
-            <td class="num">{{ s.spent|floatformat:0 }}</td>
-            <td class="num">{{ s.remaining|floatformat:0 }}</td>
-            <td class="num">{{ s.by_role.P }}</td>
-            <td class="num">{{ s.by_role.D }}</td>
-            <td class="num">{{ s.by_role.C }}</td>
-            <td class="num">{{ s.by_role.A }}</td>
-            <td class="num" style="font-weight:700">{{ s.total }}</td>
-        </tr>
+        <tr><td>{{ forloop.counter }}</td>
+            <td><span class="wk-team">{% if s.participant %}<i style="{% divisa s.participant %}"></i>{% endif %}{{ s.name }}</span></td>
+            <td class="r">{{ s.credits|floatformat:0 }}</td><td class="r">{{ s.spent|floatformat:0 }}</td><td class="r">{{ s.remaining|floatformat:0 }}</td>
+            <td class="r">{{ s.by_role.P }}</td><td class="r">{{ s.by_role.D }}</td><td class="r">{{ s.by_role.C }}</td><td class="r">{{ s.by_role.A }}</td>
+            <td class="r">{{ s.total }}</td></tr>
     {% empty %}
-        <tr><td colspan="10" class="muted" style="text-align:center;padding:24px">Nessuna squadra.</td></tr>
+        <tr><td colspan="10">Nessuna squadra: creale da Squadre o importa le rose.</td></tr>
     {% endfor %}
     </tbody>
 </table>
 </div>
+</section>
 
-<h2 style="margin:28px 0 4px">Rose</h2>
+<section class="pn-sec">
+<h2 class="fc-h">Rose</h2>
+<div class="ex-rose">
 {% for s in standings %}
 <div class="team-block">
-    <h3>
-        <span>{{ s.name }}{% if league %}<a class="team-sheet-link" href="{% url 'admin_print_team_sheets' %}?league={{ league.id }}&team={{ s.participant.id }}" target="_blank" rel="noopener">Scheda</a>{% endif %}</span>
-        <span class="meta">{{ s.total }} giocatori · {{ s.spent|floatformat:0 }} spesi · {{ s.remaining|floatformat:0 }} residui</span>
-    </h3>
-    <table class="recap">
-        <tbody>
+    <h3>{{ s.name }}{% if league %}<a href="{% url 'admin_print_team_sheets' %}?league={{ league.id }}&team={{ s.participant.id }}" target="_blank" rel="noopener">Scheda</a>{% endif %}</h3>
+    <p class="meta">{{ s.total }} giocatori, {{ s.spent|floatformat:0 }} spesi, {{ s.remaining|floatformat:0 }} residui</p>
+    <table>
         {% for pl in s.roster %}
-            <tr>
-                <td style="width:30px"><span class="role-badge role-{{ pl.role }}">{{ pl.role }}</span></td>
-                <td style="font-weight:600">{{ pl.name }}</td>
-                <td class="muted">{{ pl.team }}</td>
-                <td class="num" style="width:80px">{{ pl.cost|floatformat:0 }}</td>
-            </tr>
+        <tr><td>{{ pl.role }}</td><td>{{ pl.name }} <small>{{ pl.team }}</small></td><td>{{ pl.cost|floatformat:0 }}</td></tr>
         {% empty %}
-            <tr><td colspan="4" class="muted">Rosa vuota.</td></tr>
+        <tr><td colspan="3">Rosa vuota.</td></tr>
         {% endfor %}
-        </tbody>
     </table>
 </div>
 {% endfor %}
+</div>
+</section>
 {% endblock %}

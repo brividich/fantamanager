@@ -32,6 +32,9 @@ def _detected(res):
     return f"{res.get('player_name')}: destinazione {res.get('club')}{where}.{extra}"
 
 
+_ROLES = [("P", "Portieri"), ("D", "Difensori"), ("C", "Centrocampisti"), ("A", "Attaccanti")]
+
+
 @staff_member_required
 def admin_contracts(request):
     league = current_league(request)
@@ -71,7 +74,21 @@ def admin_contracts(request):
         listed = list(Player.objects.filter(owner__league=league, abroad_list=True).select_related("owner"))
         flaggable = list(Player.objects.filter(owner__league=league, abroad_list=False, left_serie_a_at__isnull=True)
                          .select_related("owner").order_by("owner__display_name", "role", "name"))
+    pending_total = sum(t["pending"] for t in teams)
+    crules = services.contract_rules(league) if league else None
     return render(request, "auctions/admin_contracts.html", {
+        "pending_total": pending_total,
+        "expired_total": sum(t["expired"] for t in teams),
+        "last_total": sum(t["last_year"] for t in teams),
+        "renewals_total": sum(1 for t in teams for p in t["players"]
+                              if p.contract_years == 0 and p.renewal_declared),
+        # Il passo di adesso: i rinnovi se sono aperti, poi i dadi degli acquisti.
+        "step": "rinnovi" if league and league.renewals_open else ("dadi" if pending_total else "stagione"),
+        "role_rules": [{"code": code, "label": label,
+                        "two": crules["thresholds"].get(code, ["", ""])[0],
+                        "three": crules["thresholds"].get(code, ["", ""])[1],
+                        "cap": crules["rescind_proceeds_cap"].get(code, "")}
+                       for code, label in _ROLES] if crules else [],
         **page_frame(request, league, own_messages=True),
         "leagues": manageable_leagues(request.user),
         "current_league": league,
@@ -92,8 +109,7 @@ def admin_contracts(request):
         "priced": priced,
         "priced_total": sum(p.preview for p in priced),
         "contract_faces": sorted(set(services.contract_faces(league))) if league else [1, 2, 3],
-        "crules": services.contract_rules(league) if league else None,
-        "roles": [("P", "Portieri"), ("D", "Difensori"), ("C", "Centrocampisti"), ("A", "Attaccanti")],
+        "crules": crules,
         "console_section": "Contratti",
         "console_active": "contracts",
     })
@@ -122,7 +138,7 @@ def admin_contracts_action(request):
             rules["faces"] = faces
         thresholds, caps = {}, {}
         for role in "PDCA":
-            pair = ints(request.POST.get(f"thr_{role}"))
+            pair = ints(",".join(request.POST.getlist(f"thr_{role}")))  # due campi, o «100,150»
             if len(pair) == 2:
                 thresholds[role] = pair
             cap = ints(request.POST.get(f"cap_{role}"))

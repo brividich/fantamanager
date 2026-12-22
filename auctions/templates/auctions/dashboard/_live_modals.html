@@ -12,7 +12,7 @@
                 <div>
                     <h3 style="margin:0;font-size:16px;font-weight:700;color:var(--fm-text, #fff)">Log di Sistema
                         (Console Live)</h3>
-                    <div style="font-size:11px;color:var(--fm-text-muted, #7e8fa6)">Registrazione eventi in tempo reale:
+                    <div style="font-size:13px;color:var(--fm-text-muted, #7e8fa6)">Registrazione eventi in tempo reale:
                         rilanci, aggiudicazioni, timer, mercato</div>
                 </div>
             </div>
@@ -25,7 +25,7 @@
                     Chiudi</button>
             </div>
         </div>
-        <div style="padding:14px 20px;flex:1 1 auto;overflow-y:auto;background:#0d1424;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;line-height:1.6;color:#c0caf5;border-bottom-left-radius:12px;border-bottom-right-radius:12px;"
+        <div style="padding:14px 20px;flex:1 1 auto;overflow-y:auto;background:#0d1424;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;line-height:1.6;color:#c0caf5;border-bottom-left-radius:12px;border-bottom-right-radius:12px;"
             id="system-logs-content">
             <div class="muted">Caricamento log in corso...</div>
         </div>
@@ -77,7 +77,7 @@
                     <label>Anti-sniping (sec, 0=off)</label>
                     <input id="ea-antisnipe" name="antisnipe_seconds" value="{{ selected.antisnipe_seconds }}"
                         inputmode="numeric">
-                    <p style="margin:6px 0 0;font-size:11px;color:var(--muted);line-height:1.5">
+                    <p style="margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.5">
                         Se un'offerta arriva negli ultimi <em>N</em> secondi, il timer viene riportato a <em>N</em>
                         secondi — impedisce offerte last-second senza possibilità di risposta.
                     </p>
@@ -87,7 +87,7 @@
             <label style="margin-top:16px">Pausa tra un giocatore e l'altro (sec)</label>
             <input id="ea-break" name="cycle_break_seconds" value="{{ selected.cycle_break_seconds|floatformat:"-1" }}"
                 inputmode="decimal">
-            <p style="margin:6px 0 0;font-size:11px;color:var(--muted);line-height:1.5">
+            <p style="margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.5">
                 Quanto resta a schermo il risultato (&laquo;venduto a…&raquo;) prima che salga il giocatore successivo:
                 il tempo per annunciare e far segnare a tutti. <em>0</em> = si va avanti subito.
                 Accetta i decimali (<em>0,5</em>) e arriva al massimo a 60.
@@ -103,7 +103,7 @@
                 </option>
                 {% endfor %}
             </select>
-            <p style="margin:6px 0 0;font-size:11px;color:var(--muted);line-height:1.5">
+            <p style="margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.5">
                 Crediti restituiti a una squadra quando svincola un giocatore: il prezzo pagato, la quotazione attuale
                 del listone, o niente.
             </p>
@@ -115,7 +115,7 @@
                 </option>
                 {% endfor %}
             </select>
-            <p style="margin:6px 0 0;font-size:11px;color:var(--muted);line-height:1.5">
+            <p style="margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.5">
                 Da dove parte l'offerta per ogni giocatore messo all'asta: dalla sua quotazione (valore attuale del
                 listone) oppure da una base fissa di 1 credito.
             </p>
@@ -139,7 +139,7 @@
                     </select>
                 </div>
             </div>
-            <p style="margin:6px 0 0;font-size:11px;color:var(--muted);line-height:1.5">
+            <p style="margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.5">
                 Grandezza del cerchio del conto alla rovescia e del nome sul maxischermo. Cambiano
                 subito, senza toccare lo schermo collegato: grande per un proiettore in fondo alla sala.
             </p>
@@ -175,7 +175,7 @@
                     </select>
                 </div>
             </div>
-            <p style="margin:6px 0 0;font-size:11px;color:var(--muted);line-height:1.5">
+            <p style="margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.5">
                 A chiamata: scegli tu chi mettere all'asta. Asta continua: la coda avanza da sola con il timer
                 prefissato. Manuale: scorri con i tasti avanti/indietro. L'ordine di chiamata e il criterio dentro al
                 ruolo valgono per le code automatiche e manuali.
@@ -228,7 +228,7 @@
                 </div>
                 <label style="margin-top:12px">Tempo per scrivere una busta (sec)</label>
                 <input name="sealed_seconds" value="{{ selected.sealed_seconds }}" inputmode="numeric">
-                <p style="margin:6px 0 0;font-size:11px;color:var(--muted);line-height:1.5">
+                <p style="margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.5">
                     Quanto dura ogni giro di scrutinio, spareggi compresi. Dalla regia si può
                     comunque aprire le buste prima che scada.
                 </p>
@@ -316,9 +316,9 @@
         <p id="inv-name" style="margin:0 0 14px;font-family:var(--display);font-weight:800;
                                 font-size:20px;color:var(--gold)"></p>
         <div id="inv-net" style="display:none;gap:8px;justify-content:center;margin:0 0 14px">
-            <button type="button" class="btn-ghost" id="inv-net-lan" style="margin:0;padding:8px 14px;font-size:12px"
+            <button type="button" class="btn-ghost" id="inv-net-lan" style="margin:0;padding:8px 14px;font-size:13px"
                 onclick="setInviteNet('lan')">Wifi di casa</button>
-            <button type="button" class="btn-ghost" id="inv-net-wan" style="margin:0;padding:8px 14px;font-size:12px"
+            <button type="button" class="btn-ghost" id="inv-net-wan" style="margin:0;padding:8px 14px;font-size:13px"
                 onclick="setInviteNet('wan')">Da internet</button>
         </div>
         <div style="background:#fff;border-radius:14px;padding:14px;display:inline-block;line-height:0">
@@ -328,7 +328,7 @@
             Inquadra il QR o apri il link per entrare già come questa squadra.
         </p>
         <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
-            <input id="inv-link" readonly style="flex:1;font-size:12px;text-align:center" value="">
+            <input id="inv-link" readonly style="flex:1;font-size:13px;text-align:center" value="">
             <button type="button" class="btn-ghost" style="padding:10px 14px;font-size:13px;white-space:nowrap"
                 onclick="copyInviteLink()"><svg class="ic">
                     <use href="#i-list" />
@@ -355,7 +355,7 @@
             <button type="button" class="fm-btn fm-btn-ghost fm-btn-sm" aria-label="Chiudi"
                 onclick="closeRoster()">✕</button>
         </div>
-        <p class="muted" style="font-size:12px;margin:0 0 14px">
+        <p class="muted" style="font-size:13px;margin:0 0 14px">
             {% if selected %}Rimborso svincolo: <b style="color:var(--fm-primary-light)">{{ selected.get_release_refund_mode_display }}</b> (asta #{{ selected.id }}).
             {% else %}<span style="color:var(--fm-warning)">Nessuna asta selezionata: il rimborso userà “costo di
                 acquisto”.</span>{% endif %}

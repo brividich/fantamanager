@@ -31,7 +31,7 @@ its name to be typed: it takes teams, listone, auctions and sessions with it.
     .cf-tabs button { height: 40px; border-radius: 8px 8px 0 0; border: 1px solid transparent; border-bottom: 0;
                       background: transparent; color: var(--fm-text-secondary); font-size: 13px; }
     .cf-tabs button[aria-selected="true"] { color: var(--fm-strong); background: var(--fm-card); border-color: var(--fm-border); }
-    .cf-tabs .cnt { font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: rgba(var(--fm-tint-rgb),.07); color: var(--fm-text-secondary); }
+    .cf-tabs .cnt { font-size: 13px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: rgba(var(--fm-tint-rgb),.07); color: var(--fm-text-secondary); }
     .cf-tabs .cnt.warn { background: rgba(255,181,38,.16); color: var(--fm-warning); }
     .js .cf-pane { display: none; }
     .js .cf-pane.on { display: block; }
@@ -47,10 +47,10 @@ its name to be typed: it takes teams, listone, auctions and sessions with it.
              font-family: var(--fm-display); font-weight: 800; font-size: 16px; color: var(--fm-on-accent); background: var(--fm-gradient); }
     .lg-top .nm { flex: 1; min-width: 0; }
     .lg-top .nm h2 { margin: 0; font-size: 20px; line-height: 1.1; overflow-wrap: anywhere; }
-    .lg-top .nm .meta { font-size: 12px; color: var(--fm-text-secondary); margin-top: 3px; }
+    .lg-top .nm .meta { font-size: 13px; color: var(--fm-text-secondary); margin-top: 3px; }
     .lg-pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .tag { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; border-radius: 5px;
-           font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--fm-border); color: var(--fm-text-secondary); white-space: nowrap; }
+           font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--fm-border); color: var(--fm-text-secondary); white-space: nowrap; }
     .tag.ok { color: var(--fm-success); border-color: rgba(22,217,104,.32); }
     .tag.warn { color: var(--fm-warning); border-color: rgba(255,181,38,.35); }
     .tag.live { color: var(--fm-danger); border-color: rgba(255,61,80,.40); background: rgba(255,61,80,.08); }
@@ -59,20 +59,20 @@ its name to be typed: it takes teams, listone, auctions and sessions with it.
     .lg-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 14px 0 12px; }
     .lg-stats div { padding: 8px 6px; border-radius: 8px; background: rgba(var(--fm-tint-rgb),.03); border: 1px solid rgba(var(--fm-accent-rgb),.10); text-align: center; }
     .lg-stats b { display: block; font-family: var(--fm-display); font-size: 20px; color: var(--fm-strong); line-height: 1.1; }
-    .lg-stats span { font-size: 9.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--fm-text-muted); }
+    .lg-stats span { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--fm-text-muted); }
     @media (max-width: 520px) { .lg-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lg-stats div:nth-child(n+4) { display: none; } }
 
     .lg-check { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px; }
-    .lg-check li { display: flex; align-items: center; gap: 8px; font-size: 12.5px; padding: 7px 10px; border-radius: 8px; background: rgba(var(--fm-tint-rgb),.025); }
+    .lg-check li { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 7px 10px; border-radius: 8px; background: rgba(var(--fm-tint-rgb),.025); }
     .lg-check .dot { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
-                     font-size: 11px; font-weight: 900; }
+                     font-size: 13px; font-weight: 900; }
     .lg-check .ok .dot { background: rgba(22,217,104,.16); color: var(--fm-success); }
     .lg-check .todo .dot { background: rgba(255,181,38,.16); color: var(--fm-warning); }
     .lg-check li > span:not(.dot) { flex: 1; min-width: 0; }
-    .lg-check a { font-weight: 700; font-size: 12px; white-space: nowrap; }
+    .lg-check a { font-weight: 700; font-size: 13px; white-space: nowrap; }
 
     .lg-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    .lg-actions .fm-btn { height: 34px; font-size: 12.5px; }
+    .lg-actions .fm-btn { height: 34px; font-size: 13px; }
     .lg-actions .push { margin-left: auto; }
 
     /* Lists (aste, sessioni) */
@@ -83,12 +83,12 @@ its name to be typed: it takes teams, listone, auctions and sessions with it.
     .li[hidden] { display: none; }
     .li .main { flex: 1; min-width: 0; }
     .li .main b { display: block; font-size: 14px; overflow-wrap: anywhere; }
-    .li .main small { font-size: 11.5px; color: var(--fm-text-secondary); }
+    .li .main small { font-size: 13px; color: var(--fm-text-secondary); }
     .li .num { font-family: var(--fm-display); font-weight: 800; font-size: 16px; color: var(--fm-strong); min-width: 48px; text-align: right; }
-    .li .num small { display: block; font-family: var(--fm-sans); font-size: 9.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--fm-text-muted); }
+    .li .num small { display: block; font-family: var(--fm-sans); font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--fm-text-muted); }
     .li .btns { display: flex; gap: 6px; }
     .li .btns form { margin: 0; display: contents; }
-    .li .btns .fm-btn { height: 32px; padding: 0 11px; font-size: 12px; }
+    .li .btns .fm-btn { height: 32px; padding: 0 11px; font-size: 13px; }
     @media (max-width: 620px) { .li { flex-wrap: wrap; } .li .btns { width: 100%; justify-content: flex-end; } .li .num { display: none; } }
 
     .empty { text-align: center; padding: 30px 16px; color: var(--fm-text-secondary); }

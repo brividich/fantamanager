@@ -91,7 +91,7 @@
             d.roster.forEach(pl => {
                 const row = document.getElementById("rosterrow-" + pl.id);
                 if (!row) return;
-                row.children[0].innerHTML = `<span></span><br><span class="muted" style="font-size:11px"></span>`;
+                row.children[0].innerHTML = `<span></span><br><span class="muted" style="font-size:13px"></span>`;
                 row.children[0].children[0].textContent = pl.name;
                 row.children[0].children[2].textContent = pl.team || "";
                 row.querySelector("button").addEventListener("click", () => releasePlayer(pl.id, pl.name));

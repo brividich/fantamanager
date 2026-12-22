@@ -8,10 +8,10 @@ dentro _giornate_manage.html: uguale in console e app. Dati da _rules_form
     .sr-row { display:grid; grid-template-columns:22px minmax(0,1fr) 88px; gap:8px; align-items:center;
               padding:6px 0; border-bottom:1px solid var(--line); }
     .sr-row label, .sr-actions label { font-weight:700; color:var(--ink); font-size:13px; text-transform:none; letter-spacing:0; }
-    .sr-row small { display:block; font-weight:500; color:var(--muted); font-size:11px; text-transform:none; letter-spacing:0; }
+    .sr-row small { display:block; font-weight:500; color:var(--muted); font-size:13px; text-transform:none; letter-spacing:0; }
     .sr-row.off label { opacity:.5; }
     .sr-row input[type=checkbox] { width:18px; height:18px; accent-color:var(--accent); }
-    .sr-group { margin-top:14px; font-size:12px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+    .sr-group { margin-top:14px; font-size:13px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
     .sr-modif { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; margin-top:8px; }
     @media (max-width:560px) { .sr-modif { grid-template-columns:repeat(2, minmax(0,1fr)); } }
     .sr-actions { margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
@@ -20,11 +20,11 @@ dentro _giornate_manage.html: uguale in console e app. Dati da _rules_form
                  padding:8px 10px; border:1px solid var(--line); border-radius:8px; cursor:pointer; }
     .sr-source input { width:18px; height:18px; margin-top:2px; accent-color:var(--accent); }
     .sr-source b { font-size:13px; color:var(--ink); }
-    .sr-source small { display:block; color:var(--muted); font-size:11px; font-weight:500; }
+    .sr-source small { display:block; color:var(--muted); font-size:13px; font-weight:500; }
     .sr-algo .sr-row { grid-template-columns:minmax(0,1fr) 88px; }
     .sr-algo .sr-plat { grid-column:1 / -1; display:flex; gap:10px; align-items:center; justify-content:space-between;
-                        font-size:11px; color:var(--muted); }
-    .sr-algo .sr-plat label { font-size:11px; font-weight:600; color:var(--muted); display:flex; gap:6px; align-items:center; }
+                        font-size:13px; color:var(--muted); }
+    .sr-algo .sr-plat label { font-size:13px; font-weight:600; color:var(--muted); display:flex; gap:6px; align-items:center; }
     .sr-algo .sr-plat input { width:14px; height:14px; }
 </style>
 <div id="rules-section" class="upload-card">
@@ -58,7 +58,7 @@ dentro _giornate_manage.html: uguale in console e app. Dati da _rules_form
 
         <div class="sr-group">Voto base</div>
         <input type="hidden" name="vote_base_form" value="1">
-        <div class="muted" style="font-size:12px;margin-top:4px;">Da dove viene il voto in pagella su cui si sommano bonus e malus.</div>
+        <div class="muted" style="font-size:13px;margin-top:4px;">Da dove viene il voto in pagella su cui si sommano bonus e malus.</div>
         <div class="sr-sources" data-sr-initial="{{ vote_source }}">
             {% for v in vote_sources %}
             <label class="sr-source">
@@ -68,7 +68,7 @@ dentro _giornate_manage.html: uguale in console e app. Dati da _rules_form
             {% endfor %}
         </div>
         <div class="sr-algo" data-sr-algo {% if not vote_source_algo %}hidden{% endif %}>
-            <div class="muted" style="font-size:12px;margin-top:10px;">
+            <div class="muted" style="font-size:13px;margin-top:10px;">
                 Ritocchi della lega al voto algoritmico, sopra i valori della piattaforma. Pesi e medie del rendimento restano quelli della piattaforma.
             </div>
             <div class="sr-grid">

@@ -14,12 +14,13 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
+from django.urls import resolve, reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .. import remote, services
 from ..services import mail, onboarding, privacy
+from ..services.week import league_week
 from ..models import Auction, MarketBid, MarketSession, Participant, Player, Trade
 from .admin_dashboard import _classifica_standings
 from .rose import rose_manage_context
@@ -27,6 +28,7 @@ from .admin_market import rule_choices, session_labels, session_manage_context, 
 from .admin_participants import teams_manage_context
 from .app import _redirect_login
 from .common import (
+    APP_PAGES,
     SESSION_LEAGUE_KEY,
     _app_active_auction,
     _app_ctx,
@@ -43,6 +45,20 @@ _ROLE_NAMES = (("P", "Portieri"), ("D", "Difensori"), ("C", "Centrocampisti"), (
 
 def _todo(level, icon, title, text, url="", cta=""):
     return {"level": level, "icon": icon, "title": title, "text": text, "url": url, "cta": cta}
+
+
+def console_digest(league):
+    """Lo stesso elenco con i link alle pagine della console."""
+    console = {app: name for name, app in APP_PAGES.items()}
+    items = league_admin_digest(league)
+    for item in items:
+        path, _, query = item["url"].partition("?")
+        if path.startswith("/app/"):
+            match = resolve(path)
+            if match.url_name in console:
+                item["url"] = reverse(console[match.url_name], args=match.args or list(match.kwargs.values()))
+                item["url"] += f"?{query}" if query else ""
+    return items
 
 
 def league_admin_digest(league):
@@ -113,7 +129,7 @@ def league_admin_digest(league):
         delivered = (MarketBid.objects.filter(session=opened)
                      .values("participant_id").distinct().count())
         teams_n = Participant.objects.filter(league=league, is_active=True).count()
-        when = f" · chiude il {opened.closes_at:%d/%m %H:%M}" if opened.closes_at else ""
+        when = f" · chiude il {timezone.localtime(opened.closes_at):%d/%m %H:%M}" if opened.closes_at else ""
         is_buste = opened.session_type in (MarketSession.SessionType.SEALED_BIDS, MarketSession.SessionType.REPAIR)
         items.append(_todo(
             "info", "mail", f"{'Buste aperte' if is_buste else 'Mercato aperto'}: {opened.title}",
@@ -236,6 +252,7 @@ def app_regia(request):
         "active_auction": _app_active_auction(league),
         "manages_app_league": True,
         "todo": league_admin_digest(league),
+        "wk": league_week(league),
         "setup_card": onboarding.setup_card(league),
         "teams": teams,
         "kpi": {

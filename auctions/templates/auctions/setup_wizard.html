@@ -19,14 +19,14 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
     .start-cards .card-opt { padding: 16px; min-height: 92px; }
     .start-cards .card-opt .t { font-size: 18px; }
     .tp-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
-    .tp-table th { text-align: left; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--fm-text-muted); padding: 4px 6px; }
+    .tp-table th { text-align: left; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--fm-text-muted); padding: 4px 6px; }
     .tp-table td { padding: 4px 6px; border-top: 1px solid var(--line, rgba(var(--fm-accent-rgb),.12)); vertical-align: middle; }
     .tp-table td.ix { width: 26px; text-align: center; color: var(--fm-text-muted); font-weight: 800; }
     .tp-table input { height: 36px; margin: 0; }
     .tp-table .rm { width: 36px; height: 36px; padding: 0; color: var(--closed); border-color: rgba(248,113,113,.4); background: transparent; }
     .tp-table tr.dup input.tp-name, .tp-table input.bad { border-color: var(--closed) !important; }
-    .tp-table .w { font-size: 11.5px; color: var(--paused); display: block; margin-top: 2px; }
-    .tp-table .from-mail { font-size: 11px; color: var(--fm-text-muted); }
+    .tp-table .w { font-size: 13px; color: var(--paused); display: block; margin-top: 2px; }
+    .tp-table .from-mail { font-size: 13px; color: var(--fm-text-muted); }
     @media (max-width: 640px) {
         .tp-table thead { display: none; }
         .tp-table tr { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, rgba(var(--fm-accent-rgb),.12)); }
@@ -38,7 +38,7 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
     #teams-text { min-height: 150px; font-size: 14px; line-height: 1.5; }
     .det-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px; align-items: center; margin-bottom: 6px; }
     .det-row .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .det-row .nm small { display: block; font-weight: 500; color: var(--muted); font-size: 11.5px; }
+    .det-row .nm small { display: block; font-weight: 500; color: var(--muted); font-size: 13px; }
     @media (max-width: 520px) { .det-row { grid-template-columns: minmax(0, 1fr); } }
 
     /* ---- Header + stepper ---------------------------------------------- */
@@ -60,8 +60,8 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
         background: rgba(var(--fm-tint-rgb),.08); color: var(--muted);
     }
     .sw-steps .l { display: flex; flex-direction: column; line-height: 1.15; }
-    .sw-steps .l b { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
-    .sw-steps .l small { font-size: 11.5px; font-weight: 500; color: var(--fm-text-muted); letter-spacing: 0; text-transform: none; }
+    .sw-steps .l b { font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+    .sw-steps .l small { font-size: 13px; font-weight: 500; color: var(--fm-text-muted); letter-spacing: 0; text-transform: none; }
     .sw-steps button[aria-current="step"] { border-color: var(--fm-border-active); background: rgba(var(--fm-accent-rgb),.14); color: var(--fm-primary-light); }
     .sw-steps button[aria-current="step"] .n,
     .sw-steps button.done .n { background: var(--fm-gradient); color: var(--fm-on-accent); }
@@ -84,7 +84,7 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
     .blk { margin-top: 22px; }
     .blk:first-of-type { margin-top: 6px; }
     .blk-t { display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
-             font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--fm-text-secondary); }
+             font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--fm-text-secondary); }
     .blk-t .ic { width: 15px; height: 15px; color: var(--fm-primary-light); }
     .blk-t .req { color: var(--closed); letter-spacing: .06em; }
     .blk-t .opt-tag { color: var(--fm-text-muted); font-weight: 600; letter-spacing: .04em; text-transform: none; }
@@ -93,7 +93,7 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
     .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } .grid4 { grid-template-columns: repeat(2, 1fr); } }
     .field label { margin-top: 0; }
-    .hint { font-size: 12.5px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+    .hint { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
     .hint.warn { color: var(--paused); }
     .hint.bad { color: var(--closed); font-weight: 700; }
     .hint.good { color: var(--live); }
@@ -114,13 +114,13 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
     .card-opt:has(input:focus-visible) { outline: 2px solid var(--fm-primary-light); outline-offset: 2px; }
     .card-opt .t { display: flex; align-items: center; gap: 8px; font-family: var(--fm-display); font-weight: 800; font-size: 17px; color: var(--fm-strong); }
     .card-opt .t .ic { width: 17px; height: 17px; color: var(--accent); }
-    .card-opt .d { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
-    .card-opt .badge { position: absolute; top: 10px; right: 10px; font-size: 9.5px; font-weight: 800; letter-spacing: .08em;
+    .card-opt .d { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+    .card-opt .badge { position: absolute; top: 10px; right: 10px; font-size: 13px; font-weight: 800; letter-spacing: .08em;
                        text-transform: uppercase; color: var(--live); }
 
     /* Chips (quick values) */
     .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .chip { height: 30px; padding: 0 12px; font-size: 12px; font-weight: 700; border-radius: 999px;
+    .chip { height: 30px; padding: 0 12px; font-size: 13px; font-weight: 700; border-radius: 999px;
             background: rgba(var(--fm-tint-rgb),.04); border: 1px solid var(--line); color: var(--fm-text-secondary); }
     .chip:hover { color: var(--fm-strong); border-color: var(--line-strong); filter: none; }
     .chip.on { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
@@ -130,7 +130,7 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
     .seg label { position: relative; cursor: pointer; }
     .seg input { position: absolute; opacity: 0; pointer-events: none; }
     .seg span { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 7px;
-                font-size: 12.5px; font-weight: 700; color: var(--fm-text-secondary); }
+                font-size: 13px; font-weight: 700; color: var(--fm-text-secondary); }
     .seg input:checked + span { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent-line); }
     .seg input:focus-visible + span { outline: 2px solid var(--fm-primary-light); outline-offset: 1px; }
 
@@ -146,15 +146,15 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
                  background: rgba(var(--fm-accent-rgb),.16); color: var(--fm-primary-light); }
     .drop .ico .ic { width: 22px; height: 22px; }
     .drop .txt b { display: block; font-size: 15px; color: var(--fm-strong); }
-    .drop .txt span { font-size: 12.5px; color: var(--muted); }
+    .drop .txt span { font-size: 13px; color: var(--muted); }
     .drop .txt u { color: var(--fm-primary-light); text-decoration: none; font-weight: 700; }
     .drop.ok { border-style: solid; border-color: rgba(22,217,104,.55); background: rgba(22,217,104,.06); }
     .drop.ok .ico { background: rgba(22,217,104,.16); color: var(--live); }
     .drop.bad { border-color: rgba(255,61,80,.6); background: rgba(255,61,80,.06); }
     .drop .res { position: relative; margin-top: 10px; font-size: 13px; pointer-events: none; }
     .drop .res:empty { display: none; }
-    .drop .clear { position: relative; z-index: 2; margin-left: auto; height: 30px; padding: 0 10px; font-size: 12px; pointer-events: auto; }
-    .pill { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 800;
+    .drop .clear { position: relative; z-index: 2; margin-left: auto; height: 30px; padding: 0 10px; font-size: 13px; pointer-events: auto; }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 13px; font-weight: 800;
             background: rgba(22,217,104,.14); color: var(--live); }
     .pill.info { background: rgba(var(--fm-accent-rgb),.15); color: var(--fm-primary-light); }
 
@@ -164,7 +164,7 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
     .team-chip small { color: var(--muted); font-weight: 500; }
     .part-row { display: grid; grid-template-columns: 26px minmax(0, 1.2fr) minmax(0, 1fr) 110px 40px; gap: 8px; align-items: center; margin-bottom: 8px; }
     .part-head { display: grid; grid-template-columns: 26px minmax(0, 1.2fr) minmax(0, 1fr) 110px 40px; gap: 8px; margin-bottom: 4px;
-                 font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--fm-text-muted); }
+                 font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--fm-text-muted); }
     .part-head span:first-child { grid-column: 2; }
     .part-row .ix { font-family: var(--display); font-weight: 800; color: var(--fm-text-muted); text-align: center; }
     .part-row input { margin: 0; }
@@ -191,7 +191,7 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
     .toggle-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; cursor: pointer; }
     .toggle-row input { margin-top: 3px; width: auto; }
     .toggle-row b { display: block; font-size: 13.5px; }
-    .toggle-row span { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+    .toggle-row span { font-size: 13px; color: var(--muted); line-height: 1.4; }
 
     details.adv { margin-top: 22px; border: 1px solid var(--line); border-radius: 12px; background: rgba(var(--fm-tint-rgb),.02); }
     details.adv > summary { list-style: none; cursor: pointer; padding: 13px 16px; display: flex; align-items: center; gap: 8px;
@@ -205,13 +205,13 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
     /* Live summary */
     .sum { padding: 16px; }
     .sum h3 { margin: 0 0 10px; font-family: var(--fm-display); font-size: 18px; }
-    .sum-row { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(var(--fm-accent-rgb),.09); font-size: 12.5px; }
+    .sum-row { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(var(--fm-accent-rgb),.09); font-size: 13px; }
     .sum-row:last-child { border-bottom: 0; }
-    .sum-row .k { width: 42%; flex-shrink: 0; color: var(--muted); text-transform: uppercase; font-size: 10.5px; letter-spacing: .08em; padding-top: 2px; }
+    .sum-row .k { width: 42%; flex-shrink: 0; color: var(--muted); text-transform: uppercase; font-size: 13px; letter-spacing: .08em; padding-top: 2px; }
     .sum-row .v { flex: 1; min-width: 0; font-weight: 700; color: var(--fm-strong); overflow-wrap: anywhere; }
     .sum-row .v.warn { color: var(--paused); }
     .sum-row .v.bad { color: var(--closed); }
-    .ready { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; }
+    .ready { margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; }
     .ready.ok { background: rgba(22,217,104,.10); color: var(--live); }
     .ready.no { background: rgba(255,181,38,.10); color: var(--paused); }
 
@@ -221,7 +221,7 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
               padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); }
     @media (max-width: 879px) { body.app-mode .sw-bar { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); } }
     .sw-bar-in { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
-    .sw-bar .where { flex: 1; min-width: 0; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sw-bar .where { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .sw-bar .where b { color: var(--fm-strong); }
     .sw-bar button { min-width: 120px; }
     @media (max-width: 480px) { .sw-bar .where { display: none; } .sw-bar button { flex: 1; min-width: 0; } }
@@ -239,7 +239,7 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
                   border-radius: 10px; border: 1px solid var(--accent-line); background: var(--accent-soft); font-size: 13px; }
     .draft-note.show { display: flex; }
     .draft-note span { flex: 1; }
-    .draft-note button { height: 30px; font-size: 12px; }
+    .draft-note button { height: 30px; font-size: 13px; }
 </style>
 <div class="sw">
 <div class="sw-head">
@@ -384,7 +384,7 @@ resta nel browser (localStorage, con try/catch); i file vanno ricaricati.
                 <label class="attach-item">
                     <input type="checkbox" name="attach_ids" value="{{ p.id }}" data-name="{{ p.display_name }}">
                     <span style="flex:1">{{ p.display_name }}</span>
-                    <span class="muted" style="font-size:12px">{{ p.remaining_credits|floatformat:0 }} FM</span>
+                    <span class="muted" style="font-size:13px">{{ p.remaining_credits|floatformat:0 }} FM</span>
                 </label>
                 {% endfor %}
             </div>

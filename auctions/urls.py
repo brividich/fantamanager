@@ -367,6 +367,7 @@ urlpatterns = [
     path("app/scambi/<int:trade_id>/rispondi/", views.app_trade_respond, name="app_trade_respond"),
     path("app/scambi/<int:trade_id>/ritira/", views.app_trade_cancel, name="app_trade_cancel"),
     path("app/altro/", views.app_altro, name="app_altro"),
+    path("app/squadra/<int:participant_id>/colori/", views.team_colors_save, name="team_colors"),
     path("app/calciatori/", views.app_footballers, name="app_footballers"),
     # The league admin's Regia inside the app (+ "Vedi come" a team).
     path("app/regia/", views.app_regia, name="app_regia"),

@@ -56,6 +56,7 @@ from .admin_team_sheets import (
     admin_export_team_sheets,
     admin_import_team_sheets,
     admin_participant_profile,
+    team_colors_save,
     admin_print_renewals,
     admin_print_team_sheets,
 )

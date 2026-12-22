@@ -109,6 +109,11 @@ class Participant(models.Model):
     credits       = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("500"))
     spent_credits = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0"))
     logo          = models.ImageField(upload_to="logos/", blank=True, null=True)
+    # I colori della squadra (#rrggbb), scelti dal manager o dall'admin: la
+    # testata dell'app è la sua divisa. Vuoti = due colori dati dal sito
+    # (services/team_colors.py). Non toccano niente del gioco.
+    color_a       = models.CharField(max_length=7, blank=True, default="")
+    color_b       = models.CharField(max_length=7, blank=True, default="")
     is_active     = models.BooleanField(default=True)
     created_at    = models.DateTimeField(auto_now_add=True)
 

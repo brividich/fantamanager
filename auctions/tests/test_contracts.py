@@ -130,6 +130,15 @@ class ContractViewsTests(TestCase):
         s["participant_id"] = self.a.id
         s.save()
 
+    def test_thresholds_from_two_fields(self):
+        """Le soglie si scrivono in due campi per ruolo (o in uno, «100,150»)."""
+        self.client.force_login(self.owner)
+        self.client.post(reverse("admin_contracts_action") + f"?league={self.league.id}", {
+            "action": "settings", "contracts_enabled": "1", "thr_P": ["100", "150"], "thr_D": "90,120"})
+        self.league.refresh_from_db()
+        self.assertEqual(self.league.contract_rules["thresholds"]["P"], [100, 150])
+        self.assertEqual(self.league.contract_rules["thresholds"]["D"], [90, 120])
+
     def test_manager_rolls_from_rosa(self):
         page = self.client.get(reverse("app_rosa"))
         # In the rosa screen, contracts are strictly visual: badge "da tirare" is shown, no roll button
@@ -225,7 +234,6 @@ class RescindedLiveAuctionTests(TestCase):
         auction.current_cycle += 1
         auction.save(update_fields=["current_cycle"])
         self.assertTrue(svc.place_bid(auction.id, a.id, 1).accepted)
-
 
 
 class GoalkeeperAndU21Tests(TestCase):

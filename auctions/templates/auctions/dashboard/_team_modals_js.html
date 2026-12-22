@@ -48,7 +48,7 @@
                 `<td style="text-align:right">${t.n_players}</td>` +
                 `<td style="text-align:right" class="muted">${t.credits == null ? "—" : Math.round(t.credits)}</td></tr>`).join("");
             document.getElementById("dash-rose-preview").innerHTML =
-                `<div class="muted" style="font-size:12px;margin-bottom:8px">Formato rilevato: ` +
+                `<div class="muted" style="font-size:13px;margin-bottom:8px">Formato rilevato: ` +
                 `<b style="color:var(--gold)">${fmEsc(data.source_label)}</b> · ${data.teams.length} squadre · ` +
                 `${data.total_players} giocatori` + (data.n_listone ? ` · listone ${data.n_listone}` : "") + `</div>` +
                 `<div class="table-scroll"><table><thead><tr><th>Squadra</th>` +

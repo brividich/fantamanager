@@ -374,7 +374,7 @@ mk_labels, is_buste, is_renewals, renewals,
 <details class="fm-card">
     <summary style="cursor:pointer;font-size:14px;font-weight:800">Riepilogo da condividere</summary>
     <p class="mk-hint" style="margin-top:8px">Il testo dello spoglio, pronto da incollare nel gruppo della lega: chi ha preso chi, a quanto e chi esce. Si aggiorna con le conferme.</p>
-    <textarea readonly rows="10" class="mr-input" style="width:100%;font-family:inherit;font-size:12.5px" aria-label="Riepilogo dello spoglio">{{ share_text }}</textarea>
+    <textarea readonly rows="10" class="mr-input" style="width:100%;font-family:inherit;font-size:13px" aria-label="Riepilogo dello spoglio">{{ share_text }}</textarea>
     <div style="text-align:right;margin-top:8px">
         <button type="button" class="fm-btn fm-btn-secondary fm-btn-sm" data-copy-share>Copia il testo</button>
     </div>
@@ -541,7 +541,7 @@ mk_labels, is_buste, is_renewals, renewals,
                 <td><span class="mk-player"><span class="role-badge role-{{ l.player_role }}">{{ l.player_role }}</span> <b>{{ l.player_name }}</b></span></td>
                 <td>{{ l.participant_name }}</td>
                 <td>{{ l.amount }} FM</td>
-                <td class="muted" style="font-size:12px">{{ l.note }}</td>
+                <td class="muted" style="font-size:13px">{{ l.note }}</td>
             </tr>
             {% endfor %}
             </tbody>
@@ -647,8 +647,8 @@ mk_labels, is_buste, is_renewals, renewals,
                     {% if b.status == "won" %}<span class="tag t-live">{{ mk_labels.won_tag|default:"Vinta" }}</span>
                     {% elif b.status == "tied" %}<span class="tag t-warn">Parità</span>
                     {% elif b.status == "lost" %}<span class="tag t-bad">{{ mk_labels.lost_tag|default:"Superata" }}</span>
-                    {% else %}<span class="muted" style="font-size:12px">{{ mk_labels.awaiting|default:"In attesa spoglio" }}</span>{% endif %}
-                    {% if b.note %}<div class="muted" style="font-size:11px;margin-top:3px">{{ b.note }}</div>{% endif %}
+                    {% else %}<span class="muted" style="font-size:13px">{{ mk_labels.awaiting|default:"In attesa spoglio" }}</span>{% endif %}
+                    {% if b.note %}<div class="muted" style="font-size:13px;margin-top:3px">{{ b.note }}</div>{% endif %}
                 </td>
             </tr>
             {% endfor %}

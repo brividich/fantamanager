@@ -304,7 +304,13 @@ def admin_dashboard(request, league_id=None, hub=False, auction_id=None):
         )
 
     from ..services import mail, onboarding
+    from ..services.week import league_week
+    from .app_admin import console_digest
+    at_home = current_league is not None and selected is None
     return render(request, "auctions/admin_dashboard.html", {
+        # La pagina «La settimana»: la stessa della Regia dell'app (_week.html).
+        "wk": league_week(current_league) if at_home else None,
+        "todo": console_digest(current_league) if at_home else [],
         # «Prepara la lega» finché la lega non è pronta (_league_setup_card.html).
         "setup_card": onboarding.setup_card(current_league) if current_league is not None and not selected else None,
         "mail_ready": mail.is_ready(),

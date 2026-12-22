@@ -1,17 +1,12 @@
-{% extends "auctions/base.html" %}
+{% extends "auctions/base.html" %}{% load fm_calcio %}
 {% comment %}
-Product shell — the mobile-first FantaManager app frame.
+Il guscio dell'app: la testata coi colori della squadra (la sua divisa), le
+quattro sezioni in basso (sul computer in riga sotto la testata) e, dentro la
+testata, le pagine della sezione. Le pagine estendono questo e riempiono
+{% templatetag openblock %} block app {% templatetag closeblock %}; ``active_tab`` accende la sezione.
 
-Extends the shared design system (base.html) and adds the persistent chrome:
-  · top bar   — brand mark + league/team context + notifications
-  · main nav  — bottom-nav on phones, side-rail on desktop (>= 880px)
-Tab templates extend THIS and fill {% block app %}. Each view passes
-`active_tab` (home/rosa/live/lega/mercato/altro) so the nav highlights.
-
-Identity = the session participant (join via league code) — no separate login.
-A league admin also gets the Regia tab (the console's dashboard, app-sized),
-a "Console" door to /dashboard/ on the same league, and — when looking at the
-app through one of their teams — a banner with the way back.
+Chi gestisce la lega ha «Regia» in testata; chi guarda l'app come un'altra
+squadra ha l'avviso con la strada per tornare. Stile in static/css/calcio.css.
 {% endcomment %}
 {% block bodyclass %}role-player app-mode{% endblock %}
 {% block wrapclass %}app-wrap{% endblock %}
@@ -23,107 +18,6 @@ app through one of their teams — a banner with the way back.
     /* Neutralise base .wrap constraints — the shell owns the whole viewport */
     .wrap.app-wrap { max-width: none; margin: 0; padding: 0; }
 
-    /* ---- Top bar (iOS notch and modern safe area aware) ---------------- */
-    .app-top {
-        position: sticky; top: 0; z-index: 70;
-        display: flex; align-items: center; gap: 12px;
-        height: calc(56px + env(safe-area-inset-top, 0px));
-        padding: env(safe-area-inset-top, 0px) 14px 0;
-        background: var(--fm-bg); border-bottom: 1px solid var(--line);
-    }
-    .app-hamburger {
-        display: none; align-items: center; justify-content: center;
-        width: 40px; height: 40px;
-        background: transparent; border: 0; color: var(--fm-strong);
-        padding: 0; cursor: pointer; border-radius: 2px;
-        transition: transform .12s ease, background .12s ease;
-    }
-    .app-hamburger .ic { width: 22px; height: 22px; }
-    .app-hamburger:active { transform: scale(0.92); background: rgba(var(--fm-tint-rgb),0.08); }
-
-    .app-top .app-mark {
-        width: 36px; height: 36px; border-radius: 2px; flex-shrink: 0;
-        display: flex; align-items: center; justify-content: center;
-        font-family: var(--display); font-weight: 900; font-size: 16px; letter-spacing: .02em;
-        color: var(--fm-bg); background: var(--fm-strong);
-    }
-    @media (max-width: 879px) {
-        .app-hamburger { display: flex; }
-        .app-mark { display: none !important; }
-    }
-    .app-ctx {
-        flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center;
-        gap: 1px; text-decoration: none; color: inherit;
-    }
-    .app-ctx .ac-league {
-        font-family: var(--display); font-weight: 900; font-size: 23px;
-        color: var(--fm-strong);
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1;
-    }
-    .app-ctx .ac-team {
-        font-size: 12.5px; color: var(--muted); font-weight: 600;
-        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        display: inline-flex; align-items: center; gap: 5px;
-    }
-    .app-ctx .ac-team .ic { width: 12px; height: 12px; }
-    .app-bell {
-        position: relative; flex-shrink: 0;
-        width: 38px; height: 38px; border-radius: 2px;
-        display: flex; align-items: center; justify-content: center;
-        color: var(--fm-strong); background: transparent; border: 0;
-        text-decoration: none; transition: transform .12s ease;
-    }
-    .app-bell:active { transform: scale(0.92); }
-    .app-bell .ic { width: 19px; height: 19px; }
-    .app-bell .dot {
-        position: absolute; top: 7px; right: 7px;
-        width: 8px; height: 8px; border-radius: 50%;
-        background: var(--fm-red-500); 
-    }
-
-    /* ---- Main nav — bottom-nav docked edge-to-edge (mobile-first) ------ */
-    .app-nav {
-        position: fixed; left: 0; right: 0; bottom: 0; z-index: 65;
-        display: flex; align-items: stretch; justify-content: space-around;
-        background: var(--fm-bg); border-top: 2px solid var(--fm-strong);
-        padding: 0 4px calc(2px + env(safe-area-inset-bottom, 4px));
-        
-    }
-    .app-nav a {
-        flex: 1; min-width: 0; max-width: 76px;
-        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-        padding: 7px 2px 5px; border-top: 3px solid transparent;
-        color: var(--muted); text-decoration: none;
-        font-family: var(--sans); font-weight: 600; font-size: 12px;
-        transition: color .14s, transform .12s;
-        -webkit-tap-highlight-color: transparent;
-    }
-    .app-nav a .ic { width: 22px; height: 22px; stroke-width: 2; transition: transform .14s ease, filter .14s ease; }
-    .app-nav a:active { transform: scale(0.92); }
-    .app-nav a.active { color: var(--fm-strong); font-weight: 800; border-color: var(--fm-strong); }
-    .app-nav a.active .ic {
-        color: var(--fm-strong);
-    }
-
-    /* ---- Main content region ------------------------------------------ */
-    .app-main {
-        padding: 16px 14px calc(76px + env(safe-area-inset-bottom, 16px));
-        max-width: 780px; margin: 0 auto;
-    }
-    .app-main > * + * { margin-top: 14px; }
-    
-    @media (max-width: 879px) {
-        .hide-mobile { display: none !important; }
-    }
-
-    /* Section heading shared by tabs */
-    .tab-head { margin: 2px 0 6px; }
-    .tab-head h1 {
-        font-family: var(--display); font-weight: 900; font-size: 30px;
-        line-height: 1.05; color: var(--ink);
-    }
-    .tab-head p { margin-top: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
-
     /* "In arrivo" placeholder — honest empty state for not-yet-built areas */
     .soon {
         display: flex; flex-direction: column; align-items: center; gap: 10px;
@@ -134,9 +28,9 @@ app through one of their teams — a banner with the way back.
     .soon .ic { width: 30px; height: 30px; color: var(--accent); opacity: .8; }
     .soon b { color: var(--ink); font-family: var(--display); font-size: 17px;
               text-transform: uppercase; letter-spacing: .04em; }
-    .soon span { font-size: 12.5px; max-width: 34ch; line-height: 1.5; }
+    .soon span { font-size: 13px; max-width: 34ch; line-height: 1.5; }
     .soon-tag {
-        margin-top: 2px; font-size: 9.5px; font-weight: 800; letter-spacing: .16em;
+        margin-top: 2px; font-size: 13px; font-weight: 800; letter-spacing: .16em;
         text-transform: uppercase; color: var(--accent);
         padding: 4px 10px; border: 1px solid var(--accent-line);
         background: var(--accent-soft); border-radius: 999px;
@@ -164,8 +58,8 @@ app through one of their teams — a banner with the way back.
     }
     .a-stat .v { font-family: var(--display); font-weight: 900; font-size: 26px;
                  line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
-    .a-stat .v small { font-size: 12px; color: var(--muted); font-weight: 800; }
-    .a-stat .k { margin-top: 5px; font-size: 9.5px; font-weight: 800; letter-spacing: .1em;
+    .a-stat .v small { font-size: 13px; color: var(--muted); font-weight: 800; }
+    .a-stat .k { margin-top: 5px; font-size: 13px; font-weight: 800; letter-spacing: .1em;
                  text-transform: uppercase; color: var(--muted); }
 
     /* List rows */
@@ -174,7 +68,7 @@ app through one of their teams — a banner with the way back.
     .a-row:last-child { border-bottom: none; }
     .a-row .nm { flex: 1; min-width: 0; font-weight: 600; font-size: 14px;
                  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .a-row .nm small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+    .a-row .nm small { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
     .a-row .val { font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums;
                   white-space: nowrap; }
     .a-rank { width: 22px; text-align: center; font-family: var(--display); font-weight: 900;
@@ -191,168 +85,65 @@ app through one of their teams — a banner with the way back.
     .a-cta .ic { width: 26px; height: 26px; color: var(--accent); flex-shrink: 0; }
     .a-cta .t { flex: 1; min-width: 0; }
     .a-cta .t b { display: block; font-family: var(--display); font-weight: 900; font-size: 18px; color: var(--ink); }
-    .a-cta .t span { font-size: 12px; color: var(--muted); }
+    .a-cta .t span { font-size: 13px; color: var(--muted); }
     .a-cta .go { font-family: var(--display); font-weight: 900; color: var(--accent); font-size: 22px; }
 
     /* Roster role group header */
     .a-rolehdr {
         display: flex; align-items: center; gap: 8px; margin: 14px 2px 4px;
-        font-size: 10px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase;
+        font-size: 13px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase;
         color: var(--muted);
     }
     .a-rolehdr:first-child { margin-top: 2px; }
-
-    /* ---- Admin: console door, "vedi come" banner, 7-tab nav ------------ */
-    .app-door {
-        flex-shrink: 0; height: 38px; padding: 0 11px; border-radius: 2px;
-        display: inline-flex; align-items: center; gap: 7px;
-        font-size: 12px; font-weight: 800; letter-spacing: .04em; text-decoration: none;
-        color: var(--fm-strong); background: transparent; border: 1px solid var(--line);
-    }
-    .app-door .ic { width: 17px; height: 17px; }
-    .app-door span { display: none; }
-    @media (min-width: 480px) { .app-door span { display: inline; } }
-    .app-viewas {
-        position: sticky; top: 56px; z-index: 69;
-        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-        padding: 8px 14px; font-size: 12.5px; line-height: 1.35;
-        background: rgba(255,181,38,.12); border-bottom: 1px solid rgba(255,181,38,.35); color: var(--ink);
-    }
-    .app-viewas .ic { width: 16px; height: 16px; color: var(--paused); flex-shrink: 0; }
-    .app-viewas > span { flex: 1 1 220px; min-width: 0; }
-    .app-viewas form { margin: 0; }
-    .app-viewas button { height: 30px; padding: 0 12px; font-size: 12px; }
-    .app-nav.is-wide a { font-size: 11px; }
-    .app-nav.is-wide a .ic { width: 20px; height: 20px; }
-    .app-nav .nav-sep, .app-nav .nav-console { display: none; }
-
-    /* ---- Desktop: nav becomes a left side-rail ------------------------- */
-    @media (min-width: 880px) {
-        /* Le sezioni stanno in riga sotto la testata. Nel codice la barra viene
-           dopo la pagina (sul telefono sta in fondo): qui la porta su ``order``,
-           e resta al suo posto anche sotto l'avviso della privacy. */
-        .wrap.app-wrap { display: flex; flex-direction: column; min-height: 100vh; }
-        .app-top, .app-viewas, .app-nav { order: -1; }
-        .app-top { height: 60px; padding: 0 max(32px, calc(50vw - 640px)); border-bottom: 0; }
-        .app-top .app-mark { display: none; }
-        .app-ctx { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 14px; }
-        .app-ctx .ac-league { font-size: 32px; }
-        .app-ctx .ac-team { font-size: 15px; }
-        .app-ctx .ac-team .ic { display: none; }
-        .app-nav {
-            position: sticky; top: 60px; left: auto; right: auto; bottom: auto;
-            justify-content: flex-start; gap: 26px; overflow-x: auto; scrollbar-width: none;
-            padding: 0 max(32px, calc(50vw - 640px));
-            border-top: 2px solid var(--fm-strong); border-bottom: 1px solid var(--line);
-        }
-        .app-nav a, .app-nav.is-wide a { flex: none; max-width: none; font-size: 15.5px; min-height: 42px; padding: 0; border-top: 0; border-bottom: 3px solid transparent; }
-        .app-nav a .ic { display: none; }
-        .app-nav a.nav-console { display: flex; margin-left: auto; }
-        .app-viewas { top: 60px; padding: 8px max(32px, calc(50vw - 640px)); }
-        .app-main { width: 100%; max-width: 1344px; margin: 0 auto; padding: 26px 32px 48px; box-sizing: border-box; }
-        /* Pagine "a schermo intero": su PC la pagina occupa lo spazio sotto
-           la barra in alto e sono i singoli pannelli (liste lunghe) ad avere
-           uno scroll interno. Se su uno schermo basso non ci sta, scorre:
-           mai contenuto tagliato e irraggiungibile. */
-        .app-main.fit {
-            height: calc(100vh - 106px); overflow-y: auto;
-            display: flex; flex-direction: column;
-        }
-        /* Le pagine della console aperte dall'app (_frame_app.html) sono
-           pensate per lo schermo largo: niente tetto alla larghezza. */
-        .app-main.console-page { max-width: 1700px; }
-        .app-main.fit > * + * { margin-top: 12px; }
-        .app-main.fit .fit-body { flex: 1; min-height: 0; }
-        .app-main.fit .fit-scroll { min-height: 0; overflow-y: auto; }
-    }
 
     /* ---- Sections: a segmented control, one section at a time ---------
        A page opts in with `.a-seg` (buttons with data-asec-go) and tags its
        blocks with data-asec. */
     .asec-off { display: none !important; }
-    .a-seg {
-        display: inline-flex; align-items: center; gap: 4px;
-        padding: 4px; border-radius: 13px;
-        background: var(--panel-2); border: 1px solid var(--line);
-        max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-    }
-    .a-seg::-webkit-scrollbar { display: none; }
-    .a-seg button {
-        height: 38px; border: 0; border-radius: 2px; background: transparent;
-        color: var(--muted); font-weight: 800; font-size: 13px;
-        padding: 0 16px; white-space: nowrap; cursor: pointer;
-        transition: background .14s ease, color .14s ease, box-shadow .14s ease;
-        -webkit-tap-highlight-color: transparent;
-        display: inline-flex; align-items: center; justify-content: center;
-    }
-    .a-seg button .n {
-        display: inline-block; min-width: 20px; margin-left: 6px; padding: 1px 6px;
-        border-radius: 999px; background: rgba(var(--fm-tint-rgb),.08); font-size: 11px;
-    }
-    .a-seg button.on {
-        background: var(--accent); color: var(--fm-on-accent); box-shadow: 0 2px 10px -2px var(--accent-glow);
-    }
-    .a-seg button.on .n { background: rgba(10,17,8,.22); color: var(--fm-on-accent); font-weight: 800; }
-    .a-seg button:not(.on):hover { color: var(--ink); background: rgba(var(--fm-tint-rgb),.05); }
-
-    /* On a phone the bar takes the whole width and shares it out; when the
-       labels don't fit it scrolls (fading on the side with more, like
-       .fm-onerow) instead of squeezing them on top of each other. */
-    @media (max-width: 640px) {
-        .a-seg {
-            display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); width: 100%; box-sizing: border-box;
-        }
-        .a-seg button {
-            padding: 0 4px; font-size: 12px;
-        }
-    }
-
-    /* ---- Phone density: modern, not shouty -----------------------------
-       Same colours and type, less of everything: headings that don't take a
-       screen, labels that aren't letter-spaced capitals, tighter cards. */
-    @media (max-width: 879px) {
-        .app-main { padding: 12px 12px calc(84px + env(safe-area-inset-bottom, 0px)); }
-        .app-main > * + * { margin-top: 12px; }
-        .tab-head h1 { font-size: 27px; }
-        .tab-head p { font-size: 13px; }
-        .a-card { padding: 14px; }
-        .a-label { font-size: 12.5px; letter-spacing: .06em; }
-        .a-cta { padding: 12px 14px; gap: 12px; }
-        .a-cta .ic { width: 22px; height: 22px; }
-        .a-cta .t b { font-size: 17px; }
-        .a-stats { gap: 8px; }
-        .a-stat { padding: 10px 8px; }
-        .a-stat .v { font-size: 22px; }
-        .a-stat .k { font-size: 10px; letter-spacing: .05em; }
-        .a-rolehdr { letter-spacing: .12em; }
-        .app-nav a { font-size: 10.5px; letter-spacing: 0; text-transform: none; }
-        .app-nav.is-wide a { font-size: 9.5px; }
-    }
 </style>
 
+<div class="app-kit" style="{% if participant %}{% divisa participant %}{% endif %}">
 <header class="app-top">
-    <button type="button" class="app-hamburger" onclick="openFmSidebar()">
+    <button type="button" class="app-hamburger" onclick="openFmSidebar()" aria-label="Apri il menu">
         <svg class="ic"><use href="#i-menu"/></svg>
     </button>
-    <div class="app-mark">FM</div>
-    <a class="app-ctx" href="{% url 'join' %}" title="Cambia lega / squadra">
-        <span class="ac-league">{% if app_league %}{{ app_league.name }}{% else %}FantaManager{% endif %}</span>
-        <span class="ac-team">
-            <svg class="ic"><use href="#i-shield"/></svg>
-            {% if participant %}{{ participant.display_name }}{% elif is_app_admin %}Regia · {{ request.user.username }}{% else %}Nessuna squadra{% endif %}
-        </span>
+    <a class="app-ctx" href="{% url 'join' %}" title="Cambia lega o squadra">
+        <b>{% if participant %}{{ participant.display_name }}{% elif is_app_admin %}Regia, {{ request.user.username }}{% else %}Nessuna squadra{% endif %}</b>
+        <span>{% if app_league %}{{ app_league.name }}{% else %}FantaManager{% endif %}</span>
     </a>
-    {% if manages_app_league %}
-    <a class="app-door" href="{% url 'dashboard_league' app_league.id %}" title="Apri la console completa di {{ app_league.name }}">
-        <svg class="ic"><use href="#i-table"/></svg><span>Console</span>
-    </a>
+    {% if is_app_admin and participant %}
+    <a class="app-door{% if active_tab == 'regia' %} on{% endif %}" href="{% url 'app_regia' %}" title="La gestione della lega">Regia</a>
     {% endif %}
-    <a class="app-bell" href="{% url 'app_altro' %}" title="Account, tema, uscita" aria-label="Altro: account, tema, uscita">
+    {% if manages_app_league %}
+    <a class="app-door is-wide" href="{% url 'dashboard_league' app_league.id %}" title="Apri la console completa di {{ app_league.name }}">Console</a>
+    {% endif %}
+    <a class="app-bell" href="{% url 'app_altro' %}" title="Account, colori, tema, uscita" aria-label="Altro: account, colori, tema, uscita">
         <svg class="ic"><use href="#i-gear"/></svg>
         {% if active_auction %}<span class="dot"></span>{% endif %}
     </a>
 </header>
+{% with here=request.resolver_match.url_name %}
+{% if participant and here in "app_home app_formazione app_live" %}
+<nav class="app-sub" aria-label="Partita">
+    <a href="{% url 'app_home' %}"{% if here == "app_home" %} aria-current="page"{% endif %}>Prossima</a>
+    <a href="{% url 'app_formazione' %}"{% if here == "app_formazione" %} aria-current="page"{% endif %}>Formazione</a>
+    <a href="{% url 'app_live' %}"{% if here == "app_live" %} aria-current="page"{% endif %}>Live e voti</a>
+</nav>
+{% elif participant and here in "app_rosa app_scambi app_altro" %}
+<nav class="app-sub" aria-label="Squadra">
+    <a href="{% url 'app_rosa' %}"{% if here == "app_rosa" %} aria-current="page"{% endif %}>Rosa</a>
+    <a href="{% url 'app_scambi' %}"{% if here == "app_scambi" %} aria-current="page"{% endif %}>Scambi</a>
+    <a href="{% url 'app_altro' %}"{% if here == "app_altro" %} aria-current="page"{% endif %}>Profilo e colori</a>
+</nav>
+{% elif participant and here in "app_mercato app_footballers" and active_tab != "regia" %}
+<nav class="app-sub" aria-label="Mercato">
+    <a href="{% url 'app_mercato' %}"{% if here == "app_mercato" %} aria-current="page"{% endif %}>Offerte</a>
+    <a href="{% url 'app_footballers' %}"{% if here == "app_footballers" %} aria-current="page"{% endif %}>Calciatori</a>
+</nav>
+{% endif %}
+{% endwith %}
+<div class="app-stripes" aria-hidden="true"></div>
+</div>
 
 {% if viewing_as %}
 <div class="app-viewas" role="status">
@@ -371,9 +162,9 @@ app through one of their teams — a banner with the way back.
         <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;">
             <div style="min-width:0; flex:1;">
                 <h2 id="fm-pm-name" style="margin:0; font-family:var(--display); font-size:24px; color:var(--ink); line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></h2>
-                <div style="font-size:12px; color:var(--muted); font-weight:700; margin-top:4px; display:flex; align-items:center; gap:8px;">
-                    <span id="fm-pm-role" class="role-badge" style="padding:2px 7px; font-size:11px;"></span>
-                    <span id="fm-pm-team" style="font-size:12px; color:var(--ink); font-weight:700;"></span>
+                <div style="font-size:13px; color:var(--muted); font-weight:700; margin-top:4px; display:flex; align-items:center; gap:8px;">
+                    <span id="fm-pm-role" class="role-badge" style="padding:2px 7px; font-size:13px;"></span>
+                    <span id="fm-pm-team" style="font-size:13px; color:var(--ink); font-weight:700;"></span>
                 </div>
             </div>
             <button type="button" onclick="closePlayerModal()" style="background:rgba(var(--fm-tint-rgb),0.06); border:1px solid var(--line); border-radius:50%; width:32px; height:32px; color:var(--muted); font-size:18px; cursor:pointer; display:flex; align-items:center; justify-content:center; margin-left:10px; line-height:1; flex-shrink:0;">&times;</button>
@@ -392,7 +183,7 @@ app through one of their teams — a banner with the way back.
                 <div class="k">Assist</div>
             </div>
         </div>
-        <div style="text-align:center; font-size:12.5px; color:var(--muted); padding:10px; border-radius:10px; background:rgba(var(--fm-tint-rgb),0.02); border:1px solid var(--line);">
+        <div style="text-align:center; font-size:13px; color:var(--muted); padding:10px; border-radius:10px; background:rgba(var(--fm-tint-rgb),0.02); border:1px solid var(--line);">
             Quotazione iniziale: <b id="fm-pm-price" style="color:var(--ink); font-size:15px; font-family:var(--display); font-weight:900;"></b> <span style="font-weight:700; color:var(--accent);">FM</span>
         </div>
     </div>
@@ -472,68 +263,41 @@ window.showToast = function(msg, type) {
 
 <!-- Mobile Sidebar Hamburger Menu -->
 <div id="fm-sidebar-overlay" style="display:none; position:fixed; inset:0; z-index:90; background:var(--fm-scrim); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); opacity:0; transition:opacity 0.25s ease;" onclick="closeFmSidebar()"></div>
-<aside id="fm-sidebar" style="position:fixed; top:0; left:0; bottom:0; width:290px; max-width:85vw; background:var(--panel); z-index:91; transform:translateX(-100%); transition:transform 0.28s cubic-bezier(0.32, 1, 0.23, 1); border-right:1px solid var(--line); display:flex; flex-direction:column; padding-bottom:max(16px, env(safe-area-inset-bottom, 16px)); padding-top:env(safe-area-inset-top, 0px);" aria-label="Menu laterale">
-    <div style="padding:18px 20px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; background:var(--panel-2);">
-        <div style="display:flex; align-items:center; gap:10px;">
-            <div style="width:34px; height:34px; border-radius:9px; background:var(--accent); color:var(--fm-on-accent); display:flex; align-items:center; justify-content:center; font-family:var(--display); font-weight:900; font-size:16px;">FM</div>
-            <div>
-                <div style="font-family:var(--display); font-weight:900; font-size:18px; color:var(--ink); line-height:1.1;">{% if app_league %}{{ app_league.name }}{% else %}FantaManager{% endif %}</div>
-                <div style="font-size:11px; color:var(--muted); font-weight:700;">{% if participant %}{{ participant.display_name }}{% else %}Area Manageriale{% endif %}</div>
-            </div>
-        </div>
-        <button type="button" onclick="closeFmSidebar()" style="background:transparent; border:none; color:var(--muted); font-size:24px; line-height:1; padding:4px; cursor:pointer;" aria-label="Chiudi menu">&times;</button>
+<aside id="fm-sidebar" class="app-drawer" style="transform:translateX(-100%)" aria-label="Menu">
+    <div class="app-drawer-top"{% if participant %} style="{% divisa participant %}"{% endif %}>
+        <div><b>{% if participant %}{{ participant.display_name }}{% else %}{{ app_league.name|default:"FantaManager" }}{% endif %}</b>
+        <span>{% if participant %}{{ participant.remaining_credits|floatformat:0 }} crediti, {% endif %}{{ app_league.name }}</span></div>
+        <button type="button" onclick="closeFmSidebar()" aria-label="Chiudi il menu"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
-
-    {% if participant %}
-    <div style="margin:12px 14px 4px; padding:10px 14px; border-radius:12px; background:var(--panel-2); border:1px solid var(--line); display:flex; align-items:center; justify-content:space-between;">
-        <span style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:var(--muted);">Budget rimasto</span>
-        <b style="font-family:var(--display); font-size:17px; color:var(--accent);">{{ participant.remaining_credits|floatformat:0 }} <small style="font-size:11px; color:var(--muted);">FM</small></b>
-    </div>
-    {% endif %}
-
-    <div style="flex:1; overflow-y:auto; padding:8px 10px; display:flex; flex-direction:column; gap:2px;">
-        <a href="{% url 'app_home' %}" class="fm-drawer-link"><span class="dr-icon"><svg class="ic"><use href="#i-home"/></svg></span> <span>Home</span></a>
-        <a href="{% url 'app_rosa' %}" class="fm-drawer-link"><span class="dr-icon"><svg class="ic"><use href="#i-shirt"/></svg></span> <span>La mia rosa</span></a>
-        <a href="{% url 'app_formazione' %}" class="fm-drawer-link"><span class="dr-icon"><svg class="ic"><use href="#i-table"/></svg></span> <span>Formazione</span></a>
-        <a href="{% url 'app_live' %}" class="fm-drawer-link"><span class="dr-icon" style="color:var(--fm-sky)"><svg class="ic"><use href="#i-pulse"/></svg></span> <span>Live risultati</span></a>
-        <a href="{% url 'app_mercato' %}" class="fm-drawer-link"><span class="dr-icon"><svg class="ic"><use href="#i-swap"/></svg></span> <span>Mercato</span></a>
-        <a href="{% url 'app_scambi' %}" class="fm-drawer-link"><span class="dr-icon"><svg class="ic"><use href="#i-swap"/></svg></span> <span>Scambi</span></a>
-        <a href="{% url 'app_footballers' %}" class="fm-drawer-link"><span class="dr-icon"><svg class="ic"><use href="#i-ball"/></svg></span> <span>Calciatori</span></a>
-        <a href="{% url 'app_lega' %}" class="fm-drawer-link"><span class="dr-icon" style="color:var(--fm-yellow-500)"><svg class="ic"><use href="#i-trophy"/></svg></span> <span>Lega e classifiche</span></a>
-        
-        <div style="height:1px; background:var(--line); margin:8px 6px;"></div>
-
-        {% if is_app_admin %}
-        <a href="{% url 'app_regia' %}" class="fm-drawer-link" style="color:var(--paused);"><span class="dr-icon" style="color:var(--paused); background:rgba(255,181,38,0.12);"><svg class="ic"><use href="#i-gavel"/></svg></span> <span>Regia</span></a>
-        <a href="{% url 'app_regia_league_settings' %}" class="fm-drawer-link"><span class="dr-icon"><svg class="ic"><use href="#i-gear"/></svg></span> <span>Impostazioni lega</span></a>
+    <div class="app-drawer-body">
+        {% if participant %}
+        <h3>La partita</h3>
+        <a href="{% url 'app_home' %}" class="fm-drawer-link">Prossima partita</a>
+        <a href="{% url 'app_formazione' %}" class="fm-drawer-link">Formazione</a>
+        <a href="{% url 'app_live' %}" class="fm-drawer-link">Live e voti</a>
+        <h3>La squadra</h3>
+        <a href="{% url 'app_rosa' %}" class="fm-drawer-link">Rosa</a>
+        <a href="{% url 'app_scambi' %}" class="fm-drawer-link">Scambi</a>
+        <a href="{% url 'app_altro' %}" class="fm-drawer-link">Profilo, colori e PIN</a>
+        <h3>Il mercato</h3>
+        <a href="{% url 'app_mercato' %}" class="fm-drawer-link">Offerte e buste</a>
         {% endif %}
-        <a href="{% url 'app_altro' %}" class="fm-drawer-link"><span class="dr-icon"><svg class="ic"><use href="#i-gear"/></svg></span> <span>Altro: account, PIN, tema</span></a>
-        <a href="#" data-fm-theme-toggle class="fm-drawer-link"><span class="dr-icon"><svg class="ic"><use href="#i-sun"/></svg></span> <span>Tema: <span data-fm-theme-now>Scuro</span> (tocca per cambiare)</span></a>
-    </div>
-
-    <div style="padding:10px 14px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:6px;">
-        <a href="{% url 'home_portal' %}" style="display:flex; align-items:center; justify-content:center; gap:8px; padding:10px; border-radius:10px; text-decoration:none; font-size:12px; font-weight:800; color:var(--muted); background:var(--panel-2); border:1px solid var(--line);">
-            <svg class="ic" style="width:16px;height:16px;"><use href="#i-home"/></svg> Portale
-        </a>
+        <a href="{% url 'app_footballers' %}" class="fm-drawer-link">Calciatori</a>
+        <h3>La lega</h3>
+        <a href="{% url 'app_lega' %}" class="fm-drawer-link">Classifiche e calendario</a>
+        <a href="{% url 'app_tabellone' %}" class="fm-drawer-link">Tabellone budget</a>
+        <a href="{% url 'app_storico' %}" class="fm-drawer-link">Storico</a>
+        {% if is_app_admin %}
+        <h3>Il presidente</h3>
+        <a href="{% url 'app_regia' %}" class="fm-drawer-link">Regia della lega</a>
+        <a href="{% url 'app_regia_league_settings' %}" class="fm-drawer-link">Impostazioni lega</a>
+        {% endif %}
+        <h3>Tu</h3>
+        <a href="{% url 'app_altro' %}" class="fm-drawer-link">Account, tema, esci</a>
+        <a href="#" data-fm-theme-toggle class="fm-drawer-link">Tema: <span data-fm-theme-now>Scuro</span> (tocca per cambiare)</a>
+        <a href="{% url 'home_portal' %}" class="fm-drawer-link">Portale</a>
     </div>
 </aside>
-<style>
-.fm-drawer-link {
-    display: flex; align-items: center; gap: 12px;
-    padding: 10px 12px; border-radius: 12px;
-    text-decoration: none; color: var(--ink);
-    font-weight: 700; font-size: 13.5px;
-    transition: background .12s ease, transform .1s ease;
-}
-.fm-drawer-link:active { background: rgba(var(--fm-tint-rgb),0.06); transform: translateX(2px); }
-.fm-drawer-link .dr-icon {
-    width: 32px; height: 32px; border-radius: 8px;
-    background: var(--panel-2); border: 1px solid var(--line);
-    display: flex; align-items: center; justify-content: center;
-    color: var(--accent); flex-shrink: 0;
-}
-.fm-drawer-link .dr-icon .ic { width: 17px; height: 17px; }
-</style>
 <script>
 function openFmSidebar() {
     const ov = document.getElementById('fm-sidebar-overlay');
@@ -553,52 +317,28 @@ function closeFmSidebar() {
     setTimeout(() => { ov.style.display = 'none'; sb.style.boxShadow = 'none'; }, 280);
 }
 </script>
-<main class="app-main {% block mainclass %}{% endblock %}">
+<main class="app-main" data-kit{% if participant %} style="{% divisa participant %}"{% endif %}><div class="app-page {% block mainclass %}{% endblock %}">
     {% if messages and not page_messages %}
-    <div style="margin-bottom:14px">
-        {% for msg in messages %}
-        <div role="status" style="padding:10px 14px;border-radius:8px;font-size:13px;font-weight:700;margin-bottom:6px;
-                    {% if msg.tags == 'error' %}background:rgba(239,68,68,0.15);color:var(--fm-red-500);border:1px solid rgba(239,68,68,0.3){% elif msg.tags == 'info' %}background:var(--accent-soft);color:var(--ink);border:1px solid var(--accent-line){% else %}background:rgba(34,197,94,0.15);color:var(--fm-green-500);border:1px solid rgba(34,197,94,0.3){% endif %}">
-            {{ msg }}
-        </div>
-        {% endfor %}
+    <div class="app-msgs">
+        {% for msg in messages %}<div role="status" class="app-msg {{ msg.tags }}">{{ msg }}</div>{% endfor %}
     </div>
     {% endif %}
     {% block app %}{% endblock %}
     <footer class="fm-legal-foot noprint">
         <a href="{% url 'privacy' %}">Privacy</a><a href="{% url 'terms' %}">Termini</a>{% if user.is_authenticated %}<a href="{% url 'app_account' %}">Il mio account</a>{% endif %}
     </footer>
-</main>
+</div></main>
 
-<nav class="app-nav{% if is_app_admin and participant %} is-wide{% endif %}" aria-label="Sezioni dell'app">
+<nav class="app-nav" aria-label="Sezioni dell'app" style="{% if participant %}{% divisa participant %}{% endif %}">
     {% if participant %}
-    <a href="{% url 'app_home' %}"    class="{% if active_tab == 'home' %}active{% endif %}">
-        <svg class="ic"><use href="#i-home"/></svg>Home</a>
-    <a href="{% url 'app_rosa' %}"    class="{% if active_tab == 'rosa' %}active{% endif %}">
-        <svg class="ic"><use href="#i-shirt"/></svg>Rosa</a>
-    <a href="{% url 'app_live' %}"    class="{% if active_tab == 'live' %}active{% endif %}">
-        <svg class="ic"><use href="#i-pulse"/></svg>Live</a>
-    {% endif %}
-    {% if is_app_admin and not participant %}
-    <a href="{% url 'app_regia' %}" class="nav-regia {% if active_tab == 'regia' %}active{% endif %}">
-        <svg class="ic"><use href="#i-gavel"/></svg>Regia</a>
-    {% endif %}
-    <a href="{% url 'app_lega' %}"    class="{% if active_tab == 'lega' %}active{% endif %}">
-        <svg class="ic"><use href="#i-trophy"/></svg>Lega</a>
-    {% if participant %}
-    <a href="{% url 'app_mercato' %}" class="{% if active_tab == 'mercato' %}active{% endif %}">
-        <svg class="ic"><use href="#i-swap"/></svg>Mercato</a>
-    {% endif %}
-    {% if is_app_admin and participant %}
-    <span class="nav-sep">Organizzatore</span>
-    <a href="{% url 'app_regia' %}" class="nav-regia {% if active_tab == 'regia' %}active{% endif %}">
-        <svg class="ic"><use href="#i-gavel"/></svg>Regia</a>
-    {% endif %}
-    <a href="{% url 'app_altro' %}"   class="{% if active_tab == 'altro' %}active{% endif %}">
-        <svg class="ic"><use href="#i-menu"/></svg>Altro</a>
-    {% if manages_app_league %}
-    <a class="nav-console" href="{% url 'dashboard_league' app_league.id %}">
-        <svg class="ic"><use href="#i-table"/></svg>Console completa</a>
+    <a href="{% url 'app_home' %}"{% if active_tab == 'home' or active_tab == 'live' or request.resolver_match.url_name == 'app_formazione' %} class="active"{% endif %}>Partita</a>
+    <a href="{% url 'app_rosa' %}"{% if active_tab == 'rosa' and request.resolver_match.url_name != 'app_formazione' or active_tab == 'altro' or request.resolver_match.url_name == 'app_scambi' %} class="active"{% endif %}>Squadra</a>
+    <a href="{% url 'app_mercato' %}"{% if active_tab == 'mercato' and request.resolver_match.url_name != 'app_scambi' %} class="active"{% endif %}>Mercato</a>
+    <a href="{% url 'app_lega' %}"{% if active_tab == 'lega' %} class="active"{% endif %}>Lega</a>
+    {% else %}
+    <a href="{% url 'app_regia' %}"{% if active_tab == 'regia' %} class="active"{% endif %}>Regia</a>
+    <a href="{% url 'app_lega' %}"{% if active_tab == 'lega' %} class="active"{% endif %}>Lega</a>
+    <a href="{% url 'app_altro' %}"{% if active_tab == 'altro' %} class="active"{% endif %}>Altro</a>
     {% endif %}
 </nav>
 <script>

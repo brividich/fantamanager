@@ -129,6 +129,7 @@
         const $bp = document.getElementById("block-player");
         if ($bp) {
             const prevName = $bp.dataset.player || "";
+            fmKit(document.getElementById("lot-kit"), s.player ? s.player.kit : "");
             if (s.player) {
                 const base = (s.player.initial_price != null)
                     ? `Base d'asta ${Math.round(s.player.initial_price)} FM` : "";
@@ -549,7 +550,7 @@
         }
         tbody.innerHTML = items.map((it, idx) => {
             const rec = it.is_recovery
-                ? '<span class="role-badge" style="background:var(--fm-amber-500);color:#fff;margin-left:4px;font-size:10px" title="Giro di recupero">REC</span>'
+                ? '<span class="role-badge" style="background:var(--fm-amber-500);color:#fff;margin-left:4px;font-size:13px" title="Giro di recupero">REC</span>'
                 : '';
             const pid = Number(it.player_id);
             return `<tr data-player-id="${pid}">
@@ -557,7 +558,7 @@
                 <td style="width:30px">
                     <span class="role-badge role-${fmRole(it.role)}">${fmEsc(it.role)}</span>${rec}
                 </td>
-                <td style="font-weight:600">${fmEsc(it.name)}<div class="muted" style="font-size:11px">${fmEsc(it.team || "")}</div></td>
+                <td style="font-weight:600">${fmEsc(it.name)}<div class="muted" style="font-size:13px">${fmEsc(it.team || "")}</div></td>
                 <td style="text-align:right;font-weight:700;white-space:nowrap">
                     <span>${fmEsc(it.price)} FM</span>
                     <span class="q-actions">
@@ -781,12 +782,10 @@
         row.className = "act-row is-new";
         row.innerHTML =
             `<span class="act-t">${d.toLocaleTimeString("it-IT")}</span>` +
-            `<span class="team-crest is-initials sm"></span>` +
             `<span class="act-w"></span>` +
             `<span class="act-a">rilancia a</span>` +
             `<span class="act-amt">${fmEsc(money(bid.amount))} FM</span>`;
         row.querySelector(".act-w").textContent = bid.participant;
-        row.querySelector(".team-crest").textContent = (bid.participant || "").slice(0, 2).toUpperCase();
         list.prepend(row);
         while (list.children.length > 30) list.lastElementChild.remove();
         // Short highlight on the bid box — a new rilancio has to be felt.

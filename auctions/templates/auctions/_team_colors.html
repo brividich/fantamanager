@@ -1,0 +1,20 @@
+{% load fm_calcio %}{% comment %}
+I due colori della squadra: la testata dell'app, le schede e la rosa li usano
+(tag divisa). Lo stesso nel Profilo dell'app (app_altro.html) e nella Scheda
+della squadra (_teams_manage.html, console e app). ``tc_team`` la squadra.
+{% endcomment %}
+<form method="post" action="{% url 'team_colors' tc_team.id %}" class="tc" style="{% divisa tc_team %}">
+    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+    {% colori_squadra tc_team as kit %}
+    <div class="tc-now"><b>{{ tc_team.display_name }}</b><i></i></div>
+    <p class="fc-note">1. Scegli una coppia pronta: si salva subito.</p>
+    <div class="tc-ready">
+        {% colori_pronti tc_team as ready %}{% for c in ready %}<button type="submit" name="pair" value="{{ c.a }},{{ c.b }}" class="{% if c.on %}on{% endif %}" aria-label="Coppia {{ forloop.counter }}{% if c.on %}, in uso{% endif %}" style="--a:{{ c.a }};--b:{{ c.b }}"></button>{% endfor %}
+    </div>
+    <p class="fc-note">2. Oppure componi la tua e premi Salva.</p>
+    <div class="tc-own">
+        <label>Primo <input type="color" name="color_a" value="{{ kit.a }}"></label>
+        <label>Secondo <input type="color" name="color_b" value="{{ kit.b }}"></label>
+        <button type="submit" class="fm-btn fm-btn-secondary">Salva i colori</button>
+    </div>
+</form>
