@@ -659,6 +659,9 @@ body:not(.role-tv) .wrap .ct-team { padding: 0 16px; } body:not(.role-tv) .wrap 
 .ct-team .fg { background: var(--panel); }
 .fg-ft.ct-ft { justify-content: center; } .fg-ft.is-ask { background: var(--fm-note); color: var(--fm-on-note); }
 .ct-act { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); margin: 4px -4px -4px; border-top: 1px solid var(--line); }
+.ct-act.is-one { grid-template-columns: 1fr; } body:not(.role-tv) .wrap .ct-act.is-one button { border-left: 0; }
+.ct-pick { cursor: pointer; } .ct-pick input { position: absolute; right: 6px; top: 6px; width: 22px; height: 22px; min-height: 0; margin: 0; accent-color: var(--accent); }
+.ct-pick .ct-ft::before { content: "svincola"; } .ct-pick:has(:checked) .ct-ft::before { content: "rinnova"; } .ct-pick:not(:has(:checked)) .ct-ft { background: var(--fm-danger); color: var(--fm-on-accent); } .ct-pick:not(:has(:checked)) .fg-pic { opacity: .35; }
 .ct-act.is-two { grid-template-columns: 1fr 1fr; } .ct-act.is-two button { grid-column: 1 / -1; }
 body:not(.role-tv) .wrap .ct-act :is(select, input, button) { width: 100%; min-width: 0; height: 38px; min-height: 0; padding: 0 6px; border: 0; background-color: transparent; font: 600 14.5px/1 var(--sans); text-align: center; color: var(--fm-strong); }
 body:not(.role-tv) .wrap .ct-act button { border-left: 1px solid var(--line); cursor: pointer; }

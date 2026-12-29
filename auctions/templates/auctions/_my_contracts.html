@@ -1,0 +1,75 @@
+{% load fm_calcio %}{% comment %}
+I contratti della squadra che si allena: dichiarare i rinnovi, tirare i dadi.
+In app_contratti.html (Squadra → Contratti) e nella scheda «I Miei Rinnovi & Dadi»
+di app_mercato.html (dati: _contracts_ctx in views/app.py). ct_next = la pagina
+in cui tornare. Vuole _dice_roll.html nella pagina (e, per chi allena, _contract_clip.html).
+{% endcomment %}
+<ol class="pn-steps ct-my-steps">
+    <li class="{% if contract_step == "dichiara" %}now{% elif contract_step == "rinnovo" or renewals_window and not my_expiring %}done{% endif %}"><b>1. Dichiara i rinnovi</b>
+        <p>{% if not renewals_window %}A fine campionato, quando la lega apre i rinnovi.{% elif contract_step == "dichiara" %}{{ my_expiring|length }} contratt{{ my_expiring|length|pluralize:"o scaduto,i scaduti" }}: scegli chi tenere.{% else %}Fatto per questa stagione.{% endif %}</p></li>
+    <li class="{% if contract_step == "rinnovo" %}now{% elif renewals_window and not my_expiring %}done{% endif %}"><b>2. Dado rinnovo</b>
+        <p>{% if contract_step == "rinnovo" %}{{ my_expiring|length }} da tirare: verde resta, rosso se ne va.{% elif renewals_window and not my_expiring %}Niente da rinnovare.{% else %}Verde resta, rosso se ne va: uno per ogni giocatore dichiarato.{% endif %}</p></li>
+    <li class="{% if contract_step == "dadi" %}now{% elif not my_to_roll %}done{% endif %}"><b>3. Dado contratti</b>
+        <p>{% if my_to_roll %}{{ my_to_roll|length }} nuov{{ my_to_roll|length|pluralize:"o acquisto,i acquisti" }} senza durata: tira gli anni.{% else %}Tutti in rosa hanno la loro durata.{% endif %}</p></li>
+</ol>
+
+{% if my_expiring %}
+<section class="pn-sec">
+    <h2 class="fc-h">Contratti scaduti <small>{{ my_expiring|length }}</small></h2>
+    {% if not renewals_window %}
+    <p class="pn-note">I rinnovi non sono aperti: li apre chi gestisce la lega. Finché sono chiusi questi giocatori restano in rosa.</p>
+    <div class="fg-grid is-wide">
+        {% for p in my_expiring %}
+        <article class="fg"><span class="fg-ro">{{ p.role }}</span><span class="fg-pic">{% figura p %}</span><b class="fg-nm">{{ p.name }}</b><span class="fg-cl">{{ p.team }}, {{ p.cost|floatformat:0 }} FM</span><span class="fg-ft ct-ft is-ask">scaduto</span></article>
+        {% endfor %}
+    </div>
+    {% elif has_undecided_renewals %}
+    <p class="pn-note">Lascia la spunta a chi vuoi tenere: per ognuno tirerai il dado rinnovo. <b>Chi resta senza spunta è svincolato subito</b> e non si può più rinnovare. Si fa una volta sola.</p>
+    <form method="post" action="{% url 'app_renewals_declare' %}" onsubmit="var n = this.querySelectorAll('input[name=renew]:not(:checked)').length; return confirm(n ? 'Svincoli subito ' + n + (n === 1 ? ' giocatore' : ' giocatori') + ' e tieni gli altri per il dado rinnovo. Confermi?' : 'Vuoi rinnovarli tutti: per ognuno si tira il dado. Confermi?');">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ ct_next }}">
+        <div class="fg-grid is-wide">
+            {% for p in my_expiring %}
+            <label class="fg ct-pick"><span class="fg-ro">{{ p.role }}</span><input type="checkbox" name="renew" value="{{ p.id }}" checked aria-label="Rinnova {{ p.name }}"><span class="fg-pic">{% figura p %}</span><b class="fg-nm">{{ p.name }}</b><span class="fg-cl">{{ p.team }}, {{ p.cost|floatformat:0 }} FM</span><span class="fg-ft ct-ft"></span></label>
+            {% endfor %}
+        </div>
+        <button type="submit" class="fm-btn fm-btn-primary" style="margin-top:12px">Conferma i rinnovi</button>
+    </form>
+    {% else %}
+    <p class="pn-note">Dado rinnovo: tre facce verdi e tre rosse. <b>Verde</b>: resta e tira subito gli anni del nuovo contratto. <b>Rosso</b>: rescinde e torna svincolato; se qualcuno lo compra all'asta l'incasso è tuo, fino al massimo del suo ruolo.</p>
+    <div class="fg-grid is-wide">
+        {% for p in my_expiring %}
+        <article class="fg"><span class="fg-ro">{{ p.role }}</span><span class="fg-pic">{% figura p %}</span><b class="fg-nm">{{ p.name }}</b><span class="fg-cl">{{ p.team }}, {{ p.cost|floatformat:0 }} FM</span><span class="fg-ft ct-ft is-ask">da rinnovare</span>
+            <form class="ct-act is-one" method="post" action="{% url 'app_renewal_roll' p.id %}" data-dice="renewal" data-player="{{ p.name }}">{% csrf_token %}<input type="hidden" name="next" value="{{ ct_next }}"><button type="submit" class="go">Tira il rinnovo</button></form>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+{% endif %}
+
+{% if my_to_roll %}
+<section class="pn-sec">
+    <h2 class="fc-h">Nuovi acquisti da firmare <small>{{ my_to_roll|length }}</small>
+        {% if my_to_roll|length > 1 %}
+        <form method="post" action="{% url 'app_contract_roll_all' %}" data-dice="all" data-confirm="Tirare tutti i {{ my_to_roll|length }} dadi contratti?" style="margin:0 0 0 auto">{% csrf_token %}<input type="hidden" name="next" value="{{ ct_next }}"><button type="submit" class="fm-btn fm-btn-primary fm-btn-sm">Tira tutti</button></form>
+        {% endif %}</h2>
+    <div class="fg-grid is-wide">
+        {% for p in my_to_roll %}
+        <article class="fg"><span class="fg-ro">{{ p.role }}</span><span class="fg-pic">{% figura p %}</span><b class="fg-nm">{{ p.name }}</b><span class="fg-cl">{{ p.team }}, {{ p.cost|floatformat:0 }} FM</span><span class="fg-ft ct-ft is-ask">da tirare{% if p.min_years > 1 %} (min {{ p.min_years }}){% endif %}</span>
+            <form class="ct-act is-one" method="post" action="{% url 'app_contract_roll' p.id %}" data-dice="contract" data-player="{{ p.name }}">{% csrf_token %}<input type="hidden" name="next" value="{{ ct_next }}"><button type="submit" class="go">Tira</button></form>
+        </article>
+        {% endfor %}
+    </div>
+    {% if u21_choices %}
+    <details class="pn-more" style="margin-top:8px">
+        <summary>Scommessa Under 21 <small>una a stagione, al posto del dado</small></summary>
+        <p class="fc-note">Un giovane preso all'asta estiva può avere {{ contract_rules_info.u21_years }} anni di contratto senza tirare il dado. Si dichiara prima del tiro e non si torna indietro.</p>
+        <form class="pn-line" id="ct-u21" method="post" onsubmit="var s = this.querySelector('select'); this.action = s.value; return confirm('Scommessa Under 21 su ' + s.selectedOptions[0].dataset.name + ': niente dado, {{ contract_rules_info.u21_years }} anni. Confermi?');">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ ct_next }}">
+            <select aria-label="Giovane su cui scommettere">{% for p in u21_choices %}<option value="{% url 'app_contract_u21' p.id %}" data-name="{{ p.name }}">{{ p.name }}{% if p.footballer.age %}, {{ p.footballer.age }} anni{% else %} (età non nota){% endif %}</option>{% endfor %}</select>
+            <button type="submit" class="fm-btn fm-btn-secondary">Scommetti</button>
+        </form>
+    </details>
+    {% endif %}
+</section>
+{% endif %}

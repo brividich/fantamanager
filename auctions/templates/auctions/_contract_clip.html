@@ -1,0 +1,196 @@
+{% load fm_calcio %}{% comment %}
+Il filmato della firma attorno al dado dei contratti (_dice_roll.html): il
+presidente e il calciatore, con la maglia della squadra, aspettano il dado alle
+23:59 dell'ultimo giorno di mercato; poi si firma, o il contratto si strappa e
+il calciatore se ne va con la valigia.
+È un disegno animato (SVG e CSS), non un file video: pesa poco, va anche sul PC
+in sala senza internet e porta colori, nome e anni veri. Si include solo nelle
+pagine di chi allena (contract_clip in views/app.py): la console non lo carica.
+  FMClip.mount(table) → {act(nome, dati), skip()}; nomi: wait, green, sign, red.
+{% endcomment %}
+<style>
+    .fmd-table.is-film { height: auto; aspect-ratio: 360 / 220; overflow: hidden; background: #131b16; cursor: pointer; }
+    .is-film .fmd-dice { position: absolute; left: 50%; top: 64%; transform: translate(-50%, -50%) scale(.68); transition: opacity .25s ease; }
+    .is-film.is-finale .fmd-dice { opacity: 0; }
+    .fmc { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .fmc * { transform-box: fill-box; }
+    .fmc text { font-family: var(--display); font-weight: 700; }
+    .fmc-kit-a { fill: var(--kit-a); } .fmc-kit-b { fill: var(--kit-b); }
+    .fmc :is(.m-happy, .m-sad, .m-wait, .fmc-paper, .fmc-torn, .fmc-case, .fmc-tear, .fmc-bubble) { visibility: hidden; }
+    .fmc[data-mood="wait"] .m-wait, .fmc[data-mood="happy"] .m-happy, .fmc[data-mood="sad"] .m-sad,
+    .fmc[data-act="sign"] .fmc-paper, .fmc[data-act="red"] :is(.fmc-torn, .fmc-case, .fmc-tear), .fmc-bubble.on { visibility: visible; }
+    .fmc-clock { animation: fmc-blink 1s steps(1) infinite; }
+    .fmc .eye { transform-origin: center; animation: fmc-eye 2.6s linear infinite; }
+    /* Si aspetta: tutti e due guardano il dado, il calciatore suda. */
+    .fmc[data-act="wait"] .fmc-boss .bob { animation: fmc-bob .7s ease-in-out infinite; }
+    .fmc[data-act="wait"] .fmc-star .bob { animation: fmc-bob .5s ease-in-out .1s infinite; }
+    .fmc-sweat { opacity: 0; } .fmc[data-act="wait"] .fmc-sweat { animation: fmc-drop 1.1s ease-in infinite; }
+    .fmc[data-act="wait"] .fmc-sweat.b { animation-delay: .5s; }
+    .fmc[data-act="green"] .bob { animation: fmc-jump .42s ease-out 2; }
+    /* La firma: arriva il foglio, si firma, il timbro. */
+    .fmc[data-act="sign"] .fmc-paper { transform-origin: center; animation: fmc-paper .45s cubic-bezier(.2, 1.3, .4, 1) both; }
+    .fmc-ink { stroke-dasharray: 100; stroke-dashoffset: 0; } .fmc[data-act="sign"] .fmc-ink { animation: fmc-ink .7s ease-in-out .5s both; }
+    .fmc-stamp { transform-origin: center; } .fmc[data-act="sign"] .fmc-stamp { animation: fmc-stamp .28s ease-in 1.25s both; }
+    .fmc[data-act="sign"][data-years="long"] .fmc-star .bob { animation: fmc-jump .5s ease-out 1.5s infinite; }
+    .fmc[data-act="sign"][data-years="long"] .fmc-boss .bob { animation: fmc-jump .62s ease-out 1.6s infinite; }
+    .fmc[data-act="sign"][data-years="mid"] .bob { animation: fmc-nod .6s ease-in-out 1.5s 2; }
+    .fmc[data-act="sign"][data-years="short"] .fmc-star .bob { transform-origin: 50% 100%; animation: fmc-shrug .9s ease-in-out 1.5s 2; }
+    .fmc-confetti rect { opacity: 0; animation: fmc-fall 2.2s linear 1.5s infinite; }
+    /* Rescissione: il foglio si strappa, il calciatore se ne va con la valigia. */
+    .fmc-torn :is(.l, .r) { transform-origin: center; }
+    .fmc[data-act="red"] .fmc-torn .l { animation: fmc-tear-l .9s ease-in .35s both; }
+    .fmc[data-act="red"] .fmc-torn .r { animation: fmc-tear-r .9s ease-in .35s both; }
+    .fmc[data-act="red"] .fmc-star { animation: fmc-leave 1.9s ease-in 1.5s both; }
+    .fmc[data-act="red"] .fmc-star .bob { animation: fmc-bob .3s ease-in-out 1.5s 7; }
+    .fmc[data-act="red"] .fmc-tear { animation: fmc-drop 1s ease-in 1.3s infinite; }
+    .fmc[data-act="red"] .fmc-boss .bob { transform-origin: 50% 100%; animation: fmc-slump .6s ease-out 1.2s both; }
+    /* Saltato, o il dispositivo chiede meno movimento: si vede subito la fine. */
+    .fmc.is-end *, .fmc.is-end { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+    @keyframes fmc-blink { 50% { opacity: .35; } }
+    @keyframes fmc-eye { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+    @keyframes fmc-bob { 50% { transform: translateY(-4px); } }
+    @keyframes fmc-jump { 45% { transform: translateY(-16px); } 100% { transform: none; } }
+    @keyframes fmc-nod { 50% { transform: translateY(6px); } }
+    @keyframes fmc-shrug { 30%, 70% { transform: rotate(-6deg) translateY(-5px); } }
+    @keyframes fmc-slump { to { transform: translateY(12px) rotate(-7deg); } }
+    @keyframes fmc-drop { 0% { opacity: 0; transform: none; } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(34px); } }
+    @keyframes fmc-paper { from { opacity: 0; transform: translateY(70px) rotate(-14deg) scale(.6); } }
+    @keyframes fmc-ink { from { stroke-dashoffset: 100; } }
+    @keyframes fmc-stamp { from { opacity: 0; transform: scale(3); } }
+    @keyframes fmc-fall { 0% { opacity: 1; transform: translateY(-20px); } 100% { opacity: 1; transform: translateY(230px) rotate(540deg); } }
+    @keyframes fmc-tear-l { to { transform: translate(-34px, 62px) rotate(-78deg); } }
+    @keyframes fmc-tear-r { to { transform: translate(34px, 70px) rotate(84deg); } }
+    @keyframes fmc-leave { to { transform: translateX(150px); } }
+    .fmc-skip { position: absolute; right: 8px; bottom: 5px; font: 600 13px/1.2 var(--sans); color: #fff; }
+    @media (prefers-reduced-motion: reduce) {
+        .fmc *, .fmc { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+    }
+</style>
+<template id="fmc-tpl">
+<svg class="fmc" viewBox="0 0 360 220" aria-hidden="true" focusable="false" data-act="wait" data-mood="wait" style="{% divisa participant %}">
+    <defs>
+        <clipPath id="fmc-half-l"><path d="M-50-64H4L-6-40 6-14-6 12 5 36-3 64H-50z"/></clipPath>
+        <clipPath id="fmc-half-r"><path d="M50-64H4L-6-40 6-14-6 12 5 36-3 64H50z"/></clipPath>
+    </defs>
+    <!-- La sede: parete, sciarpa della squadra, coppa, orologio -->
+    <path fill="#cfdccf" d="M0 0h360v220H0z"/><path fill="#bccdbd" d="M0 128h360v40H0z"/>
+    <path class="fmc-kit-a" d="M14 14h52v14H14z"/><path class="fmc-kit-b" d="M24 14h8v14h-8zM48 14h8v14h-8z"/><path stroke="#7d8f80" stroke-width="2" d="M16 28v6m6-6v6m6-6v6m6-6v6m6-6v6m6-6v6m6-6v6m6-6v6m6-6v6"/>
+    <path fill="#8a5a34" d="M296 44h52v5h-52z"/><path fill="#e3b030" d="M312 18h20v8q0 9-7 11v4h5v3h-16v-3h5v-4q-7-2-7-11z"/><path fill="none" stroke="#e3b030" stroke-width="3" d="M312 21h-6q0 9 8 10m18-10h6q0 9-8 10"/>
+    <path fill="#17201b" d="M148 8h64v28h-64z"/><text class="fmc-clock" x="180" y="30" text-anchor="middle" font-size="23" fill="#ffd84a">23:59</text>
+    <g class="fmc-confetti"></g>
+    <!-- Il presidente -->
+    <g class="fmc-boss"><g transform="translate(74 0)"><g class="bob">
+        <path fill="#26343f" d="M-42 190v-58q0-26 26-29h32q26 3 26 29v58z"/><path fill="#fff" d="M-11 102 0 126l11-24z"/>
+        <path class="fmc-kit-a" stroke="#fff" stroke-width="1" d="M-4 105h8l4 28-8 9-8-9z"/>
+        <circle cx="-25" cy="77" r="6" fill="#e9b78d"/><circle cx="25" cy="77" r="6" fill="#e9b78d"/><circle cy="75" r="26" fill="#f2c69e"/>
+        <path fill="#dfe3e0" d="M-26 78q-5-20 7-27-3 12-4 27zM26 78q5-20-7-27 3 12 4 27z"/>
+        <g class="eye" fill="#17201b"><circle cx="-7" cy="73" r="2.8"/><circle cx="11" cy="73" r="2.8"/></g>
+        <path fill="none" stroke="#17201b" stroke-width="2" d="M-16 73a8 8 0 1 0 16 0 8 8 0 1 0-16 0m18 0a8 8 0 1 0 16 0 8 8 0 1 0-16 0"/>
+        <path fill="#dfe3e0" d="M1 82q6-3 12 5-7 3-12 0-5 3-12 0 6-8 12-5z"/>
+        <path class="m-happy" fill="#7a2a22" d="M-7 89q8 9 16 0z"/><path class="m-sad" fill="none" stroke="#7a2a22" stroke-width="2.5" d="M-5 94q6-6 12 0"/><path class="m-wait" stroke="#7a2a22" stroke-width="2.5" d="M-4 92h10"/>
+        <circle class="fmc-tear" cx="12" cy="83" r="3.4" fill="#4aa3e0"/>
+    </g></g></g>
+    <!-- Il calciatore -->
+    <g class="fmc-star"><g transform="translate(286 0)"><g class="bob">
+        <path class="fmc-kit-a" stroke="#17201b" stroke-opacity=".35" d="M-40 190v-60q0-24 24-28h32q24 4 24 28v60z"/>
+        <path class="fmc-kit-b" d="M-24 105h10v85h-10zM-5 103H5v87H-5zM14 105h10v85H14z"/><path fill="#cf9063" d="M-9 96h18v8q-9 8-18 0z"/>
+        <circle cx="-23" cy="76" r="5" fill="#cf9063"/><circle cx="23" cy="76" r="5" fill="#cf9063"/><circle cy="74" r="24" fill="#dba176"/>
+        <path fill="#2c1d14" d="M-25 72q-3-26 20-28 6-7 16-2 15 6 14 30-7-12-20-13-19 1-30 13z"/>
+        <g class="eye" fill="#17201b"><circle cx="-11" cy="75" r="2.8"/><circle cx="6" cy="75" r="2.8"/></g>
+        <path class="m-happy" fill="#fff" stroke="#7a2a22" stroke-width="2" d="M-12 83q9 11 18 0z"/><path class="m-sad" fill="none" stroke="#7a2a22" stroke-width="2.5" d="M-9 89q6-6 12 0"/><path class="m-wait" fill="none" stroke="#7a2a22" stroke-width="2.5" d="M-9 87q3-3 6 0t6 0"/>
+        <circle class="fmc-sweat" cx="-20" cy="60" r="3.2" fill="#4aa3e0"/><circle class="fmc-sweat b" cx="20" cy="56" r="3.2" fill="#4aa3e0"/>
+        <g class="fmc-case"><path fill="none" stroke="#3d2616" stroke-width="4" d="M26 121v-8h18v8"/><path fill="#a5672f" stroke="#3d2616" stroke-width="2" d="M10 121h50v36H10z"/><path fill="#ffd84a" d="M20 121h6v36h-6zM44 121h6v36h-6z"/></g>
+    </g></g></g>
+    <!-- La scrivania -->
+    <path fill="#8a5a34" d="M0 168h360v52H0z"/><path fill="#a26c41" d="M0 168h360v7H0z"/>
+    <!-- Il contratto firmato -->
+    <g transform="translate(180 108)"><g class="fmc-paper">
+        <path fill="#fffdf3" stroke="#17201b" stroke-width="2" d="M-46-62h92v124h-92z"/><path stroke="#b9bdb2" stroke-width="3" d="M-34-50h68m-68 9h50"/>
+        <text class="fmc-years" y="8" text-anchor="middle" font-size="52" fill="#17201b">3</text><text class="fmc-unit" y="26" text-anchor="middle" font-size="19" fill="#17201b">anni</text>
+        <path stroke="#b9bdb2" stroke-width="1.5" d="M-34 52h68"/><path class="fmc-ink" pathLength="100" fill="none" stroke="#1c4fb0" stroke-width="2.4" stroke-linecap="round" d="M-30 48c4-14 10-14 8-4s4 6 7-2 5-6 5 2 6 2 9-4 5 0 6 4 8-2 11-5 6 4 14 3"/>
+        <g transform="translate(20 -38) rotate(-14)"><g class="fmc-stamp"><path fill="#fffdf3" stroke="#c8202e" stroke-width="2.5" d="M-34-11h68v22h-68z"/><text y="6" text-anchor="middle" font-size="17" fill="#c8202e">FIRMATO</text></g></g>
+    </g></g>
+    <!-- Il contratto strappato -->
+    <g class="fmc-torn" transform="translate(180 104)">
+        <g class="l"><g clip-path="url(#fmc-half-l)"><path fill="#fffdf3" stroke="#17201b" stroke-width="2" d="M-46-62h92v124h-92z"/><path stroke="#b9bdb2" stroke-width="3" d="M-34-46h68m-68 10h50m-50 10h60m-60 10h44m-44 10h68m-68 10h52m-52 10h60"/></g></g>
+        <g class="r"><g clip-path="url(#fmc-half-r)"><path fill="#fffdf3" stroke="#17201b" stroke-width="2" d="M-46-62h92v124h-92z"/><path stroke="#b9bdb2" stroke-width="3" d="M-34-46h68m-68 10h50m-50 10h60m-60 10h44m-44 10h68m-68 10h52m-52 10h60"/></g></g>
+    </g>
+    <g class="fmc-bubble"><path fill="#fff" stroke="#17201b" stroke-width="2" d=""/><text text-anchor="middle" y="59" font-size="18" fill="#17201b"></text></g>
+</svg>
+</template>
+<script>
+window.FMClip = (function () {
+    "use strict";
+    var LINES = {
+        wait: ["boss", "Speriamo bene…", "Il fax è acceso?", "Un minuto ancora!"],
+        green: ["star", "Resto!", "Presidente, ci sto!"],
+        long: ["star", "Casa mia!", "Ancora insieme!", "Dove firmo?"],
+        mid: ["star", "Affare fatto!", "Ci sto!"],
+        short: ["star", "Solo un anno?", "E poi si vede…"],
+        block: ["star", "Come il collega!"],
+        red: ["star", "Addio, presidente!", "Vado al mare!", "Firmo altrove!"]
+    };
+
+    function mount(table) {
+        var svg = document.importNode(document.getElementById("fmc-tpl").content.querySelector("svg"), true);
+        var $ = function (q) { return svg.querySelector(q); };
+        var hint = document.createElement("span");
+        hint.className = "fmc-skip";
+        hint.textContent = "Tocca per saltare";
+        table.classList.add("is-film");
+        table.insertBefore(svg, table.firstChild);
+        table.appendChild(hint);
+
+        function say(key) {
+            var line = LINES[key], text = line[1 + Math.floor(Math.random() * (line.length - 1))];
+            var w = text.length * 6.9 + 20, tail = line[0] === "boss" ? 74 : 286;
+            var x = Math.max(4, Math.min(356 - w, tail - w / 2));
+            // Sopra le teste, con la punta verso chi parla.
+            $(".fmc-bubble path").setAttribute("d", "M" + x + " 12h" + w + "v26H" + (tail + 7) + "l-7 8-7-8H" + x + "z");
+            $(".fmc-bubble text").setAttribute("x", x + w / 2);
+            $(".fmc-bubble text").setAttribute("y", 31);
+            $(".fmc-bubble text").textContent = text;
+            $(".fmc-bubble").classList.add("on");
+        }
+        function confetti() {
+            var box = $(".fmc-confetti"), colors = ["var(--kit-a)", "var(--kit-b)", "#ffd84a", "#c8202e"];
+            for (var i = 0; i < 34; i++) {
+                var r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                r.setAttribute("x", Math.random() * 356);
+                r.setAttribute("y", -8);
+                r.setAttribute("width", 6);
+                r.setAttribute("height", 9);
+                r.style.fill = colors[i % colors.length];
+                r.style.animationDelay = (1.4 + Math.random() * 1.8) + "s";
+                box.appendChild(r);
+            }
+        }
+        say("wait");
+        return {
+            // Ritorna quanto dura la scena, in millisecondi.
+            act: function (name, res) {
+                svg.setAttribute("data-act", name);
+                table.classList.toggle("is-finale", name === "sign" || name === "red");
+                if (name === "red") {
+                    svg.setAttribute("data-mood", "sad");
+                    say("red");
+                    return 3300;
+                }
+                svg.setAttribute("data-mood", "happy");
+                if (name === "green") { say("green"); return 900; }
+                var kind = res.years >= 3 ? "long" : (res.years === 1 ? "short" : "mid");
+                svg.setAttribute("data-years", kind);
+                $(".fmc-years").textContent = res.years;
+                $(".fmc-unit").textContent = res.years === 1 ? "anno" : "anni";
+                if (kind === "short") svg.setAttribute("data-mood", "wait");
+                if (kind === "long") confetti();
+                say(res.block ? "block" : kind);
+                return kind === "long" ? 3400 : 2700;
+            },
+            skip: function () { svg.classList.add("is-end"); hint.remove(); },
+            done: function () { hint.remove(); }
+        };
+    }
+    return {mount: mount};
+})();
+</script>

@@ -323,9 +323,9 @@
         {% if is_renewals %}
         I rinnovi dei contratti scaduti, in due fasi.
         <ol>
-            <li>In <b>I Miei Rinnovi &amp; Dadi</b> spunta i giocatori da rinnovare e tocca <b>Conferma Dichiarazione Rinnovi</b>: quelli non spuntati vengono svincolati subito.</li>
-            <li>Per ogni giocatore dichiarato tocca <b>Tira Dado Rinnovo</b>: verde rinnova, rossa svincola.</li>
-            <li>Per i nuovi acquisti senza durata tocca <b>Tira Dado</b> per assegnare gli anni di contratto.</li>
+            <li>In <b>I Miei Rinnovi &amp; Dadi</b> spunta i giocatori da rinnovare e tocca <b>Conferma i rinnovi</b>: quelli non spuntati vengono svincolati subito.</li>
+            <li>Per ogni giocatore dichiarato tocca <b>Tira il rinnovo</b>: verde rinnova, rosso svincola.</li>
+            <li>Per i nuovi acquisti senza durata tocca <b>Tira</b> (o <b>Tira tutti</b>) per assegnare gli anni di contratto. Gli stessi dadi sono sempre in Squadra → <b>Contratti</b>.</li>
             <li><b>Quadro Lega (Rinnovi)</b> mostra i contratti scaduti di tutte le squadre.</li>
         </ol>
         {% elif market_session.status == "resolved" and is_buste or market_session.status == "resolved" and is_waiver_wire %}
@@ -1119,7 +1119,7 @@
                 <input type="hidden" name="session_id" value="{{ market_session.id }}">
                 {% if contracts_on %}
                 <button type="submit" name="roll" value="1" class="btn-submit" style="flex:1;padding:10px 12px" onclick="return confirm('Escono i giocatori scelti e si tirano subito i dadi del contratto dei nuovi arrivati. Confermi?')">Conferma e tira i dadi</button>
-                <button type="submit" name="roll" value="0" class="btn-cancel" style="flex:1;padding:10px 12px" onclick="return confirm('Escono i giocatori scelti; i dadi del contratto li tiri dopo dalla Rosa. Confermi?')">Conferma, dadi dopo</button>
+                <button type="submit" name="roll" value="0" class="btn-cancel" style="flex:1;padding:10px 12px" onclick="return confirm('Escono i giocatori scelti; i dadi del contratto li tiri dopo in Squadra → Contratti. Confermi?')">Conferma, dadi dopo</button>
                 {% else %}
                 <button type="submit" name="roll" value="0" class="btn-submit" style="flex:1;padding:10px 12px" onclick="return confirm('I giocatori scelti escono dalla rosa e tornano svincolati. Confermi?')">Conferma</button>
                 {% endif %}
@@ -1216,124 +1216,7 @@
          TAB: I MIEI RINNOVI & DADI (comma 4)
          ===================================================================== -->
     <div data-asec="rinnovi">
-        <!-- 1. Contratti Scaduti da Rinnovare -->
-        <div class="a-card" style="padding:16px;margin-bottom:14px">
-            <div class="a-label" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-                <span><svg class="ic"><use href="#i-refresh"/></svg> Contratti Scaduti (0 Anni)</span>
-                <span class="status-pill" style="color:var(--fm-yellow-500)">{{ my_expiring|length }} in scadenza</span>
-            </div>
-
-            {% if not my_expiring %}
-            <div class="soon" style="border:none;background:none;padding:20px 10px">
-                <svg class="ic"><use href="#i-shield"/></svg>
-                <b>Nessun contratto scaduto</b>
-                <span>Non hai calciatori con contratto a 0 anni da rinnovare in questa stagione.</span>
-            </div>
-            {% elif has_undecided_renewals %}
-            <!-- FASE 1: DICHIARAZIONE RINNOVI -->
-            <div style="background:rgba(234,179,8,.06);border:1px solid rgba(234,179,8,.3);border-radius:12px;padding:14px;margin-bottom:16px">
-                <div style="font-weight:800;font-size:14px;color:var(--fm-yellow-500);margin-bottom:4px">Fase 1: Dichiarazione Rinnovi (Comma 4.1)</div>
-                <div style="font-size:13px;color:var(--ink);line-height:1.4">
-                    Spunta i calciatori che intendi sottoporre al tiro del dado rinnovo.
-                    <br><b style="color:var(--fm-red-500)">I calciatori non spuntati verranno svincolati immediatamente</b> a costo zero e non potrai più rinnovarli.
-                </div>
-            </div>
-
-            <form method="post" action="{% url 'app_renewals_declare' %}">
-                {% csrf_token %}
-                <input type="hidden" name="next" value="mercato">
-                <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
-                    {% for p in my_expiring %}
-                    <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);cursor:pointer">
-                        <div style="display:flex;align-items:center;gap:10px">
-                            <input type="checkbox" name="renew" value="{{ p.id }}" checked style="width:18px;height:18px;accent-color:var(--accent);cursor:pointer">
-                            <span class="role-badge role-{{ p.role }}">{{ p.role }}</span>
-                            <div>
-                                <b style="font-size:14px;color:var(--ink)">{{ p.name }}</b>
-                                <div style="font-size:13px;color:var(--muted)">{{ p.team }} · Costo originario {{ p.cost|floatformat:0 }} FM</div>
-                            </div>
-                        </div>
-                        <span class="pl-ct exp">Scaduto</span>
-                    </label>
-                    {% endfor %}
-                </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-                    <div style="font-size:13px;color:var(--muted)">La dichiarazione si effettua una sola volta prima del tiro dei dadi.</div>
-                    <button type="submit" class="mc-btn-primary" style="padding:10px 20px" onclick="return confirm('Confermare la dichiarazione dei rinnovi? I calciatori non selezionati verranno svincolati subito.');">
-                        Conferma Dichiarazione Rinnovi &rarr;
-                    </button>
-                </div>
-            </form>
-
-            {% else %}
-            <!-- FASE 2: TIRO DADO RINNOVO -->
-            <div style="background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.3);border-radius:12px;padding:14px;margin-bottom:16px">
-                <div style="font-weight:800;font-size:14px;color:var(--fm-green-500);margin-bottom:4px">Fase 2: Lancio Dado Rinnovo (3 Verdi / 3 Rosse)</div>
-                <div style="font-size:13px;color:var(--ink);line-height:1.4">
-                    Hai confermato i rinnovi. Per ciascun calciatore dichiarato, tira il dado:
-                    <br><b>VERDE</b>: Rinnovo riuscito! Riceve subito un nuovo contratto (1-3 anni).
-                    <br><b>ROSSA</b>: Rescissione! Il giocatore viene svincolato. All'asta successiva la tua squadra incassa i proventi fino al tetto per ruolo.
-                </div>
-            </div>
-
-            <div style="display:flex;flex-direction:column;gap:10px">
-                {% for p in my_expiring %}
-                <div class="renew-card-row" id="renew-card-{{ p.id }}" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);gap:10px">
-                    <div style="display:flex;align-items:center;gap:10px">
-                        <span class="role-badge role-{{ p.role }}">{{ p.role }}</span>
-                        <div>
-                            <b style="font-size:14px;color:var(--ink)">{{ p.name }}</b>
-                            <div style="font-size:13px;color:var(--muted)">{{ p.team }} · {{ p.cost|floatformat:0 }} FM</div>
-                        </div>
-                    </div>
-                    <div>
-                        <button type="button" class="fm-btn fm-btn-primary fm-btn-sm" onclick="rollRenewal({{ p.id }}, '{{ p.name|escapejs }}')" style="font-size:13px;padding:6px 12px;font-weight:800">
-                            Tira Dado Rinnovo
-                        </button>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-            {% endif %}
-        </div>
-
-        <!-- 2. Nuovi Acquisti: Assegna Durata Contrattuale (Dado Contratti) -->
-        <div class="a-card" style="padding:16px;margin-bottom:14px">
-            <div class="a-label" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-                <span><svg class="ic"><use href="#i-doc"/></svg> Nuovi Acquisti — Durata Contratto da Assegnare</span>
-                <span class="status-pill" style="color:var(--accent)">{{ my_to_roll|length }} da tirare</span>
-            </div>
-
-            {% if not my_to_roll %}
-            <div style="font-size:13px;color:var(--muted);padding:10px 0;text-align:center">
-                Tutti i calciatori in rosa hanno già una durata contrattuale assegnata.
-            </div>
-            {% else %}
-            <div style="display:flex;flex-direction:column;gap:10px">
-                {% for p in my_to_roll %}
-                <div class="renew-card-row" id="contract-card-{{ p.id }}" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);gap:10px">
-                    <div style="display:flex;align-items:center;gap:10px">
-                        <span class="role-badge role-{{ p.role }}">{{ p.role }}</span>
-                        <div>
-                            <b style="font-size:14px;color:var(--ink)">{{ p.name }}</b>
-                            <div style="font-size:13px;color:var(--muted)">
-                                {{ p.team }} · Pagato {{ p.cost|floatformat:0 }} FM
-                                {% if p.min_years > 1 %}
-                                · <span style="color:var(--fm-yellow-500);font-weight:700">Clausola 4.03: min. {{ p.min_years }} anni</span>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                    <div style="display:flex;gap:6px">
-                        <button type="button" class="fm-btn fm-btn-primary fm-btn-sm" onclick="rollContract({{ p.id }}, '{{ p.name|escapejs }}')" style="font-size:13px;padding:6px 12px;font-weight:800">
-                            Tira Dado
-                        </button>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-            {% endif %}
-        </div>
+        {% include "auctions/_my_contracts.html" with ct_next="mercato" %}
     </div>
 
     <!-- =====================================================================
@@ -1810,7 +1693,12 @@
 </div>
 {% endif %}
 
+{% if contract_clip %}{% include "auctions/_contract_clip.html" %}{% endif %}
 {% include "auctions/_dice_roll.html" %}
+{% if dice_replay %}
+{{ dice_replay|json_script:"fm-dice-replay" }}
+<script>FMDice.playAll({title: "Dado contratti", request: () => Promise.resolve({ok: true, rolls: JSON.parse(document.getElementById("fm-dice-replay").textContent)})});</script>
+{% endif %}
 <!-- =========================================================================
      JAVASCRIPT: CLIENT INTERACTION & STATE
      ========================================================================= -->
@@ -2197,34 +2085,6 @@
             if(window.showToast) window.showToast("Errore di connessione", "error");
             else alert("Errore di connessione");
         }
-    }
-
-    /* ---- Contract & Renewal Functions ---- */
-    // Il dado gira mentre il server tira, poi si ferma sulla faccia uscita.
-    function postDice(url) {
-        const data = new FormData();
-        data.append("next", "mercato");
-        return fetch(url, {
-            method: "POST", body: data, headers: { "X-CSRFToken": CSRF_TOKEN, "X-Requested-With": "XMLHttpRequest" }
-        }).then(r => r.json());
-    }
-
-    async function rollRenewal(playerId, playerName) {
-        if (!confirm(`Tirare il dado rinnovo (3 verdi / 3 rosse) per ${playerName}?`)) return;
-        const res = await FMDice.play({
-            kind: "renewal", title: "Dado rinnovo", subtitle: playerName,
-            request: () => postDice(`/app/rosa/rinnovi/${playerId}/dado/`),
-        });
-        if (res && res.ok) location.reload();
-    }
-
-    async function rollContract(playerId, playerName) {
-        if (!confirm(`Tirare il dado contratti per ${playerName}?`)) return;
-        const res = await FMDice.play({
-            kind: "contract", title: "Dado contratti", subtitle: playerName,
-            request: () => postDice(`/app/rosa/contratto/${playerId}/dado/`),
-        });
-        if (res && res.ok) location.reload();
     }
 
     // Auto-select tab if ?tab= is specified in URL

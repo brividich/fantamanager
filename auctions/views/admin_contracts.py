@@ -44,6 +44,7 @@ def admin_contracts(request):
     events = []
     uefa_saved_at = uefa_ranking_date() if league is not None else None
     priced = []
+    renewals_window = services.is_renewals_window_open(league)
     if league is not None:
         players = sorted(
             Player.objects.filter(owner__league=league).select_related("owner"),
@@ -61,6 +62,9 @@ def admin_contracts(request):
                 "pending": sum(1 for p in roster if p.contract_years is None),
                 "expired": sum(1 for p in roster if p.contract_years == 0),
                 "last_year": sum(1 for p in roster if p.contract_years == 1),
+                # Rinnovi aperti: chi la squadra non ha ancora dichiarato.
+                "undeclared": [p for p in roster if p.contract_years == 0 and p.renewal_declared is None
+                               and not p.abroad_list] if renewals_window else [],
             })
         events = list(ContractEvent.objects.filter(league=league)[:40])
         from ..models import UefaClubRank
@@ -109,6 +113,8 @@ def admin_contracts(request):
         "priced": priced,
         "priced_total": sum(p.preview for p in priced),
         "contract_faces": sorted(set(services.contract_faces(league))) if league else [1, 2, 3],
+        "contract_max": (max(services.contract_faces(league)) + 1) if league else 4,
+        "renewals_window": renewals_window,
         "crules": crules,
         "console_section": "Contratti",
         "console_active": "contracts",
@@ -123,6 +129,9 @@ def admin_contracts_action(request):
         return HttpResponseForbidden(_FORBIDDEN)
     action = request.POST.get("action")
     player_id = request.POST.get("player_id")
+    team_id = request.POST.get("team_id")
+    if team_id and not (team_id.isdigit() and Participant.objects.filter(pk=team_id, league=league).exists()):
+        return HttpResponseForbidden(_FORBIDDEN)
     if player_id and not Player.objects.filter(pk=player_id, owner__league=league).exists():
         return HttpResponseForbidden(_FORBIDDEN)
 
@@ -249,6 +258,22 @@ def admin_contracts_action(request):
               f"({res.get('years')} anni)" if res.get("block") else
               f"🎲 {res.get('player_name')}: dado {res.get('face')} → {res.get('years')} anni"
               + (" (inserito a mano)" if manual else ""))
+    elif action == "roll_all":
+        # Una squadra, o tutta la lega (senza ``team_id``): niente dado animato.
+        lines, res = [], {"ok": True}
+        for team in Participant.objects.filter(league=league, **({"pk": team_id} if team_id else {})).order_by("display_name"):
+            one = services.roll_all_contracts(team.id, by_admin=True)
+            if one["ok"]:
+                lines.append(f"{team.display_name}: {one['message']}")
+        if not lines:
+            res = {"ok": False, "message": "Nessun dado contratti da tirare: tutti i giocatori hanno già una durata."}
+        ok = "🎲 Dadi tirati. " + " · ".join(lines) + "."
+    elif action == "declare":
+        if not team_id:
+            return HttpResponseForbidden(_FORBIDDEN)
+        res = services.declare_renewals(int(team_id), request.POST.getlist("renew"), by_admin=True)
+        ok = (f"Rinnovi dichiarati: {res.get('renewing')} da rinnovare"
+              + (f", svincolati {', '.join(res['released'])}" if res.get("released") else "") + ".")
     elif action == "renew":
         outcome = request.POST.get("manual_outcome") or ""
         manual_green = {"green": True, "red": False}.get(outcome)

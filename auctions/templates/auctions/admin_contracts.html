@@ -40,10 +40,10 @@
                 controlla le <b>Facce Dado Contratti</b> e le soglie per ruolo, poi premi <b>Salva impostazioni</b>.</li>
             {% else %}
                         <li>Apri una squadra in <b>Le squadre</b>: per ogni giocatore <b>da tirare</b> premi <b>Tira</b>.
-                Lascia per il dado virtuale, oppure scegli il numero se avete tirato un dado vero.</li>
+                Lascia per il dado virtuale, oppure scegli il numero se avete tirato un dado vero. <b>Tira tutti</b> usa il dado virtuale per chi manca (la lega, o una squadra sola aprendola).</li>
             <li>Per correggere un contratto scrivi gli anni accanto al giocatore e premi <b>Imposta</b>.</li>
             {% if current_league.renewals_open %}
-            <li>I rinnovi sono aperti: ogni squadra dichiara dall'app quali giocatori scaduti vuole tenere.
+            <li>I rinnovi sono aperti: ogni squadra dichiara dall'app quali giocatori scaduti vuole tenere (se non può, <b>Dichiara per la squadra</b>).
                 Per ognuno di quelli premi <b>Rinnovo</b>: dado verde o rosso e, se esce verde, il dado contratti.</li>
             <li>Quando hai finito premi <b>Chiudi rinnovi</b>.</li>
             {% else %}
@@ -76,6 +76,12 @@
 <section class="pn-sec" id="ct-squadre">
     <h2 class="fc-h">Le squadre
         <span class="pn-acts fm-onerow">
+            {% if pending_total %}
+            <form method="post" action="{% url 'admin_contracts_action' %}" onsubmit="return confirm('Tirare il dado virtuale per tutti i {{ pending_total }} giocatori da tirare della lega?');">
+                {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="roll_all">
+                <button type="submit" class="fm-btn fm-btn-primary fm-btn-sm">Tira tutti ({{ pending_total }})</button>
+            </form>
+            {% endif %}
             <button type="button" class="fm-btn fm-btn-secondary fm-btn-sm" data-teams="open">Espandi tutte</button>
             <button type="button" class="fm-btn fm-btn-secondary fm-btn-sm" data-teams="close">Comprimi tutte</button>
         </span></h2>
@@ -91,6 +97,20 @@
                 <span class="hide-s">{{ t.players|length }} giocator{{ t.players|length|pluralize:"e,i" }}</span>
             </span>
         </summary>
+        {% if t.undeclared %}
+        <form class="pn-note" method="post" action="{% url 'admin_contracts_action' %}" onsubmit="return confirm('Dichiari i rinnovi al posto di {{ t.team.display_name|escapejs }}: chi è senza spunta è svincolato subito. Confermi?');">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="declare"><input type="hidden" name="team_id" value="{{ t.team.id }}">
+            <b>Rinnovi non ancora dichiarati.</b> Lo fa la squadra dall'app, oppure tu qui: chi è senza spunta è svincolato subito.
+            {% for p in t.undeclared %}<label class="pn-check"><input type="checkbox" name="renew" value="{{ p.id }}" checked><span>{{ p.name }} ({{ p.role }})</span></label>{% endfor %}
+            <button type="submit" class="fm-btn fm-btn-secondary fm-btn-sm">Dichiara per la squadra</button>
+        </form>
+        {% endif %}
+        {% if t.pending > 1 %}
+        <form method="post" action="{% url 'admin_contracts_action' %}" style="margin:0 0 8px" onsubmit="return confirm('Tirare il dado virtuale per i {{ t.pending }} giocatori da tirare di {{ t.team.display_name|escapejs }}?');">
+            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="roll_all"><input type="hidden" name="team_id" value="{{ t.team.id }}">
+            <button type="submit" class="fm-btn fm-btn-secondary fm-btn-sm">Tira i {{ t.pending }} dadi della squadra</button>
+        </form>
+        {% endif %}
         {% if t.players %}
         <div class="fg-grid is-wide">
             {% for p in t.players %}
@@ -109,7 +129,7 @@
                     </select>
                     <button type="submit" class="go">Tira</button>
                 </form>
-                {% elif p.contract_years == 0 and p.renewal_declared and current_league.renewals_open %}
+                {% elif p.contract_years == 0 and p.renewal_declared and renewals_window %}
                 <form class="ct-act is-two" method="post" action="{% url 'admin_contracts_action' %}" data-dice="renewal" data-player="{{ p.name }}">
                     {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="renew"><input type="hidden" name="player_id" value="{{ p.id }}">
                     <select name="manual_outcome" aria-label="Dado rinnovo per {{ p.name }}" title="Dado rinnovo"><option value="">Dado</option><option value="green">Verde</option><option value="red">Rosso</option></select>
@@ -119,7 +139,7 @@
                 {% else %}
                 <form class="ct-act" method="post" action="{% url 'admin_contracts_action' %}">
                     {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="league_id" value="{{ current_league.id }}"><input type="hidden" name="action" value="set"><input type="hidden" name="player_id" value="{{ p.id }}">
-                    <input type="number" name="years" min="0" max="4" value="{{ p.contract_years|default_if_none:'' }}" aria-label="Anni di contratto di {{ p.name }}">
+                    <input type="number" name="years" min="0" max="{{ contract_max }}" value="{{ p.contract_years|default_if_none:'' }}" aria-label="Anni di contratto di {{ p.name }}">
                     <button type="submit">Imposta</button>
                 </form>
                 {% endif %}
@@ -158,29 +178,6 @@
             teams.forEach(function (d) { d.open = open; });
         });
     });
-
-    // Tira / Rinnovo: il dado animato (anche col risultato di un dado vero
-    // scelto nel menu), poi la pagina si ricarica con l'esito.
-    document.querySelectorAll("form[data-dice]").forEach(function (form) {
-        form.addEventListener("submit", function (e) {
-            if (!window.FMDice || !window.fetch) return;
-            e.preventDefault();
-            var renewal = form.getAttribute("data-dice") === "renewal";
-            window.FMDice.play({
-                kind: renewal ? "renewal" : "contract",
-                title: renewal ? "Dado rinnovo" : "Dado contratti",
-                subtitle: form.getAttribute("data-player"),
-                request: function () {
-                    // getAttribute: form.action è il campo nascosto che si chiama "action".
-                    return fetch(form.getAttribute("action"), {
-                        method: "POST", body: new FormData(form), credentials: "same-origin",
-                        headers: {"X-Requested-With": "XMLHttpRequest"}
-                    }).then(function (r) { return r.json(); });
-                }
-            }).then(function () { location.reload(); });
-        });
-    });
-
 })();
 </script>
 

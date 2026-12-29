@@ -100,7 +100,7 @@ def start_new_season(league_id, final_order=None):
         for name, amount in res.get("listed_lost", []):
             _step(report, f"{name} lascia la lista ceduti a fine contratto: +{amount} FM alla squadra.")
         if res["expired"]:
-            _step(report, "Rinnovi aperti: le squadre dichiarano e tirano il dado rinnovo dalla Rosa. "
+            _step(report, "Rinnovi aperti: le squadre dichiarano e tirano il dado rinnovo dall'app (Squadra → Contratti). "
                           "Poi premi «Chiudi rinnovi» per aprire la fase estiva.")
             return report
         contracts.close_renewals(league.id)

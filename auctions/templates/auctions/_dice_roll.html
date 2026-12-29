@@ -1,45 +1,45 @@
 {% comment %}Dado animato per i contratti (regolamento 4): dado contratti e dado rinnovo.
    L'esito lo decide sempre il server; il dado gira mentre aspetta la risposta
-   e si ferma sulla faccia uscita. Uso:
+   e si ferma sulla faccia uscita. Ogni form con data-dice ("contract", "renewal"
+   o "all") e data-player passa da qui, poi la pagina si ricarica. A mano:
      FMDice.play({kind: "contract" | "renewal", title, subtitle, request: () => Promise<json>})
-   ritorna una Promise con la risposta, risolta quando la finestra si chiude.{% endcomment %}
+     FMDice.playAll({title, request: () => Promise<{ok, rolls: [esiti di roll_contract]}>})
+   ritornano una Promise con la risposta, risolta quando la finestra si chiude.
+   Se la pagina include anche _contract_clip.html (l'app di chi allena, mai la
+   console) attorno al dado c'è il filmato.{% endcomment %}
 <style>
     .fmd-overlay { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center;
-                   padding: 16px; background: rgba(var(--fm-deep-rgb),.72); backdrop-filter: blur(4px); opacity: 0; transition: opacity .2s ease; }
+                   padding: 12px; background: var(--fm-scrim); opacity: 0; transition: opacity .2s ease; }
     .fmd-overlay.fmd-in { opacity: 1; }
-    .fmd-card { width: min(420px, 100%); box-sizing: border-box; padding: 22px 20px 18px; border-radius: 18px; text-align: center;
-                background: linear-gradient(180deg, #13213a, #0b1527); border: 1px solid rgba(120, 170, 255, .22);
-                box-shadow: 0 24px 60px rgba(0, 0, 0, .55); color: #e8f0ff; font-family: inherit;
-                transform: translateY(10px) scale(.98); transition: transform .25s ease; }
-    .fmd-overlay.fmd-in .fmd-card { transform: none; }
-    .fmd-title { font-size: 13px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #8fb4ff; }
-    .fmd-subtitle { margin-top: 4px; font-size: 19px; font-weight: 800; }
-    .fmd-table { position: relative; height: 170px; margin: 14px 0 6px; display: flex; align-items: center; justify-content: center; gap: 34px;
-                 border-radius: 14px; background: radial-gradient(ellipse at 50% 75%, rgba(var(--fm-accent-rgb), .16), transparent 70%); }
+    .fmd-card { width: min(460px, 100%); max-height: 100%; overflow: auto; box-sizing: border-box; padding: 16px 16px 18px; text-align: center;
+                background: var(--fm-pop); color: var(--fm-text); font-family: var(--sans); }
+    .fmd-title { font: 600 15px/1.2 var(--sans); color: var(--muted); }
+    .fmd-subtitle { margin-top: 2px; font: 700 28px/1.05 var(--display); color: var(--fm-strong); overflow-wrap: anywhere; }
+    .fmd-table { position: relative; height: 170px; margin: 14px 0 0; display: flex; align-items: center; justify-content: center;
+                 background: var(--fm-surface-2); }
+    .fmd-dice { display: flex; align-items: center; justify-content: center; gap: 30px; }
     .fmd-scene { width: 92px; height: 92px; perspective: 600px; position: relative; }
-    .fmd-scene::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -26px; height: 14px; border-radius: 50%;
-                        background: rgba(0, 0, 0, .45); filter: blur(6px); }
     .fmd-scene.fmd-hidden { display: none; }
     .fmd-cube { width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
                 transform: rotateX(-22deg) rotateY(28deg); }
     .fmd-face { position: absolute; inset: 0; box-sizing: border-box; border-radius: 16px; display: grid; padding: 14px;
                 grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); place-items: center;
-                background: linear-gradient(145deg, #ffffff, #dfe6f2); border: 1px solid rgba(0, 0, 0, .12);
-                box-shadow: inset 0 0 14px rgba(0, 0, 0, .14); backface-visibility: hidden; }
+                background: #fff; border: 1px solid #b9c4bc;
+                backface-visibility: hidden; }
     .fmd-face:nth-child(1) { transform: rotateY(0deg) translateZ(46px); }
     .fmd-face:nth-child(2) { transform: rotateY(180deg) translateZ(46px); }
     .fmd-face:nth-child(3) { transform: rotateY(90deg) translateZ(46px); }
     .fmd-face:nth-child(4) { transform: rotateY(-90deg) translateZ(46px); }
     .fmd-face:nth-child(5) { transform: rotateX(90deg) translateZ(46px); }
     .fmd-face:nth-child(6) { transform: rotateX(-90deg) translateZ(46px); }
-    .fmd-pip { width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #3b4a63, #0b1220); }
+    .fmd-pip { width: 15px; height: 15px; border-radius: 50%; background: #15201a; }
     .fmd-num { grid-column: 1 / -1; grid-row: 1 / -1; font-size: 40px; font-weight: 900; color: #0b1220; }
-    .fmd-face.fmd-green { background: linear-gradient(145deg, var(--fm-green-400), #15803d); }
-    .fmd-face.fmd-red { background: linear-gradient(145deg, var(--fm-red-400), #b91c1c); }
-    .fmd-face.fmd-green .fmd-num, .fmd-face.fmd-red .fmd-num { color: #fff; text-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+    .fmd-face.fmd-green { background: #15803d; }
+    .fmd-face.fmd-red { background: #b91c1c; }
+    .fmd-face.fmd-green .fmd-num, .fmd-face.fmd-red .fmd-num { color: #fff; }
     .fmd-scene.fmd-shake .fmd-cube { animation: fmd-shake .38s ease-in-out infinite; }
     .fmd-scene.fmd-throw { animation: fmd-throw 1.7s cubic-bezier(.2, .7, .3, 1) both; }
-    .fmd-scene.fmd-landed .fmd-face.fmd-up { box-shadow: inset 0 0 14px rgba(0, 0, 0, .14), 0 0 0 3px var(--fm-sky-400), 0 0 26px rgba(var(--fm-accent-rgb), .7); }
+    .fmd-scene.fmd-landed .fmd-face.fmd-up { outline: 4px solid var(--fm-note); }
     @keyframes fmd-shake {
         0%, 100% { transform: rotateX(-22deg) rotateY(28deg) translateY(0); }
         25% { transform: rotateX(-14deg) rotateY(40deg) translateY(-6px); }
@@ -53,19 +53,17 @@
         86% { transform: translateY(-7px); }
         100% { transform: translateY(0); }
     }
-    .fmd-result { min-height: 52px; margin-top: 18px; font-size: 15px; line-height: 1.45; opacity: 0; transition: opacity .3s ease; }
+    .fmd-result { min-height: 54px; margin-top: 12px; font-size: 15px; line-height: 1.4; opacity: 0; transition: opacity .3s ease; }
     .fmd-result.fmd-show { opacity: 1; }
-    .fmd-result b { font-size: 22px; display: block; }
-    .fmd-result .fmd-good { color: var(--fm-green-400); }
-    .fmd-result .fmd-bad { color: var(--fm-red-400); }
-    .fmd-result .fmd-note { color: #9fb3d1; font-size: 13px; }
-    .fmd-actions { margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .fmd-btn { min-width: 150px; padding: 10px 18px; border: 0; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer;
-               background: var(--fm-primary-light); color: var(--fm-on-accent); visibility: hidden; }
-    .fmd-btn.fmd-show { visibility: visible; }
-    .fmd-bar { width: 150px; height: 3px; border-radius: 2px; background: rgba(var(--fm-tint-rgb), .12); overflow: hidden; visibility: hidden; }
+    .fmd-result b { font: 700 28px/1.1 var(--display); color: var(--fm-strong); display: block; }
+    .fmd-result .fmd-good { color: var(--fm-success); }
+    .fmd-result .fmd-bad { color: var(--fm-danger); }
+    .fmd-result .fmd-note { color: var(--muted); }
+    .fmd-actions { margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; visibility: hidden; }
+    .fmd-actions.fmd-show { visibility: visible; }
+    .fmd-bar { height: 3px; margin-top: 12px; visibility: hidden; }
     .fmd-bar.fmd-show { visibility: visible; }
-    .fmd-bar i { display: block; height: 100%; width: 100%; background: var(--fm-primary-light); transform-origin: left; }
+    .fmd-bar i { display: block; height: 100%; background: var(--accent); transform-origin: left; }
     .fmd-bar.fmd-run i { animation: fmd-bar 4s linear forwards; }
     @keyframes fmd-bar { to { transform: scaleX(0); } }
     @media (prefers-reduced-motion: reduce) {
@@ -88,7 +86,6 @@ window.FMDice = (function () {
         if (text != null) e.textContent = text;
         return e;
     }
-    function wait(ms) { return new Promise(function (r) { setTimeout(r, reduced ? Math.min(ms, 150) : ms); }); }
     function years(n) { return fmEsc(n) + (n === 1 ? " anno" : " anni"); }
 
     function faceContent(face, value) {
@@ -122,7 +119,7 @@ window.FMDice = (function () {
         return {scene: scene, cube: cube, values: six};
     }
 
-    function land(die, value) {
+    function land(die, value, pause) {
         var options = [];
         die.values.forEach(function (v, i) { if (String(v) === String(value)) options.push(i); });
         if (!options.length) options = [0];
@@ -136,7 +133,11 @@ window.FMDice = (function () {
         die.cube.style.transition = reduced ? "none" : "transform 1.6s cubic-bezier(.17,.67,.21,1)";
         die.cube.style.transform = "rotateX(" + (turnX + FRONT[idx][0]) + "deg) rotateY(" + (turnY + FRONT[idx][1]) + "deg)";
         Array.prototype.forEach.call(die.cube.children, function (f, i) { f.classList.toggle("fmd-up", i === idx); });
-        return wait(1700).then(function () { die.scene.classList.add("fmd-landed"); });
+        return pause(1700).then(function () {
+            die.cube.style.transition = "none";
+            die.scene.classList.remove("fmd-throw");
+            die.scene.classList.add("fmd-landed");
+        });
     }
 
     function play(opts) {
@@ -150,27 +151,49 @@ window.FMDice = (function () {
         var result = el("div", "fmd-result");
         result.setAttribute("aria-live", "polite");
         var actions = el("div", "fmd-actions");
-        var btn = el("button", "fmd-btn", "Continua");
+        var btn = el("button", "fm-btn fm-btn-primary", "Continua");
         btn.type = "button";
         var bar = el("div", "fmd-bar");
         bar.appendChild(el("i"));
         actions.appendChild(btn);
-        actions.appendChild(bar);
+        var skipAll = null;
+        if (opts.left) {
+            skipAll = el("button", "fm-btn fm-btn-secondary", "Salta gli altri " + opts.left);
+            if (opts.left === 1) skipAll.textContent = "Salta l'ultimo";
+            skipAll.type = "button";
+            actions.appendChild(skipAll);
+        }
         card.appendChild(table);
         card.appendChild(result);
         card.appendChild(actions);
+        card.appendChild(bar);
         overlay.appendChild(card);
         document.body.appendChild(overlay);
         requestAnimationFrame(function () { overlay.classList.add("fmd-in"); });
 
+        // Un tocco sul filmato (o Esc) porta subito all'esito.
+        var hurry, hurried = new Promise(function (r) { hurry = r; });
+        function pause(ms) {
+            return Promise.race([hurried, new Promise(function (r) { setTimeout(r, reduced ? Math.min(ms, 150) : ms); })]);
+        }
+        var film = window.FMClip ? window.FMClip.mount(table) : null;
+        function skip() { hurry(); if (film) film.skip(); }
+        function onSkipKey(e) { if (e.key === "Escape") skip(); }
+        table.addEventListener("click", skip);
+        document.addEventListener("keydown", onSkipKey);
+        // La scena finale; senza filmato (console) resta il dado.
+        function scene(name, res) { return film ? pause(film.act(name, res)) : Promise.resolve(); }
+
+        var dice = el("div", "fmd-dice");
+        table.appendChild(dice);
         var renewal = opts.kind === "renewal";
         var contractDie = makeDie(opts.faces || [1, 1, 2, 2, 3, 3]);
         var colorDie = renewal ? makeDie(RENEWAL) : null;
         if (colorDie) {
-            table.appendChild(colorDie.scene);
+            dice.appendChild(colorDie.scene);
             contractDie.scene.classList.add("fmd-hidden");
         }
-        table.appendChild(contractDie.scene);
+        dice.appendChild(contractDie.scene);
         (colorDie || contractDie).scene.classList.add("fmd-shake");
 
         function show(html) {
@@ -183,8 +206,8 @@ window.FMDice = (function () {
         var done = Promise.resolve()
             .then(function () { return opts.request(); })
             .then(function (res) { answer = res; })
-            .catch(function () { answer = {ok: false, message: "Errore di connessione"}; })
-            .then(function () { return wait(Math.max(0, 650 - (Date.now() - started))); })
+            .catch(function () { answer = {ok: false, offline: true, message: "Connessione persa: controlla la rete e ricarica la pagina per vedere se il dado è stato tirato."}; })
+            .then(function () { return pause(Math.max(0, (film ? 1300 : 650) - (Date.now() - started))); })
             .then(function () {
                 var res = answer || {};
                 if (!res.ok) {
@@ -194,7 +217,7 @@ window.FMDice = (function () {
                 }
                 if (res.faces && res.faces.length) {
                     var redrawn = makeDie(res.faces);
-                    table.replaceChild(redrawn.scene, contractDie.scene);
+                    dice.replaceChild(redrawn.scene, contractDie.scene);
                     if (colorDie) redrawn.scene.classList.add("fmd-hidden");
                     else redrawn.scene.classList.add("fmd-shake");
                     contractDie = redrawn;
@@ -202,11 +225,14 @@ window.FMDice = (function () {
                 if (!renewal) {
                     if (res.face == null) {  // blocco portieri: nessun tiro
                         contractDie.scene.classList.remove("fmd-shake");
-                        show("<b>" + years(res.years) + "</b>" + '<span class="fmd-note">Blocco portieri: stesso contratto di '
-                             + fmEsc(res.block) + ", nessun dado.</span>");
-                        return;
+                        return scene("sign", res).then(function () {
+                            show("<b>" + years(res.years) + "</b>" + '<span class="fmd-note">Blocco portieri: stesso contratto'
+                                 + (res.block ? " di " + fmEsc(res.block) : "") + ", nessun dado.</span>");
+                        });
                     }
-                    return land(contractDie, res.face).then(function () {
+                    return land(contractDie, res.face, pause).then(function () { return pause(film ? 500 : 0); }).then(function () {
+                        return scene("sign", res);
+                    }).then(function () {
                         if (res.years !== res.face) {
                             show("<b>" + years(res.years) + "</b>" + '<span class="fmd-note">Il dado dice ' + years(res.face)
                                  + ", ma la clausola sul prezzo dà almeno " + years(res.floor) + ".</span>");
@@ -215,14 +241,18 @@ window.FMDice = (function () {
                         }
                     });
                 }
-                return land(colorDie, res.green ? "G" : "R").then(function () {
+                return land(colorDie, res.green ? "G" : "R", pause).then(function () { return pause(film ? 500 : 0); }).then(function () {
                     if (!res.green) {
-                        show('<b class="fmd-bad">Rosso</b><span class="fmd-note">Rescissione: torna svincolato.</span>');
-                        return;
+                        return scene("red", res).then(function () {
+                            show('<b class="fmd-bad">Rosso</b><span class="fmd-note">Rescissione: torna svincolato.</span>');
+                        });
                     }
+                    if (film) film.act("green", res);
                     show('<b class="fmd-good">Verde!</b><span class="fmd-note">Si rinnova: ora il dado contratti…</span>');
                     contractDie.scene.classList.remove("fmd-hidden");
-                    return wait(500).then(function () { return land(contractDie, res.face); }).then(function () {
+                    return pause(film ? 900 : 500).then(function () { return land(contractDie, res.face, pause); }).then(function () {
+                        return pause(film ? 500 : 0);
+                    }).then(function () { return scene("sign", res); }).then(function () {
                         show('<b class="fmd-good">Rinnova per ' + years(res.years) + "</b>"
                              + '<span class="fmd-note">Dado verde, poi dado contratti.</span>');
                     });
@@ -230,19 +260,24 @@ window.FMDice = (function () {
             });
 
         return done.then(function () {
+            document.removeEventListener("keydown", onSkipKey);
+            if (film) film.done();
             return new Promise(function (resolve) {
                 var closed = false;
-                function close() {
+                function close(stop) {
                     if (closed) return;
                     closed = true;
+                    if (stop === true) answer.stop = true;
                     document.removeEventListener("keydown", onKey);
                     overlay.classList.remove("fmd-in");
                     setTimeout(function () { overlay.remove(); resolve(answer); }, 200);
                 }
-                function onKey(e) { if (e.key === "Escape" || e.key === "Enter") close(); }
-                btn.textContent = answer && answer.ok ? "Continua" : "Chiudi";
-                btn.classList.add("fmd-show");
+                // Invio lo prende già il tasto a fuoco: qui solo Esc.
+                function onKey(e) { if (e.key === "Escape") close(); }
+                btn.textContent = answer && answer.ok ? (opts.left ? "Prossimo" : "Continua") : "Chiudi";
+                actions.classList.add("fmd-show");
                 btn.addEventListener("click", close);
+                if (skipAll) skipAll.addEventListener("click", function () { close(true); });
                 document.addEventListener("keydown", onKey);
                 btn.focus();
                 if (answer && answer.ok) {
@@ -258,6 +293,48 @@ window.FMDice = (function () {
         });
     }
 
-    return {play: play};
+    // Più dadi già tirati dal server in una volta: uno dopo l'altro.
+    function playAll(opts) {
+        return opts.request().catch(function () { return {ok: false, offline: true, message: "Connessione persa: ricarica la pagina per vedere se i dadi sono stati tirati."}; })
+            .then(function (all) {
+                if (!all.ok || !all.rolls) {
+                    return play({title: opts.title, request: function () { return Promise.resolve(all); }});
+                }
+                return all.rolls.reduce(function (before, roll, i) {
+                    return before.then(function (last) {
+                        if (last && last.stop) return last;
+                        return play({kind: "contract", title: opts.title + " " + (i + 1) + " di " + all.rolls.length,
+                                     subtitle: roll.player_name, faces: roll.faces, left: all.rolls.length - 1 - i,
+                                     request: function () { return Promise.resolve(roll); }});
+                    });
+                }, Promise.resolve(null)).then(function () { return all; });
+            });
+    }
+
+    document.addEventListener("submit", function (e) {
+        var form = e.target, kind = form.getAttribute && form.getAttribute("data-dice");
+        if (!kind || e.defaultPrevented || !window.fetch) return;
+        e.preventDefault();
+        var ask = form.getAttribute("data-confirm");
+        if (form.dataset.busy || (ask && !confirm(ask))) return;
+        form.dataset.busy = "1";
+        (kind === "all" ? playAll : play)({
+            kind: kind,
+            title: kind === "renewal" ? "Dado rinnovo" : "Dado contratti",
+            subtitle: form.getAttribute("data-player"),
+            request: function () {
+                // getAttribute: form.action può essere il campo nascosto che si chiama "action".
+                return fetch(form.getAttribute("action"), {
+                    method: "POST", body: new FormData(form), credentials: "same-origin",
+                    headers: {"X-Requested-With": "XMLHttpRequest"}
+                }).then(function (r) { return r.json(); });
+            }
+        }).then(function (res) {
+            delete form.dataset.busy;
+            if (res && !res.offline) location.reload();
+        });
+    });
+
+    return {play: play, playAll: playAll};
 })();
 </script>

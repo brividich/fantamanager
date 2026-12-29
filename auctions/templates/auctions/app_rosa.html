@@ -54,6 +54,7 @@
             <li>Nella <b>Lista ceduti temporanei</b> tocca <b>Svincola e incassa</b> per liberare un giocatore andato all'estero e incassare l'indennizzo.</li>
             {% endif %}
             {% endif %}
+            {% if is_mine and contracts_on %}<li>I dadi dei contratti e i rinnovi si fanno nella scheda <b>Contratti</b>, qui in alto.</li>{% endif %}
             <li><b>Scheda Squadra (PDF)</b> apre il foglio della squadra da stampare o salvare.</li>
         </ol>
         {% if contracts_on %}<div class="tip"><svg class="ic"><use href="#i-bulb"/></svg> In giallo i contratti all'ultimo anno (<b>1a</b>) o scaduti (<b>scad.</b>), <b>da tirare</b> vuol dire durata ancora da assegnare.</div>{% endif %}

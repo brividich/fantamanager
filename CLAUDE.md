@@ -100,6 +100,15 @@ stessi testi**.
   (`views/admin_participants.py`). Colonne e schede seguono la larghezza del
   riquadro (container query), non della finestra: la colonna dell'app è più
   stretta della pagina della console.
+- I contratti della squadra (dichiara i rinnovi, dado rinnovo, dadi degli
+  acquisti, scommessa Under 21): `_my_contracts.html`, in `app_contratti.html`
+  (app, Squadra → Contratti, sempre raggiungibile) e nella scheda dei rinnovi di
+  `app_mercato.html`; dati da `_contracts_ctx` (`views/app.py`). L'admin fa le
+  stesse cose per ogni squadra in `admin_contracts.html`. I dadi passano tutti
+  da `_dice_roll.html` (un form con `data-dice`); **il filmato della firma**
+  (`_contract_clip.html`) è solo di chi allena: la console non lo include e in
+  «Vedi come» non c'è (`contract_clip`). L'esito lo decide sempre il server
+  prima dell'animazione. Test: `ContractsPageTests` in `test_contracts.py`.
 - Le altre pagine della console girano anche nell'app con la **stessa view e lo
   stesso template**: cambia solo la cornice. Il template estende
   `page_frame|default:"auctions/_frame_console.html"` e riempie il blocco

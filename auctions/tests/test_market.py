@@ -1746,6 +1746,23 @@ class ReleaseAfterCountTests(TestCase):
         self.assertIn("restano da tirare", res["message"])
         self.assertIsNone(Player.objects.get(pk=self.iniesta.pk).contract_years)
 
+    def test_the_team_sees_its_dice_roll_after_confirming(self):
+        """«Conferma e tira i dadi»: la pagina fa vedere i dadi, una volta sola."""
+        self.league.contracts_enabled = True
+        self.league.save()
+        place_market_bid(self.session.id, self.a.id, self.boban.id, 20)
+        self._resolve()
+        s = self.client.session
+        s["participant_id"] = self.a.id
+        s.save()
+        page = self.client.post(reverse("app_market_release"), {
+            "session_id": self.session.id, "roll": "1",
+            f"rel_{self._won(self.boban)['bid_id']}": self.mid[self.a.id][0].id}, follow=True)
+        self.assertEqual([r["player_name"] for r in page.context["dice_replay"]], ["Boban"])
+        self.assertContains(page, "FMDice.playAll(")
+        again = self.client.get(reverse("app_mercato") + f"?session_id={self.session.id}")
+        self.assertIsNone(again.context["dice_replay"])
+
     def test_admin_confirms_for_a_team_from_the_session_page(self):
         self.league.contracts_enabled = True
         self.league.save()

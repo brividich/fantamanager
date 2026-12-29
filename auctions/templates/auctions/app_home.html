@@ -66,6 +66,11 @@
 </a>
 {% endif %}
 
+{% if contract_todo %}
+<a class="fc-alert" href="{% url 'app_contracts' %}"><span><b>Contratti:</b>
+    {% if contract_todo.declare %}{{ contract_todo.declare }} scadut{{ contract_todo.declare|pluralize:"o,i" }}, dichiara chi vuoi rinnovare{% elif contract_todo.renew %}{{ contract_todo.renew }} dad{{ contract_todo.renew|pluralize:"o,i" }} rinnovo da tirare{% else %}{{ contract_todo.roll }} dad{{ contract_todo.roll|pluralize:"o,i" }} da tirare per i nuovi acquisti{% endif %}</span><u>Apri</u></a>
+{% endif %}
+
 {% if incoming_trades %}
 <a class="a-cta" href="{% url 'app_scambi' %}" style="background:rgba(245,158,11,0.12);border-color:rgba(245,158,11,0.35);">
     <svg class="ic" style="color:var(--paused)"><use href="#i-swap"/></svg>

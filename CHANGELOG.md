@@ -18,6 +18,18 @@ Docker Image» pubblica `ghcr.io/brividich/fantamanager:X.Y.Z` (e `:X.Y`,
 
 Prima versione numerata (prima l'etichetta era 1.2.0, senza rilasci).
 
+### Contratti
+- App, Squadra → Contratti: rinnovi, dadi da tirare, scadenze e registro in una
+  pagina, anche senza una sessione Rinnovi aperta. La Partita avvisa quando c'è
+  qualcosa da fare.
+- Un breve filmato quando chi allena tira un dado: il presidente e il giocatore,
+  con i colori della squadra, firmano o si salutano. Si salta con un tocco; i dadi
+  tirati dall'admin non ce l'hanno.
+- «Tira tutti» per i dadi degli acquisti (squadra o admin); la scommessa Under 21
+  ha il suo tasto; l'admin può dichiarare i rinnovi per una squadra.
+- Chiudendo il mercato Rinnovi, chi non era stato dichiarato finisce nel registro
+  come non rinnovato e conta nel bonus del tetto per i giocatori persi.
+
 ### Voti dal file
 - Giornate → Voti: un tasto apre la pagina dei voti di Fantapazz, il file
   scaricato si trascina sulla pagina (o si sceglie dal telefono) e si carica da

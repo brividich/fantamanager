@@ -14,6 +14,7 @@ from django.views.decorators.http import require_POST
 from ..models import (
     Auction,
     Competition,
+    ContractEvent,
     Fixture,
     Giornata,
     GiornataScore,
@@ -144,7 +145,20 @@ def app_home(request):
                 deadlines = [d for d in (services.release_deadline(done, w) for w in mine) if d is not None]
                 release_deadline = min(deadlines) if deadlines else None
                 break
+    # Contratti: dichiarazioni e dadi che aspettano la squadra.
+    contract_todo = None
+    if league is not None and league.contracts_enabled:
+        window = services.is_renewals_window_open(league)
+        expiring = services.expiring_contracts(participant) if window else []
+        contract_todo = {
+            "declare": sum(p.renewal_declared is None for p in expiring),
+            "renew": sum(p.renewal_declared is True for p in expiring),
+            "roll": len(services.contracts_to_roll(participant)),
+        }
+        if not any(contract_todo.values()):
+            contract_todo = None
     ctx.update({
+        "contract_todo": contract_todo,
         "release_session": release_session,
         "release_count": release_count,
         "release_deadline": release_deadline,
@@ -687,24 +701,9 @@ def app_mercato(request):
         teams = {t.id: t for t in Participant.objects.filter(league=league, is_active=True)}
         waiver_order_preview = [teams[pid].display_name for pid in waiver_order(market_session, teams)]
 
-    my_expiring = []
-    my_to_roll = []
-    renewals_declared = False
-    has_undecided_renewals = False
     league_expiring_summary = []
-    contract_rules_info = None
-    contract_faces_list = [1, 2, 3]
 
     if league and league.contracts_enabled:
-        contract_rules_info = services.contract_rules(league)
-        contract_faces_list = sorted(set(services.contract_faces(league)))
-        my_expiring = list(Player.objects.filter(owner=participant, contract_years=0, abroad_list=False).order_by("role", "name"))
-        my_to_roll = list(Player.objects.filter(owner=participant, contract_years__isnull=True, abroad_list=False).order_by("role", "name"))
-        for p in my_to_roll:
-            p.min_years = services.contract_min_years(league, p.cost, p.role)
-        renewals_declared = len(my_expiring) > 0 and all(p.renewal_declared is not None for p in my_expiring)
-        has_undecided_renewals = any(p.renewal_declared is None for p in my_expiring)
-
         for t in Participant.objects.filter(league=league, is_active=True).order_by("display_name"):
             t_exp = list(Player.objects.filter(owner=t, contract_years=0, abroad_list=False).order_by("role", "name"))
             if t_exp:
@@ -802,13 +801,10 @@ def app_mercato(request):
         "is_live_auction": is_live_auction,
         "is_renewals": is_renewals,
         "is_buste": is_buste,
-        "my_expiring": my_expiring,
-        "my_to_roll": my_to_roll,
-        "renewals_declared": renewals_declared,
-        "has_undecided_renewals": has_undecided_renewals,
+        **_contracts_ctx(participant, ctx),
         "league_expiring_summary": league_expiring_summary,
-        "contract_rules_info": contract_rules_info,
-        "contract_faces_list": contract_faces_list,
+        # I dadi appena tirati con «Conferma e tira i dadi»: la pagina li fa vedere.
+        "dice_replay": request.session.pop("dice_replay", None),
         "buste_results": buste_results,
         "mk_labels": session_labels(market_session) if market_session else None,
         # Choices of the «Nuovo Mercato» wizard (_market_wizard.html).
@@ -906,6 +902,8 @@ def app_market_release(request):
     res = services.confirm_market_releases(session.id, participant.id, release_choices(request.POST),
                                            roll_dice=request.POST.get("roll") == "1",
                                            participant_id=participant.id)
+    if res.get("rolls"):
+        request.session["dice_replay"] = res["rolls"]
     (messages.success if res["ok"] else messages.error)(request, res["message"])
     return redirect(f"{reverse('app_mercato')}?session_id={session.id}")
 
@@ -1176,7 +1174,72 @@ def _contract_feedback(request, res, ok_message):
     target = request.POST.get("next") or request.GET.get("next")
     if target == "mercato":
         return redirect("app_mercato")
+    if target == "contratti":
+        return redirect("app_contracts")
     return redirect("app_rosa")
+
+
+def _contracts_ctx(participant, ctx):
+    """I contratti della squadra (``_my_contracts.html``): la pagina Contratti e
+    la scheda «I miei rinnovi e dadi» del Mercato."""
+    league = participant.league
+    on = bool(league and league.contracts_enabled)
+    expiring = services.expiring_contracts(participant) if on else []
+    to_roll = services.contracts_to_roll(participant) if on else []
+    for p in to_roll:
+        p.min_years = services.contract_min_years(league, p.cost, p.role)
+    undecided = any(p.renewal_declared is None for p in expiring)
+    window = services.is_renewals_window_open(league) if on else False
+    # L'età non si sa per tutti: resta fuori solo chi ha di sicuro più di 21 anni.
+    young = [p for p in to_roll if not (p.footballer and p.footballer.age and p.footballer.age > 21)]
+    if not expiring or not window:
+        step = "dadi" if to_roll else "stagione"
+    else:
+        step = "dichiara" if undecided else "rinnovo"
+    return {
+        "my_expiring": expiring,
+        "my_to_roll": to_roll,
+        "renewals_declared": bool(expiring) and not undecided,
+        "has_undecided_renewals": undecided,
+        "renewals_window": window,
+        "contract_step": step,
+        "u21_choices": young if young and not services.u21_problem(league, participant) else [],
+        "contract_rules_info": services.contract_rules(league) if on else None,
+        # Il filmato è di chi allena: l'admin in «Vedi come» vede solo il dado.
+        "contract_clip": not ctx.get("viewing_as"),
+    }
+
+
+def app_contracts(request):
+    """I contratti della squadra: rinnovi, dadi da tirare, scadenze, registro."""
+    participant, ctx = _app_ctx(request, "rosa")
+    if participant is None:
+        return _redirect_login(request, ctx)
+    league = participant.league
+    if league is not None:
+        services.sync_market_schedule(league)   # una sessione Rinnovi a orario si apre anche da qui
+        league.refresh_from_db()
+    signed = {}
+    if league is not None and league.contracts_enabled:
+        for p in Player.objects.filter(owner=participant, contract_years__gt=0, abroad_list=False).order_by("role", "name"):
+            signed.setdefault(p.contract_years, []).append(p)
+    ctx.update({
+        **_contracts_ctx(participant, ctx),
+        "contracts_on": bool(league and league.contracts_enabled),
+        "signed": sorted(signed.items()),
+        "contract_events": list(ContractEvent.objects.filter(league=league, participant=participant)[:20])
+        if league is not None else [],
+    })
+    return render(request, "auctions/app_contratti.html", ctx)
+
+
+@require_POST
+def app_contract_roll_all(request):
+    participant, ctx = _app_ctx(request, "rosa")
+    if participant is None:
+        return _redirect_login(request, ctx)
+    res = services.roll_all_contracts(participant.id)
+    return _contract_feedback(request, res, lambda r: f"Dadi contratti tirati: {r['message']}.")
 
 
 @require_POST
