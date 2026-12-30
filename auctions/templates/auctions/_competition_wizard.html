@@ -1,4 +1,4 @@
-{% comment %}
+{% load fm_calcio %}{% comment %}
 Il wizard «Nuova Competizione», UNICO per app (mobile) e console (web).
 
 Lo includono app_lega.html e admin_competitions.html: formati, testi e regole
@@ -272,6 +272,17 @@ Apertura dalla pagina: openCompWizard() / closeCompWizard().
                     </div>
                 </div>
 
+                <!-- Coppe europee (tre competizioni insieme) -->
+                <div class="cwz-kind-card" id="cwz-card-EUROPE" onclick="selectCompKind('EUROPE', this)">
+                    <div style="flex:1">
+                        <div class="cwz-kind-title">Coppe europee <span class="cwz-kind-badge">Champions ed Europa League</span></div>
+                        <div class="cwz-kind-desc">Girone di sola andata fra 8 squadre: le prime 4 in semifinale di Champions, le altre 4 di Europa League.</div>
+                        <div class="cwz-kind-info">
+                            Semifinali andata e ritorno, finali secche. I tabelloni escono da soli a girone finito: servono 10 giornate.
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 7. Coppa a Eliminazione Diretta -->
                 <div class="cwz-kind-card" id="cwz-card-KNOCKOUT" onclick="selectCompKind('KNOCKOUT', this)">
                     <div class="cwz-kind-icon">🥊</div>
@@ -395,7 +406,7 @@ Apertura dalla pagina: openCompWizard() / closeCompWizard().
                         <label>Da Giornata</label>
                         <select name="start_giornata" id="cwz-start-g" onchange="updateCompWizardSummary()">
                             {% for g in giornate %}
-                            <option value="{{ g.number }}">Giornata {{ g.number }}</option>
+                            <option value="{{ g.number }}"{% if g.status == "SCHEDULED" or g.status == "OPEN" %} data-open{% endif %}>Giornata {{ g.number }}</option>
                             {% empty %}
                             <option value="1">Giornata 1</option>
                             {% endfor %}
@@ -435,6 +446,20 @@ Apertura dalla pagina: openCompWizard() / closeCompWizard().
                         <div><label for="cwz-seed-after">Classifica dopo la giornata</label>
                             <input type="number" name="seed_after" id="cwz-seed-after" value="8" min="1" max="{{ season.matchdays|default:38 }}"></div>
                         <div style="grid-column:1/-1;font-size:13px;color:var(--muted);line-height:1.45;">La prima contro l'ultima, la seconda contro la penultima. Il tabellone esce da solo quando quella giornata è calcolata.</div>
+                    </div>
+                </div>
+
+                <!-- Le otto delle coppe europee -->
+                {% squadre_europee season as eu_teams %}
+                <div class="cwz-field-box" id="cwz-europe-wrap" style="display:none;">
+                    <label>Le 8 squadre qualificate</label>
+                    <div style="font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:8px;">Proposte: le prime 8 del campionato scorso. Se la lega qui non ce l'ha, scegli tu.</div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:8px;">
+                        {% for t in teams %}
+                        <label style="display:flex;align-items:center;gap:9px;margin:0;font-size:14px;color:var(--ink);text-transform:none;cursor:pointer;">
+                            <input type="checkbox" name="europe_team" value="{{ t.id }}" {% if t.id in eu_teams %}checked{% endif %} style="flex:none;width:18px;height:18px;accent-color:var(--cwz-accent)">
+                            <span>{{ t.display_name }}</span></label>
+                        {% endfor %}
                     </div>
                 </div>
 
@@ -587,6 +612,7 @@ Apertura dalla pagina: openCompWizard() / closeCompWizard().
         'SWISS_LEAGUE': 'Nuova Champions a Girone Svizzero',
         'FANTA_DAVIS': 'Fanta-Davis a Coppie (2vs2)',
         'GROUPS_KNOCKOUT': 'Coppa a Gironi + Playoff',
+        'EUROPE': 'Coppe europee',
         'KNOCKOUT': 'Coppa a Eliminazione Diretta',
         'SUPERCOPPA': 'Supercoppa di Lega (Sfida Secca)',
         'BATTLE_ROYALE': 'Battle Royale (Tutti vs Tutti)',
@@ -622,7 +648,13 @@ Apertura dalla pagina: openCompWizard() / closeCompWizard().
         const seedWrap = document.getElementById("cwz-seed-wrap");
         if (seedWrap) seedWrap.style.display = (kind === 'KNOCKOUT') ? 'block' : 'none';
         if (supercoppaWrap) supercoppaWrap.style.display = (kind === 'SUPERCOPPA') ? 'block' : 'none';
-        if (endGWrap) endGWrap.style.display = (kind === 'SUPERCOPPA') ? 'none' : 'block';
+        const europeWrap = document.getElementById("cwz-europe-wrap");
+        // Partono da una giornata ancora da giocare: la prima è già scelta.
+        const openG = kind === 'EUROPE' && [...document.querySelectorAll('#cwz-start-g option')].reduce(
+            (first, o) => !o.hasAttribute('data-open') ? null : (first || o), null);
+        if (openG) openG.selected = true;
+        if (europeWrap) europeWrap.style.display = (kind === 'EUROPE') ? 'block' : 'none';
+        if (endGWrap) endGWrap.style.display = (kind === 'SUPERCOPPA' || kind === 'EUROPE') ? 'none' : 'block';
 
         const noticeEl = document.getElementById("cwz-step4-format-notice");
         if (noticeEl) {
@@ -643,7 +675,7 @@ Apertura dalla pagina: openCompWizard() / closeCompWizard().
 
         // Suggest a good default name if default was unchanged
         const nameIn = document.getElementById("cwz-name-input");
-        if (nameIn && (!nameIn.value || nameIn.value === 'Campionato 1vs1' || nameIn.value.includes('Campionato') || nameIn.value.includes('Coppa') || nameIn.value.includes('Gran Premio') || nameIn.value.includes('Supercoppa') || nameIn.value.includes('Survival') || nameIn.value.includes('Champions') || nameIn.value.includes('Davis'))) {
+        if (nameIn && (!nameIn.value || nameIn.value === 'Campionato 1vs1' || nameIn.value.includes('Campionato') || nameIn.value.includes('Coppa') || nameIn.value.includes('Gran Premio') || nameIn.value.includes('Supercoppa') || nameIn.value.includes('Survival') || nameIn.value.includes('Champions') || nameIn.value.includes('Davis') || nameIn.value.includes('Coppe'))) {
             if (kind === 'ROUND_ROBIN') nameIn.value = "Campionato Serie A";
             else if (kind === 'FORMULA_1') nameIn.value = "Gran Premio Formula 1";
             else if (kind === 'SURVIVAL') nameIn.value = "Survival Cup (L'Uomo Morto)";
@@ -652,6 +684,7 @@ Apertura dalla pagina: openCompWizard() / closeCompWizard().
             else if (kind === 'TOTAL_POINTS') nameIn.value = "Gran Premio Fantapunti";
             else if (kind === 'KNOCKOUT') nameIn.value = "Coppa di Lega a Eliminazione";
             else if (kind === 'GROUPS_KNOCKOUT') nameIn.value = "Champions Cup a Gironi";
+            else if (kind === 'EUROPE') nameIn.value = "Coppe europee";
             else if (kind === 'SUPERCOPPA') nameIn.value = "Supercoppa di Lega";
             else if (kind === 'BATTLE_ROYALE') nameIn.value = "Battle Royale Cup";
             else if (kind === 'SEASON_SPLIT') nameIn.value = "Campionato Apertura & Clausura";
@@ -685,11 +718,19 @@ Apertura dalla pagina: openCompWizard() / closeCompWizard().
                 return;
             }
         }
-        setCompWizardStep(fromStep + 1);
+        if (fromStep === 3 && selectedCompKind === 'EUROPE') {
+            const n = document.querySelectorAll('#cwz-europe-wrap input:checked').length;
+            if (n !== 8) {
+                alert("Servono 8 squadre: ora ne hai scelte " + n + ".");
+                return;
+            }
+        }
+        // Le coppe europee hanno i loro nomi: il passo del nome si salta.
+        setCompWizardStep(fromStep + (fromStep === 1 && selectedCompKind === 'EUROPE' ? 2 : 1));
     }
 
     function compWizardPrevStep(fromStep) {
-        setCompWizardStep(fromStep - 1);
+        setCompWizardStep(fromStep - (fromStep === 3 && selectedCompKind === 'EUROPE' ? 2 : 1));
     }
 
     function updateCompWizardSummary() {
@@ -706,6 +747,9 @@ Apertura dalla pagina: openCompWizard() / closeCompWizard().
         if (sumTimeline) {
             if (selectedCompKind === 'SUPERCOPPA') {
                 sumTimeline.textContent = "Gara secca in Giornata " + (startG ? startG.value : "1");
+            } else if (selectedCompKind === 'EUROPE') {
+                const g = parseInt(startG ? startG.value : "1", 10) || 1;
+                sumTimeline.textContent = "Girone " + g + "–" + (g + 6) + ", semifinali " + (g + 7) + " e " + (g + 8) + ", finali " + (g + 9);
             } else {
                 const endVal = endG && endG.value ? "Giornata " + endG.value : "Tutta la stagione";
                 sumTimeline.textContent = "Da Giornata " + (startG ? startG.value : "1") + " a " + endVal;
@@ -720,6 +764,7 @@ Apertura dalla pagina: openCompWizard() / closeCompWizard().
                 const twoL = document.getElementById("cwz-two-legged");
                 sumFormula.textContent = twoL && twoL.checked ? "Eliminazione diretta (Andata e Ritorno)" : "Eliminazione diretta (Gara secca)";
             }
+            else if (selectedCompKind === 'EUROPE') sumFormula.textContent = "Girone a 8, poi Champions ed Europa League";
             else if (selectedCompKind === 'GROUPS_KNOCKOUT') sumFormula.textContent = "Gironi A/B + Playoff finali";
             else if (selectedCompKind === 'SUPERCOPPA') sumFormula.textContent = "Finalissima secca tra 2 squadre";
             else if (selectedCompKind === 'BATTLE_ROYALE') sumFormula.textContent = "Scontri simultanei tutti contro tutti";

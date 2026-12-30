@@ -114,8 +114,8 @@ BY_HAND = [
     ("1.03", "Gol vittoria e gol pareggio", "Nessun file di voti li riporta: segnali in Giornate, scheda Voti."),
     ("6.02", "Coppa Lugnanese", "Nuova Competizione, Coppa a Eliminazione: scegli «prime 8 dopo la giornata 8», "
                                 "andata e ritorno, finale secca. Il tabellone esce da solo."),
-    ("6.03", "Coppe europee", "Il mini campionato a 8 e il passaggio alle due coppe non sono automatici: "
-                              "seguili su Fantapazz e scrivi i premi a mano."),
+    ("6.03", "Coppe europee", "Nuova Competizione, Coppe europee: crea il girone a 8, la Champions e l'Europa League "
+                              "insieme, coi premi del testo. I tabelloni escono da soli."),
     ("7", "Formazione non consegnata", "Il programma usa sempre l'ultima formazione salvata. Alla seconda volta togli i punti "
                                        "in Competizioni, riquadro Penalità."),
     ("7", "Mancato pagamento", "50 punti in meno: Competizioni, riquadro Penalità."),

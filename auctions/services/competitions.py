@@ -62,7 +62,9 @@ def setup_round_robin_competition(competition, team_ids=None, start_giornata=1, 
     """Generate calendar fixtures for a round-robin or season split competition."""
     season = competition.season
     if not team_ids:
-        team_ids = list(season.league.participants.values_list("id", flat=True)) if season.league else []
+        # ``teams``: solo quelle iscritte (il girone delle coppe europee).
+        team_ids = (competition.settings or {}).get("teams") or (
+            list(season.league.participants.values_list("id", flat=True)) if season.league else [])
 
     if len(team_ids) < 2:
         return []
@@ -529,6 +531,9 @@ def seed_cup(competition):
     from .matchday_view import main_competition
 
     settings = competition.settings or {}
+    if settings.get("europe"):
+        from .europa import seeds
+        return seeds(competition)
     after = int(settings.get("seed_after") or 0)
     season = competition.season
     if not season.giornate.filter(number=after, status=Giornata.Status.SCORED).exists():
@@ -548,6 +553,8 @@ def seed_cup(competition):
 def _compute_round_robin_standings(competition, up_to=None):
     """Standings table for classic head-to-head fixtures."""
     fixtures = competition.fixtures.select_related("home", "away", "giornata")
+    if up_to:
+        fixtures = fixtures.filter(giornata__number__lte=up_to)
     teams = defaultdict(lambda: {
         "team": None, "played": 0, "won": 0, "drawn": 0, "lost": 0,
         "goals_for": 0, "goals_against": 0, "goal_diff": 0, "points": 0,
@@ -556,7 +563,10 @@ def _compute_round_robin_standings(competition, up_to=None):
 
     # Initialize all league participants
     if competition.season.league:
+        enrolled = (competition.settings or {}).get("teams")
         for p in competition.season.league.participants.all():
+            if enrolled and p.id not in enrolled:
+                continue
             teams[p.id]["team"] = p
 
     # Collect fantapunti from matchdays associated with this competition
@@ -735,10 +745,17 @@ def roll_season(league):
         rules=dict(old.rules or {}), is_current=True,
     )
     Giornata.objects.bulk_create([Giornata(season=new, number=n) for n in range(1, new.matchdays + 1)])
+    from . import europa
+    eight = europa.qualified(league, new)
     for comp in old.competitions.filter(is_active=True).order_by("id"):
+        if europa.part(comp) and len(eight) < europa.TEAMS:
+            continue                    # le coppe europee si giocano in otto
         # Vincitrice e penalità sono dell'anno finito.
         clone = Competition.objects.create(season=new, name=comp.name, kind=comp.kind, settings={
             k: v for k, v in (comp.settings or {}).items() if k not in ("winner_id", "penalties")})
+        if europa.part(clone) == "girone":          # si qualificano le prime 8 dell'anno finito
+            clone.settings = {**clone.settings, "teams": eight}
+            clone.save(update_fields=["settings"])
         build_schedule(clone)
     return new
 

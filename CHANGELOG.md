@@ -30,6 +30,13 @@ Prima versione numerata (prima l'etichetta era 1.2.0, senza rilasci).
 - Chiudendo il mercato Rinnovi, chi non era stato dichiarato finisce nel registro
   come non rinnovato e conta nel bonus del tetto per i giocatori persi.
 
+### Formazioni da un testo
+- Giornate → Formazioni → «Carica tutte le formazioni»: si incolla il testo
+  copiato da Fantapazz o da WhatsApp (o si carica un file), si controlla e si
+  salva per tutte le squadre. I giocatori si riconoscono dalle rose, un nome
+  incerto non viene indovinato. La pagina della partita di Fantapazz si legge
+  così com'è: ruolo e squadra distinguono gli omonimi.
+
 ### Voti dal file
 - Giornate → Voti: un tasto apre la pagina dei voti di Fantapazz, il file
   scaricato si trascina sulla pagina (o si sceglie dal telefono) e si carica da
@@ -52,6 +59,9 @@ Prima versione numerata (prima l'etichetta era 1.2.0, senza rilasci).
 - Coppa a eliminazione dalla classifica: le prime 8 dopo la giornata scelta, il
   tabellone esce da solo; finale a partita secca.
 - Penalità in classifica, scritte a mano in Competizioni.
+- Coppe europee: un solo passaggio in Nuova Competizione crea il girone a 8, la
+  Champions e l'Europa League coi premi del testo; i tabelloni escono da soli e
+  l'anno dopo si qualificano le prime 8 del campionato.
 - Decreto Salvacalcio: gli importi di partenza sono quelli del regolamento 2026.
   Una lega che non li ha mai scritti usa i nuovi dal prossimo Decreto.
 

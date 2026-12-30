@@ -116,6 +116,13 @@ def colori_pronti(team=None):
 
 
 @register.simple_tag
+def squadre_europee(season):
+    """Le 8 squadre proposte per le coppe europee (services/europa.py)."""
+    from ..services.europa import qualified
+    return qualified(season.league, season) if season and season.league else []
+
+
+@register.simple_tag
 def menu_lega(league):
     """I numeretti del menu della console (services/week.py)."""
     from ..services.week import menu_counts

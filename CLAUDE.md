@@ -287,6 +287,15 @@ giornata dalla pagina Giornate (`admin_save_matchday_formation`): tocca solo
 la copia di quella giornata e, se la giornata ha già punteggi dai voti, li
 ricalcola.
 
+**Carica formazioni** (`admin_lineup_import.html`, `services/lineup_import.py`,
+console e app): da un testo incollato o un file, per tutte le squadre. La
+squadra la dice il giocatore (sta in una rosa sola), l'ordine è quello del testo.
+Un nome che vale per due giocatori o non è in nessuna rosa non si indovina: la
+squadra resta da correggere. Nessun download da Fantapazz: il testo lo copia
+l'admin. Una partita vera copiata dal sito è in
+`tests/data/formazioni_fantapazz.txt` (letta da `_blocks`): un formato nuovo si
+aggiunge con il suo esempio.
+
 ## Tetto salariale, Decreto e premi
 
 Tetto (`League.salary_cap_enabled`, fasi e voci in `services/salary.py`) e
@@ -331,6 +340,10 @@ giornate giocate si ricalcolano solo con la spunta.
   in Competizioni; non passano alla stagione dopo.
 - Coppa dalla classifica: `seed_after` e `seed_teams` (il tabellone esce da
   solo, `seed_cup`), `final_single` per la finale secca.
+- Coppe europee (`services/europa.py`): tre competizioni legate da
+  `settings["europe"]` (`girone`, `champions`, `europa`); il girone ha le sue
+  squadre in `settings["teams"]` e non è mai il campionato
+  (`main_competition`) né un titolo nello storico.
 - La classifica per tetto e Decreto è quella del campionato
   (`salary.app_ranking`), mai le partite di coppa.
 
