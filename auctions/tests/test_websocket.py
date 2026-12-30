@@ -159,7 +159,8 @@ class WebSocketFlowTests(TransactionTestCase):
         p = await Participant.objects.acreate(display_name="Ann", credits=Decimal("1000"))
         await Auction.objects.filter(pk=auction.id).aupdate(
             sealed_bids=True, sealed_round=1, sealed_floor=Decimal("151"),
-            sealed_ends_at=timezone.now() + timedelta(seconds=30), ends_at=None,
+            # un orario che contiene «200»: non è la cifra della busta
+            sealed_ends_at=(timezone.now() + timedelta(seconds=30)).replace(microsecond=320024), ends_at=None,
         )
         bidder = await self._connect(auction.id, p.id)
         watcher = await self._connect(auction.id, None)
@@ -176,7 +177,7 @@ class WebSocketFlowTests(TransactionTestCase):
             state = await self._await_type(watcher, "state", tries=8)
         self.assertEqual(state["sealed"]["submitted"], 1)
         self.assertEqual(state["sealed"]["reveal"], [])
-        self.assertNotIn("200", json.dumps(state["sealed"]))
+        self.assertNotIn("200", json.dumps({k: v for k, v in state["sealed"].items() if k != "ends_at"}))
 
         await bidder.disconnect()
         await watcher.disconnect()
