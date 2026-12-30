@@ -34,7 +34,8 @@ Prima versione numerata (prima l'etichetta era 1.2.0, senza rilasci).
 - Giornate → Formazioni → «Carica tutte le formazioni»: si incolla il testo
   copiato da Fantapazz o da WhatsApp (o si carica un file), si controlla e si
   salva per tutte le squadre. I giocatori si riconoscono dalle rose, un nome
-  incerto non viene indovinato.
+  incerto non viene indovinato. La pagina della partita di Fantapazz si legge
+  così com'è: ruolo e squadra distinguono gli omonimi.
 
 ### Voti dal file
 - Giornate → Voti: un tasto apre la pagina dei voti di Fantapazz, il file

@@ -292,7 +292,9 @@ console e app): da un testo incollato o un file, per tutte le squadre. La
 squadra la dice il giocatore (sta in una rosa sola), l'ordine è quello del testo.
 Un nome che vale per due giocatori o non è in nessuna rosa non si indovina: la
 squadra resta da correggere. Nessun download da Fantapazz: il testo lo copia
-l'admin.
+l'admin. Una partita vera copiata dal sito è in
+`tests/data/formazioni_fantapazz.txt` (letta da `_blocks`): un formato nuovo si
+aggiunge con il suo esempio.
 
 ## Tetto salariale, Decreto e premi
 

@@ -7,6 +7,11 @@ serve che il testo nomini le squadre, e due formazioni affiancate si separano da
 sole. L'ordine è quello del testo: i primi undici (o quelli prima di «Panchina»)
 sono titolari, gli altri la panchina. Niente viene indovinato: un nome incerto
 resta fuori e lo si dice.
+
+La pagina della partita di Fantapazz si copia sempre allo stesso modo: ruolo,
+nome, partita («Rom-Mon») e voto su righe diverse, una squadra dopo l'altra. Lì
+(``_blocks``) ruolo e partita distinguono gli omonimi e si sa a quale squadra
+manca un giocatore. I gol e gli assist nel testo non ci sono: arrivano dai voti.
 """
 import re
 import unicodedata
@@ -19,6 +24,8 @@ from .formation import (_is_mantra, _module_slots, _modules_for, _saved_lineup, 
                         admin_save_matchday_formation, is_editable)
 from .voti import _sheet_rows
 
+MATCH = re.compile(r"^[A-Za-z]{3}\s*-\s*[A-Za-z]{3}$")
+ROLE = re.compile(r"^(?:Por|[A-Z][a-z]?)(?:\s*[;,/ ]\s*[A-Z][a-z]?)*$")
 MAX_TEXT = 200_000
 MAX_LINES = 3000
 BENCH = re.compile(r"\b(panchina|panchinari|riserve|a disposizione)\b", re.I)
@@ -183,6 +190,78 @@ def text_from_file(content, filename):
     return "\n".join("\t".join("" if c is None else str(c) for c in row) for row in rows)
 
 
+def _blocks(text):
+    """Le formazioni nel formato di Fantapazz: ``[{"starters": [...], "bench":
+    [...]}]`` con ``(ruolo, nome, partita)``; vuoto se il testo è fatto diverso."""
+    lines = [ln.strip() for ln in text.replace("\t", "\n").splitlines() if ln.strip()][:MAX_LINES * 4]
+    blocks, part = [], "starters"
+    for i, line in enumerate(lines):
+        if line.lower() == "titolari":
+            blocks.append({"starters": [], "bench": []})
+            part = "starters"
+        elif BENCH.fullmatch(line):
+            part = "bench"
+        elif i + 2 < len(lines) and ROLE.match(line) and MATCH.match(lines[i + 2]):
+            if not blocks:
+                blocks.append({"starters": [], "bench": []})
+            blocks[-1][part].append((line, lines[i + 1], lines[i + 2]))
+    return blocks if sum(len(b["starters"]) for b in blocks) >= 8 else []
+
+
+def _plays_for(player, clubs):
+    return any(_plain(player.team).replace(" ", "").startswith(c) for c in clubs)
+
+
+def _narrow(players, role, match):
+    """Fra gli omonimi, chi ha il ruolo e il club della riga (se qualcuno li ha)."""
+    clubs = [_plain(c).strip() for c in match.split("-")]
+    for test in (lambda p: _plays_for(p, clubs),
+                 lambda p: p.role == role[0] or role in p.role_list):
+        players = {p for p in players if test(p)} or players
+    return players
+
+
+def _read_block(block, names, owner):
+    """Riconosce un blocco: la squadra è quella della maggioranza dei suoi
+    giocatori; chi non torna finisce in ``missing`` col perché."""
+    picked = {}
+    for entry in block["starters"] + block["bench"]:
+        role, name, match = entry
+        found, _unsure = names.read(name)
+        players = set.intersection(*found) if found else set()
+        picked[entry] = _narrow(players, role, match)
+    votes = defaultdict(int)
+    for players in picked.values():
+        if len(players) == 1:
+            votes[owner[next(iter(players))]] += 1
+    if not votes:
+        return None, {}, []
+    team = max(votes, key=votes.get)
+    mine = [p for p in owner if owner[p] == team]
+    out, missing, used = {"starters": [], "bench": []}, {"starters": [], "bench": []}, set()
+    for part in ("starters", "bench"):
+        for entry in block[part]:
+            role, name, match = entry
+            clubs = [_plain(c).strip() for c in match.split("-")]
+            players = {p for p in picked[entry] if owner[p] == team and p.id not in used}
+            if not any(_plays_for(p, clubs) for p in players):
+                # Scritto in un altro modo, o un omonimo di un altro club: nella
+                # sua rosa stesso cognome, ruolo e club.
+                words = {w for w, initial in _words(name) if not initial and len(w) > 2}
+                players = {p for p in mine if p.id not in used and words & set(p._names) and p.role == role[0]
+                           and _plays_for(p, clubs)} or players
+            if len(players) == 1:
+                player = next(iter(players))
+                used.add(player.id)
+                out[part].append(player)
+                continue
+            other = {owner[p].display_name for p in picked[entry] if owner[p] != team}
+            why = ("più giocatori con questo nome" if players else
+                   f"è nella rosa di {', '.join(sorted(other))}" if other else "non è nella rosa")
+            missing[part].append(f"{name} ({match}): {why}")
+    return team, out, missing
+
+
 def _place(team, starters):
     """``(modulo, undici posti)`` per i titolari riconosciuti, o None se nessun
     modulo li tiene tutti. Fra più moduli possibili (Mantra) vince quello che la
@@ -226,6 +305,18 @@ def read_lineups(league, giornata, text):
     team_names = {_plain(t.display_name).strip() for t in teams}
     lineups = {t.id: {"team": t, "starters": [], "bench": [], "marked": False, "unsure": []} for t in teams}
     seen, unknown, waiting = set(), [], []
+    text = str(text or "")[:MAX_TEXT]
+    blocks = _blocks(text)
+    for block in blocks:
+        team, found, missing = _read_block(block, names, owner)
+        if team is None:
+            unknown.append(", ".join(name for _r, name, _m in block["starters"]))
+            continue
+        row = lineups[team.id]
+        if row["starters"]:
+            continue                    # la stessa squadra due volte: vale la prima
+        row.update(found, missing=missing)
+        seen.update(p.id for p in found["starters"] + found["bench"])
 
     def put(player):
         if player.id in seen:
@@ -234,7 +325,7 @@ def read_lineups(league, giornata, text):
         row = lineups[owner[player].id]
         row["bench" if row["marked"] or len(row["starters"]) >= 11 else "starters"].append(player)
 
-    for line in str(text or "")[:MAX_TEXT].splitlines()[:MAX_LINES]:
+    for line in ([] if blocks else text.splitlines()[:MAX_LINES]):
         if _plain(line).strip() in team_names:
             continue
         for fragment in _fragments(line):
@@ -276,7 +367,13 @@ def read_lineups(league, giornata, text):
             row["problem"] = ""
             rows.append(row)
             continue
-        if row["unsure"]:
+        missing = row.get("missing") or {}
+        row["note"] = ("In panchina non trovo " + "; ".join(missing["bench"]) + "."
+                       if missing.get("bench") else "")
+        if missing.get("starters"):
+            problem = ("Non trovo " + "; ".join(missing["starters"]) + ". Sistema la rosa (o il nome nel listone) "
+                       "e premi di nuovo «Controlla», oppure schiera a mano.")
+        elif row["unsure"]:
             problem = ("Nome che vale per più giocatori: " + ", ".join(row["unsure"])
                        + ". Nel testo scrivilo col nome intero, poi premi «Controlla».")
         elif n < 11:

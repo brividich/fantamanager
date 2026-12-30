@@ -17,9 +17,9 @@ View: views/lineup_import.py, lettura del testo: services/lineup_import.py.
     <summary><svg class="ic"><use href="#i-gear"/></svg> Cosa fare in questa pagina <span class="chev">▼</span></summary>
     <div class="howto-body">
         <ol>
-            <li>Apri le formazioni della giornata su Fantapazz (o il messaggio con le formazioni), seleziona tutto e copia.</li>
-            <li>Incolla qui e premi <b>Controlla</b>: non si salva ancora nulla.</li>
-            <li>Guarda le squadre riconosciute e premi <b>Salva</b>. Poi carica i voti in Giornate.</li>
+            <li>Su Fantapazz apri una partita della giornata, seleziona le due formazioni e copia (va bene anche un messaggio con le formazioni).</li>
+            <li>Incolla qui, una partita sotto l'altra o una alla volta, e premi <b>Controlla</b>: non si salva ancora nulla.</li>
+            <li>Guarda le squadre riconosciute e premi <b>Salva</b>. Poi carica i voti in Giornate: gol, assist e cartellini arrivano da lì.</li>
         </ol>
         <p>Le squadre si riconoscono dai giocatori: non serve scriverle. I primi 11 di ogni squadra sono i titolari, gli altri la panchina nell'ordine del testo. Se hai solo un'immagine, col telefono tieni premuto sul testo nella foto, copialo e incollalo.</p>
     </div>
@@ -46,7 +46,8 @@ View: views/lineup_import.py, lettura del testo: services/lineup_import.py.
             <label class="pn-check" style="margin:0"><input type="checkbox" name="team" value="{{ r.team.id }}" checked>
                 <span><b>{{ r.team.display_name }}, {{ r.module }}</b>
                     <small>{% for p in r.starters %}{{ p.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</small>
-                    <small>Panchina: {% for p in r.bench %}{{ p.name }}{% if not forloop.last %}, {% endif %}{% empty %}nel testo non c'è, vale il resto della rosa{% endfor %}</small></span></label>
+                    <small>Panchina: {% for p in r.bench %}{{ p.name }}{% if not forloop.last %}, {% endif %}{% empty %}nel testo non c'è, vale il resto della rosa{% endfor %}</small>
+                    {% if r.note %}<small>{{ r.note }} Se va bene così, salva.</small>{% endif %}</span></label>
         </li>
         {% elif r.state == "problem" %}
         <li>
