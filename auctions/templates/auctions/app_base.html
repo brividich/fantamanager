@@ -129,9 +129,10 @@ squadra ha l'avviso con la strada per tornare. Stile in static/css/calcio.css.
     <a href="{% url 'app_formazione' %}"{% if here == "app_formazione" %} aria-current="page"{% endif %}>Formazione</a>
     <a href="{% url 'app_live' %}"{% if here == "app_live" %} aria-current="page"{% endif %}>Live e voti</a>
 </nav>
-{% elif participant and here in "app_rosa app_scambi app_altro" %}
+{% elif participant and here in "app_rosa app_contracts app_scambi app_altro" %}
 <nav class="app-sub" aria-label="Squadra">
     <a href="{% url 'app_rosa' %}"{% if here == "app_rosa" %} aria-current="page"{% endif %}>Rosa</a>
+    {% if app_league.contracts_enabled %}<a href="{% url 'app_contracts' %}"{% if here == "app_contracts" %} aria-current="page"{% endif %}>Contratti</a>{% endif %}
     <a href="{% url 'app_scambi' %}"{% if here == "app_scambi" %} aria-current="page"{% endif %}>Scambi</a>
     <a href="{% url 'app_altro' %}"{% if here == "app_altro" %} aria-current="page"{% endif %}>Profilo e colori</a>
 </nav>
@@ -277,6 +278,7 @@ window.showToast = function(msg, type) {
         <a href="{% url 'app_live' %}" class="fm-drawer-link">Live e voti</a>
         <h3>La squadra</h3>
         <a href="{% url 'app_rosa' %}" class="fm-drawer-link">Rosa</a>
+        {% if app_league.contracts_enabled %}<a href="{% url 'app_contracts' %}" class="fm-drawer-link">Contratti</a>{% endif %}
         <a href="{% url 'app_scambi' %}" class="fm-drawer-link">Scambi</a>
         <a href="{% url 'app_altro' %}" class="fm-drawer-link">Profilo, colori e PIN</a>
         <h3>Il mercato</h3>

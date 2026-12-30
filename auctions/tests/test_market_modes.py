@@ -462,7 +462,8 @@ class MarketEndpointsIntegrationTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertTrue(resp.context["is_renewals"])
         self.assertEqual(len(resp.context["my_expiring"]), 1)
-        self.assertContains(resp, "Fase 1: Dichiarazione Rinnovi")
+        self.assertContains(resp, "1. Dichiara i rinnovi")
+        self.assertContains(resp, "Conferma i rinnovi")
 
 
 

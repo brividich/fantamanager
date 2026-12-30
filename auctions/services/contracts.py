@@ -142,6 +142,44 @@ def roll_contract(player_id, *, participant_id=None, by_admin=False, manual_face
             "faces": list(faces)}
 
 
+def to_roll(participant):
+    """I giocatori della squadra col dado contratti ancora da tirare."""
+    return list(Player.objects.filter(owner=participant, contract_years__isnull=True, abroad_list=False)
+                .select_related("footballer").order_by("role", "-cost", "name"))
+
+
+@transaction.atomic
+def roll_all_contracts(participant_id, *, by_admin=False, rng=None):
+    """Tira tutti i dadi contratto che la squadra ha ancora da tirare.
+
+    ``rolls`` è un esito per giocatore, come quello di ``roll_contract``. Un
+    portiere allineato dal dado del compagno di blocco non tira: il suo esito
+    ha ``block``."""
+    team = Participant.objects.select_related("league").get(pk=participant_id)
+    if team.league is None or not team.league.contracts_enabled:
+        return _err("I contratti non sono attivi in questa lega.")
+    rolls = []
+    for player in to_roll(team):
+        player.refresh_from_db(fields=["contract_years"])
+        if player.contract_years is not None:   # l'ha allineato il dado di un compagno
+            mate = next((r["player_name"] for r in reversed(rolls)
+                         if r["player_name"] in {p.name for p in gk_block(player)}), "")
+            rolls.append({"ok": True, "face": None, "years": player.contract_years, "floor": player.contract_years,
+                          "player_name": player.name, "block": mate, "faces": list(contract_faces(team.league))})
+            continue
+        res = roll_contract(player.id, participant_id=team.id, by_admin=by_admin, rng=rng)
+        if res["ok"]:
+            rolls.append(res)
+    if not rolls:
+        return _err("Nessun dado contratti da tirare: tutti i giocatori hanno già una durata.")
+    return {"ok": True, "rolls": rolls, "message": rolls_text(rolls)}
+
+
+def rolls_text(rolls):
+    """«Kean 2 anni, Dybala 1 anno»: gli esiti di più dadi in una riga."""
+    return ", ".join(f"{r['player_name']} {r['years']} ann{'o' if r['years'] == 1 else 'i'}" for r in rolls)
+
+
 @transaction.atomic
 def set_contract(player_id, years, *, note=""):
     """Admin: imposta a mano la durata (es. rose importate da un'altra stagione)."""
@@ -171,6 +209,19 @@ def _sync_block(player):
             mate.save(update_fields=["contract_years"])
 
 
+def u21_problem(league, participant):
+    """Perché la squadra non può dichiarare la scommessa Under 21 adesso, o ''."""
+    from ..models import CapPhase
+
+    phase = CapPhase.objects.filter(league=league, season=league.season_number).order_by("-started_at").first()
+    if phase is not None and phase.kind != CapPhase.Kind.SUMMER:
+        return "La scommessa Under 21 vale solo nel mercato estivo."
+    if ContractEvent.objects.filter(league=league, participant=participant, season=league.season_number,
+                                    note__startswith="Scommessa Under 21").exists():
+        return "Hai già dichiarato la scommessa Under 21 in questa stagione."
+    return ""
+
+
 @transaction.atomic
 def declare_u21(player_id, *, participant_id=None, by_admin=False):
     """Scommessa Under 21 (5.10): dopo l'acquisto all'asta estiva, 3 anni fissi."""
@@ -180,16 +231,9 @@ def declare_u21(player_id, *, participant_id=None, by_admin=False):
     league = player.owner.league
     if player.contract_years is not None:
         return _err("La scommessa Under 21 si dichiara subito dopo l'acquisto, prima del dado contratti.")
-    from ..models import CapPhase
-
-    phase = CapPhase.objects.filter(league=league, season=league.season_number).order_by("-started_at").first()
-    if phase is not None and phase.kind != CapPhase.Kind.SUMMER:
-        return _err("La scommessa Under 21 vale solo nel mercato estivo.")
-    already = ContractEvent.objects.filter(
-        league=league, participant=player.owner, season=league.season_number, note__startswith="Scommessa Under 21",
-    ).exists()
-    if already:
-        return _err("Hai già dichiarato la scommessa Under 21 in questa stagione.")
+    problem = u21_problem(league, player.owner)
+    if problem:
+        return _err(problem)
     years = int(contract_rules(league)["u21_years"])
     player.contract_years = years
     player.save(update_fields=["contract_years"])
@@ -263,7 +307,7 @@ def expiring(participant):
 
 
 @transaction.atomic
-def declare_renewals(participant_id, renew_ids):
+def declare_renewals(participant_id, renew_ids, *, by_admin=False):
     """Dichiarazione dei rinnovi (4.1): chi non è nella lista è svincolato subito.
 
     Si fa una volta sola per stagione, prima di tirare il dado rinnovo,
@@ -285,11 +329,28 @@ def declare_renewals(participant_id, renew_ids):
             p.renewal_declared = True
             p.save(update_fields=["renewal_declared"])
         else:
-            _log(league, p, ContractEvent.Kind.NOT_RENEWED, participant=participant, note="Non dichiarato per il rinnovo")
             released.append(p.name)
-            _release(p, "Contratto scaduto, non rinnovato")
-            p.save(update_fields=["owner", "cost", "contract_years", "renewal_declared"])
+            _not_renewed(league, p, by_admin=by_admin)
     return {"ok": True, "renewing": len(players) - len(released), "released": released}
+
+
+def _not_renewed(league, player, *, by_admin=False):
+    _log(league, player, ContractEvent.Kind.NOT_RENEWED, participant=player.owner, by_admin=by_admin,
+         note="Non dichiarato per il rinnovo")
+    _release(player, "Contratto scaduto, non rinnovato")
+    player.save(update_fields=["owner", "cost", "contract_years", "renewal_declared"])
+
+
+@transaction.atomic
+def release_undeclared(league):
+    """4.1, a mercato rinnovi chiuso: chi non è stato dichiarato è svincolato,
+    con le stesse righe di registro di una dichiarazione (contano nel bonus
+    «giocatori persi» del tetto)."""
+    players = list(Player.objects.select_for_update(of=("self",)).select_related("owner").filter(
+        owner__league=league, contract_years=0, abroad_list=False, renewal_declared__isnull=True))
+    for p in players:
+        _not_renewed(league, p)
+    return len(players)
 
 
 @transaction.atomic

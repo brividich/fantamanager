@@ -1111,24 +1111,10 @@ def resolve_market_session(session_id):
         return summary
 
     if session.session_type == MarketSession.SessionType.RENEWALS:
-        from .contracts import close_renewals
-        # Comma 4.1: Chi non è stato dichiarato per il rinnovo è svincolato
-        undeclared = list(Player.objects.filter(
-            owner__league=session.league,
-            contract_years=0,
-            abroad_list=False,
-            renewal_declared__isnull=True,
-        ))
-        auto_released = []
-        for p in undeclared:
-            auto_released.append({
-                "player_name": p.name,
-                "participant_name": p.owner.display_name if p.owner else "Svincolato",
-            })
-            p.owner = None
-            p.cost = Decimal("0")
-            p.contract_years = None
-            p.save(update_fields=["owner", "cost", "contract_years"])
+        from .contracts import close_renewals, release_undeclared
+        # Comma 4.1: chi non è stato dichiarato per il rinnovo è svincolato
+        # (le righe del registro finiscono qui sotto fra i non rinnovati).
+        release_undeclared(session.league)
 
         # Gather ContractEvents from current season
         from ..models import ContractEvent
@@ -1164,7 +1150,7 @@ def resolve_market_session(session_id):
             "released": [
                 {"player_name": e.player_name, "participant_name": e.participant_name}
                 for e in not_renewed_events
-            ] + auto_released,
+            ],
             "total_acquisitions": len(renewed_events),
             "total_ties": 0,
             "open_ties": 0,
@@ -1604,9 +1590,9 @@ def confirm_market_releases(session_id, winner_id, choices, *, roll_dice=False, 
     """La conferma dopo lo spoglio: per ogni giocatore vinto da ``winner_id``
     chi esce (``choices`` = ``{bid_id: player_id}``, anche fuori lista), tutto
     o niente. Con ``roll_dice`` (e i contratti attivi) tira subito il dado
-    contratti dei giocatori presi; altrimenti restano da tirare in Rosa e
-    nella pagina Contratti. ``participant_id``: la squadra dall'app; None:
-    l'admin."""
+    contratti dei giocatori presi; altrimenti restano da tirare nella
+    pagina Contratti (app e console). ``participant_id``: la squadra dall'app; None:
+    l'admin. ``rolls`` sono gli esiti dei dadi, per rivederli nella pagina."""
     session = MarketSession.objects.select_related("league").filter(pk=session_id).first()
     if session is None:
         return {"ok": False, "message": "Sessione non trovata: ricarica la pagina."}
@@ -1655,12 +1641,13 @@ def confirm_market_releases(session_id, winner_id, choices, *, roll_dice=False, 
         out = next((w for w in (MarketSession.objects.get(pk=session.pk).results_summary or {}).get("won", [])
                     if w.get("bid_id") == entry["bid_id"]), entry)
         lines.append(f"{entry['player_name']} al posto di {out.get('released_player') or '—'}")
-    dice = []
+    dice, rolls = [], []
     if roll_dice and session.league.contracts_enabled:
         from .contracts import roll_contract
         for entry, _raw in picks:
             res = roll_contract(entry["player_id"], participant_id=participant_id, by_admin=participant_id is None)
             if res.get("ok"):
+                rolls.append(res)
                 dice.append(f"{entry['player_name']} {res['years']} ann{'o' if res['years'] == 1 else 'i'}")
             else:
                 dice.append(f"{entry['player_name']}: {res.get('message', 'dado non tirato')}")
@@ -1668,8 +1655,8 @@ def confirm_market_releases(session_id, winner_id, choices, *, roll_dice=False, 
     if dice:
         message += " Dadi contratto: " + ", ".join(dice) + "."
     elif session.league.contracts_enabled:
-        message += " I dadi del contratto restano da tirare (Rosa o pagina Contratti)."
-    return {"ok": True, "message": message, "dice": dice}
+        message += " I dadi del contratto restano da tirare (nell'app: Squadra → Contratti)."
+    return {"ok": True, "message": message, "dice": dice, "rolls": rolls}
 
 
 def _other_pending(session):

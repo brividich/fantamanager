@@ -108,8 +108,12 @@ from .contracts import (
     is_renewals_window_open,
     min_years as contract_min_years,
     new_season,
+    roll_all_contracts,
     roll_contract,
     roll_renewal,
+    rolls_text as contract_rolls_text,
+    to_roll as contracts_to_roll,
+    u21_problem,
     set_contract,
 )
 from .trade import (
@@ -226,6 +230,10 @@ __all__ = [
     # contracts
     "abroad_compensation",
     "roll_contract",
+    "roll_all_contracts",
+    "contract_rolls_text",
+    "contracts_to_roll",
+    "u21_problem",
     "contract_faces",
     "contract_rules",
     "declare_u21",

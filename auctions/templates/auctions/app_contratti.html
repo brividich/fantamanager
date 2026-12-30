@@ -1,0 +1,55 @@
+{% extends "auctions/app_base.html" %}
+{% load fm_calcio %}
+{% block title %}Contratti — FantaManager{% endblock %}
+{% block app %}
+<div class="tab-head">
+    <h1>Contratti</h1>
+    <p>{% if contracts_on %}{{ participant.display_name }}, stagione {{ app_league.season_number }}{% if renewals_window %}, rinnovi aperti{% endif %}{% else %}Spenti in questa lega{% endif %}</p>
+</div>
+
+<details class="howto noprint">
+    <summary><svg class="ic"><use href="#i-doc"/></svg> Cosa fare in questa pagina <span class="chev">▼</span></summary>
+    <div class="howto-body">
+        Quanti anni resta ogni tuo giocatore, e chi rinnovi quando il contratto finisce.
+        {% if contracts_on %}
+        <ol>
+            <li>A fine campionato la lega apre i rinnovi: togli la spunta a chi lasci andare e tocca <b>Conferma i rinnovi</b>.</li>
+            <li>Per ogni giocatore dichiarato tocca <b>Tira il rinnovo</b>: verde resta, rosso se ne va.</li>
+            <li>Dopo ogni acquisto tocca <b>Tira</b> (o <b>Tira tutti</b>): il dado dice gli anni. Un prezzo alto garantisce un minimo di 2 o 3 anni.</li>
+            <li>In <b>Quando scadono</b> trovi gli anni che restano a tutti; in <b>Com'è andata</b> i dadi già tirati.</li>
+        </ol>
+        <div class="tip"><svg class="ic"><use href="#i-bulb"/></svg> Il risultato lo decide il sito nel momento in cui tiri: il filmato si può saltare toccandolo.</div>
+        {% else %}
+        <ol><li>In questa lega i giocatori non hanno una durata: non c'è niente da fare. I contratti li accende chi gestisce la lega.</li></ol>
+        {% endif %}
+    </div>
+</details>
+
+{% if contracts_on %}
+{% include "auctions/_my_contracts.html" with ct_next="contratti" %}
+
+<section class="pn-sec">
+    <h2 class="fc-h">Quando scadono</h2>
+    {% if signed %}
+    <ul class="fc-rows">
+        {% for years, players in signed %}
+        <li><span>{% if years == 1 %}Ultimo anno{% else %}{{ years }} anni{% endif %}<small>{% for p in players %}{{ p.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</small></span><strong>{{ players|length }}</strong></li>
+        {% endfor %}
+    </ul>
+    {% else %}<p class="fc-note">Nessun giocatore ha ancora una durata{% if my_to_roll %}: tira i dadi qui sopra{% endif %}.</p>{% endif %}
+</section>
+
+{% if contract_events %}
+<section class="pn-sec">
+    <h2 class="fc-h">Com'è andata</h2>
+    <ul class="fc-rows">
+        {% for e in contract_events %}
+        <li><span>{{ e.player_name|default:"—" }}<small>{{ e.get_kind_display }}{% if e.note %}, {{ e.note }}{% endif %}{% if e.by_admin %} (dall'admin){% endif %}, {{ e.created_at|date:"d/m/Y H:i" }}</small></span><strong>{% if e.years %}{{ e.years }}a{% else %}–{% endif %}</strong></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+{% if contract_clip %}{% include "auctions/_contract_clip.html" %}{% endif %}
+{% include "auctions/_dice_roll.html" %}
+{% endif %}
+{% endblock %}

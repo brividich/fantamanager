@@ -325,3 +325,122 @@ class AnimatedDiceTests(TestCase):
         self.assertEqual((data["face"], data["block"]), (None, "Sommer"))
         self.assertIn("blocco portieri", data["feedback_message"])
         self.assertNotIn("None", data["feedback_message"])
+
+
+class ContractsPageTests(TestCase):
+    """Squadra → Contratti: rinnovi e dadi in un posto solo, sempre raggiungibile,
+    col filmato per chi allena e mai per l'admin."""
+
+    CLIP = 'id="fmc-tpl"'
+
+    def setUp(self):
+        self.owner = User.objects.create_user("admin", password="pw")
+        self.league = League.objects.create(name="L", owner=self.owner, contracts_enabled=True)
+        self.a = Participant.objects.create(display_name="Alfa", league=self.league)
+        self.b = Participant.objects.create(display_name="Beta", league=self.league)
+        self._play_as(self.a)
+
+    def _play_as(self, team):
+        s = self.client.session
+        s["participant_id"] = team.id
+        s.save()
+
+    def _player(self, name, role="A", owner=None, **kw):
+        return Player.objects.create(name=name, role=role, league=self.league, owner=owner or self.a, **kw)
+
+    def test_purchases_are_rolled_without_a_renewals_session(self):
+        self._player("Dybala", cost=Decimal("10"))
+        page = self.client.get(reverse("app_contracts"))
+        self.assertContains(page, 'data-dice="contract" data-player="Dybala"')
+        self.assertContains(page, self.CLIP)
+        self.assertContains(self.client.get(reverse("app_home")), "1 dado da tirare")
+        self.assertContains(self.client.get(reverse("app_rosa")), reverse("app_contracts"))
+
+    def test_new_season_renewals_are_declared_here(self):
+        """«Nuova stagione» apre i rinnovi senza una sessione di mercato."""
+        keep, drop = self._player("Kean", contract_years=0), self._player("Belotti", contract_years=0)
+        self.assertContains(self.client.get(reverse("app_contracts")), "I rinnovi non sono aperti")
+        League.objects.filter(pk=self.league.pk).update(renewals_open=True)
+        self.assertContains(self.client.get(reverse("app_contracts")), "Conferma i rinnovi")
+        resp = self.client.post(reverse("app_renewals_declare"), {"renew": [keep.id], "next": "contratti"})
+        self.assertRedirects(resp, reverse("app_contracts"))
+        drop.refresh_from_db()
+        self.assertIsNone(drop.owner)
+        self.assertContains(self.client.get(reverse("app_contracts")), 'data-dice="renewal" data-player="Kean"')
+
+    def test_roll_all(self):
+        for i in range(3):
+            self._player(f"P{i}")
+        other = self._player("Altrui", owner=self.b)
+        data = self.client.post(reverse("app_contract_roll_all"), HTTP_X_REQUESTED_WITH="XMLHttpRequest").json()
+        self.assertEqual(sorted(r["player_name"] for r in data["rolls"]), ["P0", "P1", "P2"])
+        self.assertFalse(Player.objects.filter(owner=self.a, contract_years=None).exists())
+        other.refresh_from_db()
+        self.assertIsNone(other.contract_years)
+        self.assertFalse(contracts.roll_all_contracts(self.a.id)["ok"])     # niente da tirare
+
+    def test_roll_all_keeps_the_goalkeeper_block(self):
+        self._player("Sommer", "P", team="INT", cost=Decimal("30"))
+        self._player("Martinez", "P", team="INT", cost=Decimal("1"))
+        rolls = contracts.roll_all_contracts(self.a.id, rng=Fixed(2))["rolls"]    # un dado solo
+        self.assertEqual([(r["player_name"], r["years"], r.get("block")) for r in rolls],
+                         [("Sommer", 2, None), ("Martinez", 2, "Sommer")])
+
+    def test_under21_choice_leaves_out_who_is_older(self):
+        from ..models import Footballer
+        old = Footballer.objects.create(name="Vecchio", api_id=1, age=33)
+        young = Footballer.objects.create(name="Giovane", api_id=2, age=19)
+        self._player("Vecchio", footballer=old)
+        y = self._player("Giovane", footballer=young)
+        page = self.client.get(reverse("app_contracts"))
+        self.assertEqual([p.name for p in page.context["u21_choices"]], ["Giovane"])
+        self.client.post(reverse("app_contract_u21", args=[y.id]), {"next": "contratti"})
+        page = self.client.get(reverse("app_contracts"))
+        self.assertEqual(page.context["u21_choices"], [])                        # una per stagione
+
+    def test_the_admin_never_gets_the_clip(self):
+        self._player("Dybala")
+        self.client.force_login(self.owner)
+        console = self.client.get(reverse("admin_contracts") + f"?league={self.league.id}")
+        self.assertContains(console, "window.FMDice")
+        self.assertNotContains(console, self.CLIP)
+        self._play_as(self.a)                                                   # «Vedi come»
+        page = self.client.get(reverse("app_contracts"))
+        self.assertContains(page, "window.FMDice")
+        self.assertNotContains(page, self.CLIP)
+        Participant.objects.filter(pk=self.a.pk).update(user=self.owner)        # la sua squadra
+        self.assertContains(self.client.get(reverse("app_contracts")), self.CLIP)
+
+    def test_admin_rolls_all_and_declares_for_a_team(self):
+        self.client.force_login(self.owner)
+        self._player("P0")
+        self._player("P1", owner=self.b)
+        url = reverse("admin_contracts_action")
+        self.client.post(url, {"league_id": self.league.id, "action": "roll_all", "team_id": self.a.id})
+        self.assertFalse(Player.objects.filter(owner=self.a, contract_years=None).exists())
+        self.assertTrue(Player.objects.filter(owner=self.b, contract_years=None).exists())
+        self.client.post(url, {"league_id": self.league.id, "action": "roll_all"})
+        self.assertFalse(Player.objects.filter(contract_years=None).exists())
+        League.objects.filter(pk=self.league.pk).update(renewals_open=True)
+        Player.objects.update(contract_years=0)
+        self.assertContains(self.client.get(reverse("admin_contracts") + f"?league={self.league.id}"),
+                            "Dichiara per la squadra")
+        self.client.post(url, {"league_id": self.league.id, "action": "declare", "team_id": self.b.id})
+        self.assertFalse(Player.objects.filter(owner=self.b).exists())
+        ev = ContractEvent.objects.get(kind=ContractEvent.Kind.NOT_RENEWED)
+        self.assertEqual((ev.participant, ev.by_admin), (self.b, True))
+        foreign = Participant.objects.create(display_name="X", league=League.objects.create(name="Altra"))
+        resp = self.client.post(url, {"league_id": self.league.id, "action": "roll_all", "team_id": foreign.id})
+        self.assertEqual(resp.status_code, 403)
+
+    def test_closing_the_renewals_market_logs_who_was_not_declared(self):
+        """Contano come non rinnovati (bonus del tetto), come in una dichiarazione."""
+        from ..services.market import resolve_market_session
+        p = self._player("Belotti", contract_years=0)
+        session = MarketSession.objects.create(league=self.league, title="Rinnovi", status=MarketSession.Status.OPEN,
+                                               session_type=MarketSession.SessionType.RENEWALS)
+        summary = resolve_market_session(session.id)
+        p.refresh_from_db()
+        self.assertIsNone(p.owner)
+        self.assertEqual(summary["released"], [{"player_name": "Belotti", "participant_name": "Alfa"}])
+        self.assertTrue(ContractEvent.objects.filter(kind=ContractEvent.Kind.NOT_RENEWED, participant=self.a).exists())
