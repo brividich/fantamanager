@@ -415,9 +415,27 @@ Apertura dalla pagina: openCompWizard() / closeCompWizard().
                 <!-- Opzione Andata e Ritorno per Coppe -->
                 <div class="cwz-field-box" id="cwz-two-legged-wrap" style="display:none;">
                     <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin:0;font-size:13px;font-weight:700;color:var(--ink);text-transform:none;">
-                        <input type="checkbox" name="two_legged" value="1" id="cwz-two-legged" style="width:18px;height:18px;accent-color:var(--cwz-accent)">
+                        <input type="checkbox" name="two_legged" value="1" id="cwz-two-legged" onchange="document.getElementById('cwz-final-single').style.display = this.checked ? 'flex' : 'none'" style="width:18px;height:18px;accent-color:var(--cwz-accent)">
                         <span>Sfide con Andata e Ritorno (Doppio confronto a tabellone)</span>
                     </label>
+                    <label id="cwz-final-single" style="display:none;align-items:center;gap:10px;cursor:pointer;margin:10px 0 0;font-size:13px;font-weight:700;color:var(--ink);text-transform:none;">
+                        <input type="checkbox" name="final_single" value="1" checked style="width:18px;height:18px;accent-color:var(--cwz-accent)">
+                        <span>Finale a partita secca</span>
+                    </label>
+                </div>
+                <div class="cwz-field-box" id="cwz-seed-wrap" style="display:none;">
+                    <label for="cwz-seed-mode">Chi partecipa</label>
+                    <select name="seed_mode" id="cwz-seed-mode" onchange="document.getElementById('cwz-seed-row').style.display = this.value ? 'grid' : 'none'">
+                        <option value="">Tutte le squadre, tabellone subito</option>
+                        <option value="standings">Le prime del campionato, dopo una giornata</option>
+                    </select>
+                    <div id="cwz-seed-row" style="display:none;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+                        <div><label for="cwz-seed-teams">Quante squadre</label>
+                            <select name="seed_teams" id="cwz-seed-teams"><option value="4">4</option><option value="8" selected>8</option><option value="16">16</option></select></div>
+                        <div><label for="cwz-seed-after">Classifica dopo la giornata</label>
+                            <input type="number" name="seed_after" id="cwz-seed-after" value="8" min="1" max="{{ season.matchdays|default:38 }}"></div>
+                        <div style="grid-column:1/-1;font-size:13px;color:var(--muted);line-height:1.45;">La prima contro l'ultima, la seconda contro la penultima. Il tabellone esce da solo quando quella giornata è calcolata.</div>
+                    </div>
                 </div>
 
                 <!-- Opzione Selezione Squadre per Supercoppa -->
@@ -601,6 +619,8 @@ Apertura dalla pagina: openCompWizard() / closeCompWizard().
         const endGWrap = document.getElementById("cwz-end-g-wrap");
 
         if (twoLeggedWrap) twoLeggedWrap.style.display = (kind === 'KNOCKOUT' || kind === 'GROUPS_KNOCKOUT') ? 'block' : 'none';
+        const seedWrap = document.getElementById("cwz-seed-wrap");
+        if (seedWrap) seedWrap.style.display = (kind === 'KNOCKOUT') ? 'block' : 'none';
         if (supercoppaWrap) supercoppaWrap.style.display = (kind === 'SUPERCOPPA') ? 'block' : 'none';
         if (endGWrap) endGWrap.style.display = (kind === 'SUPERCOPPA') ? 'none' : 'block';
 

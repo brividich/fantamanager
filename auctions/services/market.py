@@ -2395,9 +2395,8 @@ def waiver_order(session, participants):
         season = session.league.seasons.order_by("-created_at").first()
         if season:
             try:
-                from .calendar import standings
-                std = standings(season)
-                order_ids = [r["participant_id"] for r in reversed(std) if r["participant_id"] in all_participants]
+                from .salary import app_ranking
+                order_ids = [pid for pid in reversed(app_ranking(session.league) or []) if pid in all_participants]
             except Exception:
                 order_ids = []
     elif order_type == "rolling":

@@ -123,6 +123,11 @@ def setup_knockout_competition(competition, team_ids=None, start_giornata=1, two
         seeds.append(None)  # Byes for top seeds
 
     competition.fixtures.all().delete()
+    if (competition.settings or {}).get("seed_after"):
+        # Il primo turno esce dalla classifica: adesso se la giornata è già
+        # calcolata, se no da solo appena lo è (advance_season_cups).
+        from .knockout import advance_knockout
+        return advance_knockout(competition)
 
     # Determine rounds: e.g. Quarti (8), Semifinali (4), Finale (2)
     stage_names = {2: "Finale", 4: "Semifinale", 8: "Quarti di finale", 16: "Ottavi di finale"}
@@ -482,6 +487,7 @@ def _compute_groups_standings(competition):
             h["drawn"] += 1
             a["drawn"] += 1
 
+    fantapunti = _fantapunti(competition, fixtures.filter(stage__startswith="Girone"))
     grouped_tables = {}
     for gname, table_dict in groups.items():
         tbl = []
@@ -489,7 +495,9 @@ def _compute_groups_standings(competition):
             if data["team"]:
                 data["goal_diff"] = data["goals_for"] - data["goals_against"]
                 tbl.append(data)
-        tbl.sort(key=lambda x: (x["points"], x["goal_diff"], x["goals_for"]), reverse=True)
+        tbl.sort(reverse=True, key=lambda x: scoring.table_key(
+            competition.season.rules, x["points"], x["goal_diff"], x["goals_for"], x["goals_against"],
+            fantapunti.get(x["team"].id, 0)))
         grouped_tables[gname] = tbl
 
     return {
@@ -499,7 +507,45 @@ def _compute_groups_standings(competition):
     }
 
 
-def _compute_round_robin_standings(competition):
+def _fantapunti(competition, fixtures):
+    """``{squadra: fantapunti}`` nelle giornate giocate di ``fixtures``."""
+    totals = defaultdict(Decimal)
+    rows = (GiornataScore.objects.filter(giornata_id__in=list(fixtures.values_list("giornata_id", flat=True)))
+            .exclude(giornata__status=Giornata.Status.LIVE))
+    for pid, total in rows.values_list("participant_id", "total"):
+        totals[pid] += total
+    return totals
+
+
+def penalties(competition):
+    """Le penalità in classifica scritte dall'admin: ``[{"team", "points", "note"}]``."""
+    return list((competition.settings or {}).get("penalties") or [])
+
+
+def seed_cup(competition):
+    """Coppa con ``seed_after``: le prime ``seed_teams`` del campionato dopo
+    quella giornata, dalla prima all'ultima (1ª contro 8ª, 2ª contro 7ª…).
+    None finché la giornata non è calcolata o il campionato non c'è."""
+    from .matchday_view import main_competition
+
+    settings = competition.settings or {}
+    after = int(settings.get("seed_after") or 0)
+    season = competition.season
+    if not season.giornate.filter(number=after, status=Giornata.Status.SCORED).exists():
+        return None
+    championship = main_competition(season)
+    if championship is None or championship.kind == Competition.Type.TOTAL_POINTS:
+        return None
+    championship.season = season
+    rows = [r["team"].id for r in _compute_round_robin_standings(championship, up_to=after)["standings"]
+            if r["played"] and r["team"].is_active]
+    wanted = min(len(rows), int(settings.get("seed_teams") or 8))
+    if wanted < 2:
+        return None
+    return rows[:2 ** int(math.log2(wanted))]
+
+
+def _compute_round_robin_standings(competition, up_to=None):
     """Standings table for classic head-to-head fixtures."""
     fixtures = competition.fixtures.select_related("home", "away", "giornata")
     teams = defaultdict(lambda: {
@@ -560,7 +606,14 @@ def _compute_round_robin_standings(competition):
             data["form"] = data["results"][-6:]     # andamento: le ultime sei (V, P, S)
             table.append(data)
 
-    table.sort(key=lambda x: (x["points"], x["goal_diff"], x["goals_for"], x["total_fantapunti"]), reverse=True)
+    for p in penalties(competition):
+        for data in table:
+            if data["team"].id == p["team"]:
+                data["points"] -= p["points"]
+                data["penalty"] = data.get("penalty", 0) + p["points"]
+    table.sort(reverse=True, key=lambda x: scoring.table_key(
+        competition.season.rules, x["points"], x["goal_diff"], x["goals_for"], x["goals_against"],
+        x["total_fantapunti"]))
     return {"kind": "table", "standings": table}
 
 
@@ -683,8 +736,9 @@ def roll_season(league):
     )
     Giornata.objects.bulk_create([Giornata(season=new, number=n) for n in range(1, new.matchdays + 1)])
     for comp in old.competitions.filter(is_active=True).order_by("id"):
-        clone = Competition.objects.create(season=new, name=comp.name, kind=comp.kind,
-                                           settings=dict(comp.settings or {}))
+        # Vincitrice e penalità sono dell'anno finito.
+        clone = Competition.objects.create(season=new, name=comp.name, kind=comp.kind, settings={
+            k: v for k, v in (comp.settings or {}).items() if k not in ("winner_id", "penalties")})
         build_schedule(clone)
     return new
 

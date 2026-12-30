@@ -220,6 +220,7 @@ body:not(.role-tv) .wrap .fg .fa-offer-btn:disabled { background: var(--fm-surfa
 .bench-player .who small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
 .bench-player:hover .who, .bench-player.is-on .who { text-decoration: underline; text-underline-offset: 3px; }
 .bench-player.is-on { background: var(--fm-note); }
+.bench-player.is-out > :is(.fc-kit, .fc-face) { opacity: .4; } .bench-player.is-out .who { color: var(--muted); font-weight: 500; } .bench-player.is-out .who::after { content: "fuori"; font-size: 13px; }
 .bench-move { display: flex; flex: none; }
 .bench-move button { width: 42px; height: 42px; min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--fm-strong); font-size: 12px; cursor: pointer; }
 .bench-player:first-child .bench-up, .bench-player:last-child .bench-down { opacity: .25; pointer-events: none; }

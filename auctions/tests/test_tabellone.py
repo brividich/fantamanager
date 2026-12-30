@@ -39,7 +39,7 @@ class TabelloneTests(TestCase):
         self.a.refresh_from_db()
         self.a.credits -= 50
         self.a.save()
-        report = season.midseason(self.league.id, mid_order=[self.b.id, self.a.id])   # A secondo: +150
+        report = season.midseason(self.league.id, mid_order=[self.b.id, self.a.id])   # A secondo: +50
         self.assertTrue(report["ok"])
         self.client.force_login(self.owner)
         self.client.post(reverse("admin_adjust_team_credits", args=[self.a.id]),
@@ -53,7 +53,7 @@ class TabelloneTests(TestCase):
         self.assertEqual(t["summer_spent"], Decimal("-400"))
         self.assertGreater(t["summer_income"], 0)          # lo svincolo rende qualcosa
         self.assertEqual(t["trades"], Decimal("-50"))
-        self.assertEqual(t["decree"], Decimal("150"))
+        self.assertEqual(t["decree"], Decimal("50"))
         self.assertEqual(t["manual"], Decimal("-20"))
         self.assertEqual(r["spent"], Decimal("400"))
         self.assertEqual(r["cap"]["initial"], 1000)          # primo l'anno scorso
@@ -128,7 +128,7 @@ class DecreeSwitchTests(TestCase):
         award = DecreeAward.objects.get()
         self.assertEqual(award.kind, LeagueRanking.Kind.MIDSEASON)
         self.assertEqual([d["credits"] for d in sorted(award.details, key=lambda d: d["position"])],
-                         [100, 150, 150, 200, 200, 250, 250, 300, 300, 400])
+                         [50, 50, 50, 100, 100, 100, 100, 200, 200, 200])
         report = season.start_new_season(self.league.id, final_order=self.order)
         self.assertFalse(any("Decreto" in s for s in report["steps"]))      # l'estivo è spento
 
@@ -145,14 +145,14 @@ class DecreeSwitchTests(TestCase):
         self.client.post(url, post)
         award = DecreeAward.objects.get(kind=LeagueRanking.Kind.FINAL)
         first = next(d for d in award.details if d["position"] == 1)
-        self.assertEqual((first["credits"], first["euro"]), (400, 350))
+        self.assertEqual((first["credits"], first["euro"]), (300, 350))
         self.teams[-1].refresh_from_db()
-        self.assertEqual(self.teams[-1].credits, Decimal("2200"))          # decimo: +1200
+        self.assertEqual(self.teams[-1].credits, Decimal("1800"))          # decimo: +1200
         # Il passaggio di fine stagione lo trova già assegnato e non lo ripete.
         season.start_new_season(self.league.id, final_order=self.order)
         self.assertEqual(DecreeAward.objects.filter(kind=LeagueRanking.Kind.FINAL).count(), 1)
         self.teams[-1].refresh_from_db()
-        self.assertEqual(self.teams[-1].credits, Decimal("2200"))
+        self.assertEqual(self.teams[-1].credits, Decimal("1800"))
 
     def test_assign_now_needs_a_ranking(self):
         self.league.decree_mid_enabled = True

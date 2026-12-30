@@ -14,11 +14,11 @@ KEY = "prizes"
 
 # Il regolamento della lega che li ha chiesti, come esempio nei campi.
 EXAMPLES = {
-    Competition.Type.KNOCKOUT: ("250,150,100,50", "50"),
-    Competition.Type.GROUPS_KNOCKOUT: ("250,150,100,50", "50"),
-    Competition.Type.SWISS_LEAGUE: ("350,200,150", "100"),
-    Competition.Type.SUPERCOPPA: ("25", ""),
-    Competition.Type.TOTAL_POINTS: ("50", ""),
+    Competition.Type.KNOCKOUT: ("200,100,50", "50"),
+    Competition.Type.GROUPS_KNOCKOUT: ("150,75,50", "50"),
+    Competition.Type.SWISS_LEAGUE: ("300,150,100", "100"),
+    Competition.Type.SUPERCOPPA: ("", "25"),
+    Competition.Type.TOTAL_POINTS: ("", "50"),
 }
 
 

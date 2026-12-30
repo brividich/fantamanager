@@ -84,7 +84,9 @@ def _winners(fixtures, tiebreak):
 
 def _draw(competition, pairs, after_number):
     """Fixtures of a new round on the giornata(e) after ``after_number``."""
-    two_legged = bool((competition.settings or {}).get("two_legged"))
+    settings = competition.settings or {}
+    # ``final_single``: andata e ritorno fino alla finale, che è a partita secca.
+    two_legged = bool(settings.get("two_legged")) and not (settings.get("final_single") and len(pairs) == 1)
     giornate = list(competition.season.giornate.filter(number__gt=after_number).order_by("number")[:2])
     if not giornate or (two_legged and len(giornate) < 2):
         return []
@@ -121,6 +123,18 @@ def _group_semifinals(competition):
     return [(a[0]["team"].id, b[1]["team"].id), (b[0]["team"].id, a[1]["team"].id)], last
 
 
+def _draw_seeded(competition):
+    """Il primo turno dalla classifica del campionato dopo ``seed_after``."""
+    from .competitions import seed_cup
+
+    seeds = seed_cup(competition)
+    if not seeds:
+        return []
+    settings = competition.settings or {}
+    after = max(int(settings["seed_after"]), int(settings.get("start_giornata") or 1) - 1)
+    return _draw(competition, _pairs(seeds), after)
+
+
 @transaction.atomic
 def advance_knockout(competition):
     """Draw the next round if the latest one is over; returns the new fixtures."""
@@ -135,6 +149,8 @@ def advance_knockout(competition):
             semis = _group_semifinals(competition)
             if semis:
                 return _draw(competition, *semis)
+        elif settings.get("seed_after"):
+            return _draw_seeded(competition)
         return []
 
     stage, last = rounds[-1]
@@ -147,6 +163,14 @@ def advance_knockout(competition):
         if drawn != expected:
             Fixture.objects.filter(pk__in=[fx.pk for fx in last]).delete()
             return _draw(competition, expected, max(fx.giornata.number for fx in prev))
+        return []
+    # Lo stesso per il primo turno di una coppa seminata dalla classifica.
+    if settings.get("seed_after") and len(rounds) == 1 and not any(fx.computed for fx in last):
+        from .competitions import seed_cup
+        seeds = seed_cup(competition)
+        if seeds and [(legs[0].home_id, legs[0].away_id) for legs in _ties(last)] != _pairs(seeds):
+            Fixture.objects.filter(pk__in=[fx.pk for fx in last]).delete()
+            return _draw_seeded(competition)
         return []
     if not all(is_final(fx) for fx in last):
         return []

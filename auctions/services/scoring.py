@@ -8,7 +8,7 @@ from .. import scoring
 from ..models import Giornata, GiornataScore, Participant, Player, PlayerPerformance
 from ..providers.importers import _same_team
 from .formation import (_is_mantra, _module_slots, _ordered_bench, _owned, _saved_lineup,
-                        _slot_role_class, _vacant_slots, is_editable, lock_formations)
+                        _slot_role_class, _vacant_slots, bench_limits, is_editable, lock_formations)
 
 
 def lineup_io(participant, giornata=None):
@@ -50,6 +50,8 @@ def lineup_io(participant, giornata=None):
         bench_players = [by_id[pid] for pid in dict.fromkeys(saved["bench_ids"]) if pid in by_id and pid not in seen]
     else:
         bench_players = _ordered_bench(owned, list(seen), saved["bench_ids"])
+        if is_editable(giornata):
+            bench_players = scoring.limit_bench(bench_players, bench_limits(participant), role=lambda p: p.role)
     bench = [{"id": p.id, "role": p.role} for p in bench_players]
     if by_slot:
         for entry, p in zip(bench, bench_players):

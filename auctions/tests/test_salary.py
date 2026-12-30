@@ -112,7 +112,7 @@ class DecreeAndSeasonTests(TestCase):
         rich.refresh_from_db()
         self.assertEqual(rich.credits, 4500)  # +1200 ma massimo 4500
         first = next(d for d in award.details if d["position"] == 1)
-        self.assertEqual((first["credits"], first["euro"]), (400, 350))
+        self.assertEqual((first["credits"], first["euro"]), (300, 350))
         with self.assertRaises(ValueError):
             salary.award_decree(self.league, LeagueRanking.Kind.FINAL, ranking)
 

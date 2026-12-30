@@ -15,14 +15,14 @@ from ..providers.apifootball import status as apifootball_status
 from ..services import voto_algo
 from ..services.competitions import season_name
 from .. import scoring as scoring_engine
-from ..services.scoring import clubs_to_play, recompute_season, set_manual_scores
+from ..services.scoring import clubs_to_play, compute_giornata, recompute_season, set_manual_scores
 from ..services.formation import (admin_save_matchday_formation, formation_state, is_editable,
                                   lock_formations, target_giornata)
 from ..services.voti import (FILE_SOURCE_NAMES, VOTE_FILE_SOURCES, VoteFileError, compute_coppa_italia_battle_royale,
                              file_round, import_voti_giornata, parse_voti_file)
 from ..services.voti_live import FILE_SOURCE
 from .admin_market import _back
-from .common import (current_league, form_int, manageable_leagues, staff_member_required,
+from .common import (current_league, form_int, manageable_leagues, staff_member_required, target_league,
                      user_can_manage_league)
 
 logger = logging.getLogger(__name__)
@@ -117,6 +117,7 @@ def admin_giornate(request):
     lineups_saved = 0
     lineup_rows = []
     manual_rows = []
+    decisive_rows = []
     manual_scored = False
     battle_comp = None
     fixture_groups = []
@@ -138,6 +139,10 @@ def admin_giornate(request):
                        for t in Participant.objects.filter(league=league, is_active=True).order_by("display_name")]
         manual_scored = any((gs.breakdown or {}).get("manual") for gs in scores)
         fixture_groups = _fixture_groups(current_giornata)
+        rules = scoring_engine.effective_rules(season.rules)
+        if rules["goal_win"] or rules["goal_draw"]:
+            decisive_rows = list(current_giornata.performances.filter(goals__gt=0).select_related("player")
+                                 .order_by("player__team", "player__name"))
 
     from ..services.voti_live import LiveSyncManager
 
@@ -170,6 +175,7 @@ def admin_giornate(request):
         "lineups_saved": lineups_saved,
         "lineup_rows": lineup_rows,
         "manual_rows": manual_rows,
+        "decisive_rows": decisive_rows,
         **_rules_form(season),
         "manual_scored": manual_scored,
         "teams_count": teams_count,
@@ -361,6 +367,28 @@ def admin_giornata_manual_scores(request):
     return redirect(back)
 
 
+@staff_member_required
+@require_POST
+def admin_giornata_decisive(request):
+    """Gol vittoria e gol pareggio della giornata, segnati a mano fra chi ha
+    fatto gol (``decisive_<giocatore>`` = win | draw | vuoto)."""
+    league = target_league(request) or current_league(request)
+    if league is None or not user_can_manage_league(request.user, league):
+        return HttpResponseForbidden("Non hai i permessi per gestire questa lega.")
+    num = form_int(request.POST.get("giornata_number"), 1, min_value=1)
+    giornata = get_object_or_404(Giornata, season=_current_season(league), number=num)
+    n = 0
+    for perf in giornata.performances.filter(goals__gt=0):
+        kind = request.POST.get(f"decisive_{perf.player_id}", "")
+        perf.goals_win, perf.goals_draw = int(kind == "win"), int(kind == "draw")
+        perf.save(update_fields=["goals_win", "goals_draw"])
+        n += kind in ("win", "draw")
+    if giornata.status in (Giornata.Status.LIVE, Giornata.Status.SCORED):
+        compute_giornata(giornata, mark_scored=giornata.status == Giornata.Status.SCORED)
+    messages.success(request, f"Giornata {num}: {n} gol decisivi segnati, punteggi ricalcolati.")
+    return redirect(_back(request, _giornate_url(request, num)))
+
+
 # The league's scoring rules, as the form shows them: (key, label, hint, switchable, optional).
 RULE_GROUPS = [
     ("Gol e panchina", [
@@ -375,6 +403,8 @@ RULE_GROUPS = [
         ("goal_C", "Gol del centrocampista", "vuoto = come un gol", False, True),
         ("goal_A", "Gol dell'attaccante", "vuoto = come un gol", False, True),
         ("goal_penalty", "Rigore segnato", "vuoto = come un gol", False, True),
+        ("goal_win", "Gol vittoria", "in più del gol, vuoto = 0; si segna in Voti", True, True),
+        ("goal_draw", "Gol pareggio", "in più del gol, vuoto = 0; si segna in Voti", True, True),
         ("assist", "Assist", "", True, False),
         ("own_goal", "Autogol", "", True, False),
         ("pen_missed", "Rigore sbagliato", "", True, False),
@@ -418,6 +448,9 @@ def _rules_form(season):
     return {
         "rule_groups": groups,
         "modif_on": bool(values.get("modificatore_difesa")),
+        "bench_rows": [{"role": r, "label": label, "value": (values.get("bench_limits") or {}).get(r, "")}
+                       for r, label in (("P", "Portieri"), ("D", "Difensori"), ("C", "Centrocampisti"), ("A", "Attaccanti"))],
+        "table_order": values.get("table_order"),
         "captain_on": bool(values.get("captain_enabled")),
         "modif_rows": [{"i": i, "avg": _decimal_text(Decimal(str(a))) if a != "" else "",
                         "bonus": _decimal_text(Decimal(str(b))) if b != "" else ""} for i, (a, b) in enumerate(table)],
@@ -528,6 +561,12 @@ def admin_scoring_rules(request):
             rules["modif_table"] = table
         if off:
             rules["off"] = off
+        limits = {r: request.POST.get(f"bench_{r}", "").strip() for r in "PDCA"}
+        limits = {r: min(int(v), 30) for r, v in limits.items() if v.isdigit()}
+        if limits:
+            rules["bench_limits"] = limits
+        if request.POST.get("table_order") == "total":
+            rules["table_order"] = "total"
         season.rules = rules
         season.save(update_fields=["rules"])
         messages.success(request, "Regole di punteggio della lega salvate.")
