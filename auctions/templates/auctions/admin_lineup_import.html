@@ -1,0 +1,91 @@
+{% extends page_frame|default:"auctions/_frame_console.html" %}
+{% comment %}
+Carica formazioni: incolla o carica, controlla, salva. Uguale in console e app.
+View: views/lineup_import.py, lettura del testo: services/lineup_import.py.
+{% endcomment %}
+{% block title %}Carica formazioni — {{ current_league.name }}{% endblock %}
+
+{% block page %}
+<div class="wk-head">
+    <div>
+        <h1>Carica formazioni</h1>
+        <p><a href="{{ giornate_url }}">Torna a Giornate e voti</a></p>
+    </div>
+</div>
+
+<details class="howto noprint">
+    <summary><svg class="ic"><use href="#i-gear"/></svg> Cosa fare in questa pagina <span class="chev">▼</span></summary>
+    <div class="howto-body">
+        <ol>
+            <li>Apri le formazioni della giornata su Fantapazz (o il messaggio con le formazioni), seleziona tutto e copia.</li>
+            <li>Incolla qui e premi <b>Controlla</b>: non si salva ancora nulla.</li>
+            <li>Guarda le squadre riconosciute e premi <b>Salva</b>. Poi carica i voti in Giornate.</li>
+        </ol>
+        <p>Le squadre si riconoscono dai giocatori: non serve scriverle. I primi 11 di ogni squadra sono i titolari, gli altri la panchina nell'ordine del testo. Se hai solo un'immagine, col telefono tieni premuto sul testo nella foto, copialo e incollalo.</p>
+    </div>
+</details>
+
+{% for m in messages %}
+<div class="msg {{ m.tags }}" role="status">{{ m }}</div>
+{% endfor %}
+
+{% if not giornata %}
+<p class="pn-note is-ask"><b>La stagione non ha ancora giornate.</b> Apri <a href="{{ giornate_url }}">Giornate e voti</a>: si creano da sole, poi torna qui.</p>
+{% else %}
+
+{% if report %}
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="league_id" value="{{ current_league.id }}">
+    <input type="hidden" name="giornata" value="{{ giornata.number }}">
+    <textarea name="text" hidden>{{ text }}</textarea>
+    <h2 class="fc-h">Giornata {{ giornata.number }}: {{ report.ready|length }} pront{{ report.ready|length|pluralize:"a,e" }} da salvare</h2>
+    <ul class="fc-rows">
+        {% for r in report.rows %}{% if r.state == "ready" %}
+        <li>
+            <label class="pn-check" style="margin:0"><input type="checkbox" name="team" value="{{ r.team.id }}" checked>
+                <span><b>{{ r.team.display_name }}, {{ r.module }}</b>
+                    <small>{% for p in r.starters %}{{ p.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</small>
+                    <small>Panchina: {% for p in r.bench %}{{ p.name }}{% if not forloop.last %}, {% endif %}{% empty %}nel testo non c'è, vale il resto della rosa{% endfor %}</small></span></label>
+        </li>
+        {% elif r.state == "problem" %}
+        <li>
+            <span>{{ r.team.display_name }}<small>{{ r.problem }}</small></span>
+            <a href="{{ r.edit_url }}" style="white-space:nowrap">Schiera a mano</a>
+        </li>
+        {% endif %}{% endfor %}
+    </ul>
+    {% if report.ready %}<p style="margin:14px 0 0"><button type="submit" name="action" value="save" class="fc-go">Salva {{ report.ready|length }} formazion{{ report.ready|length|pluralize:"e,i" }}</button></p>{% endif %}
+</form>
+{% if missing or report.unknown %}
+<section class="pn-sec">
+    {% if report.unknown %}
+    <details class="pn-more"{% if not report.ready %} open{% endif %}>
+        <summary>Non riconosciuti <small>{{ report.unknown|length }}: di solito titoli della pagina</small></summary>
+        <p>{% for u in report.unknown %}{{ u }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+    </details>
+    {% endif %}
+    {% if missing %}
+    <p class="pn-note">Non sono nel testo: {% for r in missing %}<b>{{ r.team.display_name }}</b>{% if not forloop.last %}, {% endif %}{% endfor %}. {% if editable %}Useranno l'ultima formazione salvata.{% else %}Tengono la formazione che hanno già.{% endif %}</p>
+    {% endif %}
+</section>
+{% endif %}
+{% endif %}
+
+<section class="pn-sec">
+    {% if report %}<details class="pn-more"{% if not report.ready %} open{% endif %}><summary>Correggi il testo <small>o cambia giornata</small></summary>{% endif %}
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="league_id" value="{{ current_league.id }}">
+        <p class="pn-line" style="margin-bottom:10px"><label for="li-g">Giornata</label>
+            <select name="giornata" id="li-g">{% for g in giornate %}<option value="{{ g.number }}"{% if g.id == giornata.id %} selected{% endif %}>Giornata {{ g.number }}{% if g.status == "SCORED" %}, calcolata{% endif %}</option>{% endfor %}</select></p>
+        <label for="li-text">Formazioni</label>
+        <textarea name="text" id="li-text" rows="12" style="width:100%" placeholder="Incolla qui le formazioni, una squadra o tutte insieme">{{ text }}</textarea>
+        <p class="pn-line" style="margin:10px 0"><label for="li-file">Oppure un file</label>
+            <input type="file" name="file" id="li-file" accept=".xlsx,.xls,.csv,.txt"></p>
+        <p style="margin:0"><button type="submit" name="action" value="check" class="{% if report %}fm-btn fm-btn-secondary{% else %}fc-go{% endif %}">Controlla</button></p>
+    </form>
+    {% if report %}</details>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

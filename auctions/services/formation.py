@@ -420,12 +420,13 @@ def lock_formations(giornata):
 
 
 def admin_save_matchday_formation(participant, giornata, module, raw_ids, raw_bench_ids=None,
-                                  captain=None, vice=None):
+                                  captain=None, vice=None, recompute=True, fill_bench=True):
     """L'admin della lega scrive la formazione di una squadra per una giornata
     qualsiasi, anche gia' bloccata o calcolata: una correzione (un manager che
     non ha schierato, un errore). Tocca solo la copia di quella giornata, non
     l'ultima formazione salvata dal manager. Se la giornata ha gia' punteggi
-    (live o calcolata) li ricalcola subito.
+    (live o calcolata) li ricalcola subito (``recompute``). ``fill_bench``
+    mette in coda alla panchina il resto della rosa.
 
     Ritorna ``(formazione, ricalcolata)``.
     """
@@ -433,7 +434,8 @@ def admin_save_matchday_formation(participant, giornata, module, raw_ids, raw_be
     saved = _saved_lineup(participant, giornata)
     module, ordered, bench = _clean_lineup(participant, module, raw_ids, raw_bench_ids, pool=pool)
     taken = {pid for pid in ordered if pid} | set(bench)
-    bench += [p.id for p in pool if p.id not in taken]       # poi tutta la rosa che resta
+    if fill_bench:
+        bench += [p.id for p in pool if p.id not in taken]   # poi tutta la rosa che resta
     # Il limite della panchina vale se la copia nasce con quella regola: una
     # giornata giocata con la panchina intera la tiene anche quando si corregge.
     limits, roles = bench_limits(participant), {p.id: p.role for p in pool}
@@ -452,7 +454,8 @@ def admin_save_matchday_formation(participant, giornata, module, raw_ids, raw_be
     recomputed = False
     # Only from votes: a giornata scored by hand (totals typed in) has none,
     # and recomputing would turn every total into 0.
-    if giornata.status in (Giornata.Status.LIVE, Giornata.Status.SCORED) and giornata.performances.exists():
+    if (recompute and giornata.status in (Giornata.Status.LIVE, Giornata.Status.SCORED)
+            and giornata.performances.exists()):
         from .scoring import compute_giornata
         compute_giornata(giornata, mark_scored=(giornata.status == Giornata.Status.SCORED))
         recomputed = True

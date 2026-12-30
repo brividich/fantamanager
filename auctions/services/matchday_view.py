@@ -19,7 +19,7 @@ def main_competition(season):
     a punti, se no la prima a somma di fantapunti."""
     if season is None:
         return None
-    comps = list(season.competitions.filter(is_active=True))
+    comps = [c for c in season.competitions.filter(is_active=True) if not (c.settings or {}).get("europe")]
     for kinds in ((Competition.Type.ROUND_ROBIN, Competition.Type.SEASON_SPLIT),
                   (Competition.Type.TOTAL_POINTS,)):
         for c in comps:

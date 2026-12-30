@@ -11,7 +11,6 @@ Il campo è lo stesso partial della pagina Formazione del manager
     <a class="fm-back" href="{{ giornate_url }}"><svg class="ic"><use href="#i-arrow-left"/></svg> Giornata {{ giornata.number }}</a>
     <h1>Formazione · {{ team.display_name }}</h1>
 </div>
-{% for m in messages %}<div class="msg {% if m.tags %}{{ m.tags }}{% endif %}">{{ m }}</div>{% endfor %}
 {% include "auctions/_formation_admin_head.html" %}
 {% include "auctions/_formation_pitch.html" %}
 {% endblock %}

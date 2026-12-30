@@ -174,6 +174,8 @@ def admin_giornate(request):
         "lineups_editable": bool(current_giornata and is_editable(current_giornata)),
         "lineups_saved": lineups_saved,
         "lineup_rows": lineup_rows,
+        "lineup_import_url": (f"{reverse('app_regia_lineup_import' if in_app else 'admin_lineup_import')}"
+                              f"?league={league.id}&giornata={current_giornata.number if current_giornata else 1}"),
         "manual_rows": manual_rows,
         "decisive_rows": decisive_rows,
         **_rules_form(season),

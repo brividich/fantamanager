@@ -29,6 +29,8 @@ def league_history(league):
         played = GiornataScore.objects.filter(giornata__season=season).exists()
         rows = []
         for comp in season.competitions.filter(is_active=True).order_by("id"):
+            if (comp.settings or {}).get("europe") == "girone":
+                continue                # porta alle due coppe, non è un titolo
             winner = competition_winner(comp) if played else None
             rows.append({"competition": comp, "winner": winner})
             if winner is not None and not season.is_current:

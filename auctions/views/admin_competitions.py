@@ -112,6 +112,8 @@ def admin_competitions(request):
 
 def _seed_wait(comp):
     s = comp.settings
+    if s.get("europe"):
+        return f"«{comp.name}»: il tabellone esce da solo appena il Girone europeo è finito (giornata {s['seed_after']})."
     return (f"Coppa «{comp.name}» creata: il tabellone esce da solo dalla classifica del campionato, "
             f"con le prime {s['seed_teams']}, appena la giornata {s['seed_after']} è calcolata.")
 
@@ -185,6 +187,27 @@ def admin_competition_create(request):
         if kind == Competition.Type.KNOCKOUT and request.POST.get("seed_mode") == "standings":
             settings_payload["seed_after"] = form_int(request.POST.get("seed_after"), 8, min_value=1)
             settings_payload["seed_teams"] = min(32, form_int(request.POST.get("seed_teams"), 8, min_value=2))
+
+        if kind == "EUROPE":
+            from ..services import europa
+            teams = [int(t) for t in request.POST.getlist("europe_team") if t.isdigit()]
+            try:
+                comp = europa.create(season, teams, start_giornata, settings=settings_payload)[0]
+            except ValueError as exc:
+                messages.error(request, f"Coppe europee non create. {exc}")
+                return redirect(f"{reverse('app_lega')}?tab=competizioni" if from_app
+                                else f"{reverse('admin_competitions')}?league={league.id}")
+            end = start_giornata + europa.ROUNDS - 1
+            messages.success(request, f"Coppe europee create: girone dalla giornata {start_giornata} alla {end}, poi le "
+                             f"semifinali di Champions ed Europa League escono da sole ({end + 1} e {end + 2}), "
+                             f"finali alla {end + 3}.")
+            if request.POST.get("notify_teams") == "1":
+                from ..services import mail
+                report = mail.send_competition_notice(request, comp)
+                if report.get("sent"):
+                    messages.success(request, f"Avviso alle squadre: {mail.report_message(report)}")
+            return redirect(f"{reverse('app_lega')}?comp={comp.id}&tab=competizioni" if from_app
+                            else f"{reverse('admin_competitions')}?league={league.id}&comp={comp.id}")
 
         comp = Competition.objects.create(
             season=season,
