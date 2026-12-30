@@ -121,6 +121,9 @@ class PlayerPerformance(models.Model):
     player          = models.ForeignKey("Player", on_delete=models.CASCADE, related_name="performances")
     vote            = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     goals           = models.PositiveSmallIntegerField(default=0)
+    # Gol decisivi (già nei goals): nessun file di voti li porta, li segna l'admin.
+    goals_win       = models.PositiveSmallIntegerField(default=0)
+    goals_draw      = models.PositiveSmallIntegerField(default=0)
     assists         = models.PositiveSmallIntegerField(default=0)
     own_goals       = models.PositiveSmallIntegerField(default=0)
     pen_scored      = models.PositiveSmallIntegerField(default=0)   # informativo; già nei goals
@@ -146,7 +149,8 @@ class PlayerPerformance(models.Model):
     def as_perf(self):
         """Dict shape the scoring engine consumes."""
         return {
-            "vote": self.vote, "goals": self.goals, "assists": self.assists,
+            "vote": self.vote, "goals": self.goals,
+            "goals_win": self.goals_win, "goals_draw": self.goals_draw, "assists": self.assists,
             "own_goals": self.own_goals, "pen_missed": self.pen_missed,
             "pen_saved": self.pen_saved, "goals_conceded": self.goals_conceded,
             "yellow": self.yellow, "red": self.red,

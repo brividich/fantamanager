@@ -225,3 +225,31 @@ class PartialUploadTests(TestCase):
         self._upload(self.inter + self.milan)
         self.fx.competition.refresh_from_db()
         self.assertEqual(self.fx.competition.settings["winner_id"], self.a.pk)
+
+    def test_manual_scores_on_an_open_giornata_move_the_cup(self):
+        """Punteggi scritti a mano dopo un file parziale: la coppa avanza."""
+        from ..services.scoring import set_manual_scores
+        self.fx.competition.kind = Competition.Type.KNOCKOUT
+        self.fx.competition.save()
+        Fixture.objects.filter(pk=self.fx.pk).update(stage="Finale")
+        self._upload(self.inter)
+        self.assertEqual(self.g.status, Giornata.Status.LIVE)
+        set_manual_scores(self.g, {self.a: (Decimal("80"), None), self.b: (Decimal("60"), None)})
+        self.fx.competition.refresh_from_db()
+        self.assertEqual(self.fx.competition.settings.get("winner_id"), self.a.pk)
+
+    def test_closing_leaves_past_seasons_and_manual_totals_alone(self):
+        old = Season.objects.create(league=self.league, name="Vecchia", is_current=False)
+        past = Giornata.objects.create(season=old, number=3, status=Giornata.Status.SCORED)
+        GiornataScore.objects.create(giornata=past, participant=self.a, total=Decimal("77"), goals=2,
+                                     breakdown={"manual": True})
+        PlayerPerformance.objects.create(giornata=past, player=self.inter[5], vote=6)
+        self._upload(self.inter)
+        self.client.post(reverse("app_live_voti_consolidate"), {"giornata_number": 3})
+        self.assertEqual(GiornataScore.objects.get(giornata=past, participant=self.a).total, Decimal("77"))
+        typed = Giornata.objects.create(season=self.season, number=4, status=Giornata.Status.SCORED)
+        GiornataScore.objects.create(giornata=typed, participant=self.a, total=Decimal("70"), goals=1,
+                                     breakdown={"manual": True})
+        resp = self.client.post(reverse("app_live_voti_consolidate"), {"giornata_number": 4})
+        self.assertEqual(GiornataScore.objects.get(giornata=typed, participant=self.a).total, Decimal("70"))
+        self.assertIn("non ha ancora voti", " ".join(str(m) for m in get_messages(resp.wsgi_request)))

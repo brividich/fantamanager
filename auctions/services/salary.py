@@ -45,10 +45,10 @@ DEFAULT_RULES = {
     # Extra salary cap (3.03): ogni X FM di budget danno Y FM di tetto.
     "extra_cap_cost": 400,
     "extra_cap_gain": 100,
-    # Decreto Salvacalcio (1.3.A): invernale (metà stagione) ed estivo (fine
+    # Decreto Salvacalcio (3.04): invernale (metà stagione) ed estivo (fine
     # stagione, i premi del campionato del tabellone «Posizioni finali»).
-    "decree_mid": [100, 150, 150, 200, 200, 250, 250, 300, 300, 400],
-    "decree_final": [400, 500, 500, 500, 600, 600, 800, 800, 1200, 1200],
+    "decree_mid": [50, 50, 50, 100, 100, 100, 100, 200, 200, 200],
+    "decree_final": [300, 300, 300, 400, 400, 400, 500, 500, 800, 800],
     "prize_euro": [350, 200, 100, 50],
 }
 
@@ -104,13 +104,18 @@ def add_credits(participant, amount, note, *, money, budget_max=None):
 # --- Classifiche ---------------------------------------------------------------
 
 def app_ranking(league):
-    """Classifica dalle giornate calcolate in FantaManager, se ci sono."""
+    """Classifica dalle giornate calcolate in FantaManager, se ci sono: quella
+    del campionato (con le sue penalità), non le partite di coppa."""
     from ..models import Season
     from .calendar import standings
 
     season = Season.objects.filter(league=league, is_current=True).first()
     if season is None:
         return None
+    from .matchday_view import league_table
+    championship = league_table(season)
+    if championship and championship["started"]:
+        return [r["team"].id for r in championship["rows"]]
     table = standings(season)
     if not table or not any(r["played"] for r in table):
         return None

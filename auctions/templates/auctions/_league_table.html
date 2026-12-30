@@ -20,7 +20,7 @@ Le colonne seguono la larghezza del riquadro, non della finestra.
     {% for row in rows %}
     <tr class="{% if me and row.team.id == me %}me{% endif %}">
         <td class="pos">{{ row.pos|default:forloop.counter }}</td>
-        <td class="t">{{ row.team.display_name }}{% if me and row.team.id == me %} (tu){% endif %}{% if kind == "table" %}<small class="fc-narrow">{{ row.won }} vinte, gol {{ row.goals_for }}-{{ row.goals_against }}</small>{% endif %}</td>
+        <td class="t">{{ row.team.display_name }}{% if me and row.team.id == me %} (tu){% endif %}{% if row.penalty %} <span title="Penalità">(−{{ row.penalty }})</span>{% endif %}{% if kind == "table" %}<small class="fc-narrow">{{ row.won }} vinte, gol {{ row.goals_for }}-{{ row.goals_against }}</small>{% endif %}</td>
         {% if kind == "table" %}
         <td class="fc-wide">{{ row.played }}</td><td class="fc-wide">{{ row.won }}</td><td class="fc-wide">{{ row.drawn }}</td><td class="fc-wide">{{ row.lost }}</td><td class="fc-wide">{{ row.goals_for }}-{{ row.goals_against }}</td>
         <td><span class="fc-form">{% for r in row.form %}{% if r == "V" %}<b>V</b>{% else %}<span>{{ r }}</span>{% endif %} {% empty %}–{% endfor %}</span></td>

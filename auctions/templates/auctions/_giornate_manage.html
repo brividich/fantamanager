@@ -368,6 +368,30 @@ schede si vedono tutte, una sotto l'altra.
         </div>
     </div>
 
+    {% if decisive_rows %}
+    <div id="decisive-section" class="gv-method" style="margin-top:16px;">
+        <h3>Gol vittoria e gol pareggio</h3>
+        <p>Il file dei voti non dice quale gol ha deciso la partita. Scegli fra chi ha segnato, poi premi <b>Salva gol decisivi</b>: i punteggi si ricalcolano.</p>
+        <form method="post" action="{% url 'admin_giornata_decisive' %}">
+            {% csrf_token %}
+            <input type="hidden" name="league_id" value="{{ current_league.id }}">
+            <input type="hidden" name="giornata_number" value="{{ current_giornata.number }}">
+            <input type="hidden" name="next" value="{{ gv_back }}">
+            <ul class="fc-rows" style="max-width:560px">
+                {% for p in decisive_rows %}
+                <li><label for="dec-{{ p.player_id }}">{{ p.player.name }}<small>{{ p.player.team }}, {{ p.goals }} gol</small></label>
+                    <select id="dec-{{ p.player_id }}" name="decisive_{{ p.player_id }}" style="width:auto">
+                        <option value="">Non decisivo</option>
+                        <option value="win" {% if p.goals_win %}selected{% endif %}>Gol vittoria</option>
+                        <option value="draw" {% if p.goals_draw %}selected{% endif %}>Gol pareggio</option>
+                    </select></li>
+                {% endfor %}
+            </ul>
+            <div class="gv-actions"><button type="submit" class="fm-btn fm-btn-primary">Salva gol decisivi</button></div>
+        </form>
+    </div>
+    {% endif %}
+
     <div id="manual-section" class="gv-method" style="margin-top:16px;">
         <h3><svg class="ic"><use href="#i-list"/></svg> Punteggi a mano {% if manual_scored %}<span class="badge green">in uso</span>{% endif %}</h3>
         <p>Per una lega che gioca su un altro sito (per esempio Fantapazz): scrivi il totale di ogni squadra com'è lì (85,5).

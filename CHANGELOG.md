@@ -42,6 +42,29 @@ Prima versione numerata (prima l'etichetta era 1.2.0, senza rilasci).
 - Voti al quarto di punto (6,25) tenuti per intero; ammonizioni ed espulsioni
   lette anche dai vecchi .xls.
 
+### Regolamento
+- Impostazioni lega → Regolamento: il testo Lugnanese 2026/27 a confronto con le
+  regole della lega. Si vedono solo le voci diverse, si scelgono e si applicano
+  con un tasto; ognuna si può sempre cambiare a mano nella sua pagina.
+- Regole di punteggio: gol vittoria e gol pareggio (segnati a mano in Voti),
+  riserve in panchina che contano per ruolo, ordine della classifica a pari punti
+  (anche fantapunti prima della differenza reti). Modulo 3-6-1.
+- Coppa a eliminazione dalla classifica: le prime 8 dopo la giornata scelta, il
+  tabellone esce da solo; finale a partita secca.
+- Penalità in classifica, scritte a mano in Competizioni.
+- Decreto Salvacalcio: gli importi di partenza sono quelli del regolamento 2026.
+  Una lega che non li ha mai scritti usa i nuovi dal prossimo Decreto.
+
+### Corretto
+- La classifica usata per tetto salariale, Decreto e ordine dei waiver è quella
+  del campionato: prima sommava anche le partite delle coppe.
+- «Chiudi la giornata» tocca solo la stagione in corso: prima ricalcolava anche
+  la giornata con lo stesso numero degli anni passati. Una giornata senza voti
+  non si chiude più a zero sopra i punteggi scritti a mano.
+- Punteggi scritti a mano su una giornata in corso: la coppa avanza.
+- Buste: allo spareggio, una squadra che deve ancora scegliere chi esce non
+  viene più scartata per «rosa piena».
+
 ### Aspetto
 - App e console rifatte come un album di figurine: rosa, svincolati e listone
   sono figurine con la maglia, i posti liberi si vedono vuoti; carattere più

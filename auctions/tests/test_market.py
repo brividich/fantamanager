@@ -2365,6 +2365,19 @@ class SameCutTwoBidsTests(TestCase):
         self.assertEqual(set(won), {"Boban", "Iniesta"})
         self.assertTrue(won["Iniesta"]["release_pending"])
 
+    def test_tie_after_a_pending_release_counts_the_roster_right(self):
+        """Rosa piena con chi esce ancora da scegliere: allo spareggio la busta
+        con un altro taglio non trova la «rosa piena»."""
+        from ..services.market import _Plan
+        self._setup(same_role=False, slots_c=3)
+        self._resolve()
+        self.assertEqual(Player.objects.filter(owner=self.a, role="C").count(), 4)
+        xavi = Player.objects.create(name="Xavi", role="C", team="Roma", league=self.league)
+        bid = MarketBid.objects.create(session=self.session, participant=self.a, player=xavi, amount=5,
+                                       release_player=self.mine[1], status=MarketBid.Status.TIED)
+        ok, note, _release, _refund = _Plan(self.session, bids=[bid])._check(bid)
+        self.assertTrue(ok, note)
+
     def test_optional_with_room_wins_without_cut_as_before(self):
         self._setup(same_role=False, slots_c=8)
         won = self._resolve()

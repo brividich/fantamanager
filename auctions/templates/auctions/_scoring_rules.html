@@ -100,6 +100,21 @@ dentro _giornate_manage.html: uguale in console e app. Dati da _rules_form
             {% endfor %}
         </div>
 
+        <details class="pn-more" style="margin:14px 0 0;padding:0">
+        <summary>Panchina e classifica <small>quante riserve contano, chi sta davanti a pari punti</small></summary>
+        <div class="muted" style="font-size:13px;margin-top:4px;">Quante riserve per ruolo contano, nell'ordine della formazione (solo Classic). Vuoto = tutta la rosa.</div>
+        <div class="sr-modif">
+            {% for b in bench_rows %}
+            <div><label for="bench-{{ b.role }}">{{ b.label }}</label><input id="bench-{{ b.role }}" name="bench_{{ b.role }}" value="{{ b.value }}" inputmode="numeric" class="gv-num" placeholder="tutti"></div>
+            {% endfor %}
+        </div>
+        <div style="margin-top:10px"><label for="rule-order">A pari punti in classifica conta prima</label>
+            <select id="rule-order" name="table_order">
+                <option value="diff">Differenza reti, gol fatti, fantapunti</option>
+                <option value="total" {% if table_order == "total" %}selected{% endif %}>Fantapunti, differenza reti, gol fatti, gol subiti</option>
+            </select></div>
+        </details>
+
         <div class="sr-actions">
             <label style="font-size:13px;display:flex;gap:8px;align-items:center;"><input type="checkbox" name="recompute" value="1" checked> Ricalcola le giornate già giocate</label>
             <div style="display:flex;gap:8px;">

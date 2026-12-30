@@ -28,7 +28,7 @@ panchina. Stile in static/css/calcio.css.
 </div>
 {% else %}
 {% if gone_starters %}<p class="fz-note" role="alert"><b>{{ gone_starters|join:", " }}</b> {% if gone_starters|length == 1 %}non è più in rosa: il suo posto è vuoto{% else %}non sono più in rosa: i loro posti sono vuoti{% endif %}. Tocca il posto vuoto, scegli chi gioca e premi <b>Salva</b>; se non lo fai entra la panchina, come per un senza voto.</p>{% endif %}
-<div class="fz-grid fit-body" id="fz">
+<div class="fz-grid fit-body" id="fz" data-bench-p="{{ bench_limits.P|default_if_none:'' }}" data-bench-d="{{ bench_limits.D|default_if_none:'' }}" data-bench-c="{{ bench_limits.C|default_if_none:'' }}" data-bench-a="{{ bench_limits.A|default_if_none:'' }}">
 <form method="post" id="fm-form">
     {% csrf_token %}
     {# Before the module chips: a chip's own value comes later and wins. #}
@@ -90,6 +90,7 @@ panchina. Stile in static/css/calcio.css.
         <div aria-live="polite">
             <h2 id="fz-title">Panchina, in ordine di entrata</h2>
             <p id="fz-hint">Tocca un posto in campo per cambiarlo. Se un titolare non prende voto entra la prima riserva del suo ruolo: ordinale con le frecce.</p>
+            {% if bench_limits %}<p>In panchina contano {% for r, n in bench_limits.items %}{{ n }} {{ r }}{% if not forloop.last %}, {% endif %}{% endfor %}: le altre sono segnate «fuori». Portale più su per farle contare.</p>{% endif %}
         </div>
         <div class="fz-pick">
             <button type="button" id="fz-out">Togli</button>
@@ -97,7 +98,7 @@ panchina. Stile in static/css/calcio.css.
         </div>
     </div>
     <div class="fit-scroll fz-list" id="fz-list">
-{% for pl in bench %}    <div class="bench-player" data-pid="{{ pl.id }}" data-name="{{ pl.name }}" data-team="{{ pl.team }}" tabindex="0" role="button" draggable="true">
+{% for pl in bench %}    <div class="bench-player" data-pid="{{ pl.id }}" data-name="{{ pl.name }}" data-team="{{ pl.team }}" data-role="{{ pl.role }}" tabindex="0" role="button" draggable="true">
         {% figura pl %}
         <span class="who">{{ pl.name }}<small>{% if is_mantra and pl.roles_display %}{{ pl.roles_display }}{% else %}{{ pl.role }}{% endif %}{% if pl.team %}, {{ pl.team }}{% endif %}</small></span>
         <span class="bench-move">
@@ -109,7 +110,7 @@ panchina. Stile in static/css/calcio.css.
     <p class="fz-none">Nessuna riserva può giocare in questo posto.</p>
 </div>
 <template id="fz-field">
-{% for pl in starters %}    <div class="bench-player" data-pid="{{ pl.id }}" data-name="{{ pl.name }}" data-team="{{ pl.team }}" tabindex="0" role="button" draggable="true">
+{% for pl in starters %}    <div class="bench-player" data-pid="{{ pl.id }}" data-name="{{ pl.name }}" data-team="{{ pl.team }}" data-role="{{ pl.role }}" tabindex="0" role="button" draggable="true">
         {% figura pl %}
         <span class="who">{{ pl.name }}<small>{% if is_mantra and pl.roles_display %}{{ pl.roles_display }}{% else %}{{ pl.role }}{% endif %}{% if pl.team %}, {{ pl.team }}{% endif %}</small></span>
         <span class="bench-move">
@@ -171,6 +172,13 @@ panchina. Stile in static/css/calcio.css.
             c.append(el('ro', c.dataset.key));
         });
         let fit = 0;
+        // Riserve oltre il limite della lega per il loro ruolo: non contano.
+        const seen = {};
+        rows().forEach(r => {
+            const role = r.dataset.role, max = root.getAttribute('data-bench-' + role.toLowerCase());
+            seen[role] = (seen[role] || 0) + 1;
+            r.classList.toggle('is-out', !!max && seen[role] > Number(max));
+        });
         rows().forEach(r => {
             const ok = slot >= 0 && accepts(slot, r.dataset.pid);
             if (ok) fit++;

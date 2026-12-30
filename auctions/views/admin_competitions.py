@@ -11,6 +11,7 @@ from ..services.competitions import (
     compute_competition_standings,
     ensure_league_season_and_competitions,
     setup_groups_knockout_competition,
+    penalties,
     setup_knockout_competition,
     setup_round_robin_competition,
     setup_supercoppa,
@@ -64,6 +65,7 @@ def admin_competitions(request):
     teams = list(league.participants.filter(is_active=True).order_by("display_name"))
     giornate = list(season.giornate.all().order_by("number")) if season else []
 
+    names = dict((p.id, p.display_name) for p in league.participants.all())
     prize_ctx = {}
     if selected_comp:
         from ..services import prizes
@@ -100,10 +102,46 @@ def admin_competitions(request):
         "teams": teams,
         "giornate": giornate,
         "competition_types": Competition.Type.choices,
+        "penalties": [{**p, "name": names.get(p["team"], "Squadra eliminata")} for p in penalties(selected_comp)]
+                     if selected_comp else [],
         **prize_ctx,
         "console_section": "Competizioni & Calendari",
         "console_active": "competitions",
     })
+
+
+def _seed_wait(comp):
+    s = comp.settings
+    return (f"Coppa «{comp.name}» creata: il tabellone esce da solo dalla classifica del campionato, "
+            f"con le prime {s['seed_teams']}, appena la giornata {s['seed_after']} è calcolata.")
+
+
+@staff_member_required
+@require_POST
+def admin_competition_penalty(request, comp_id):
+    """Penalità in classifica: ne aggiunge una (``team``, ``points``, ``note``)
+    o toglie quella al posto ``remove``."""
+    comp = get_object_or_404(Competition, pk=comp_id)
+    league = comp.season.league
+    if league is None or not user_can_manage_league(request.user, league):
+        return HttpResponseForbidden("Non hai i permessi per gestire questa lega.")
+    rows = penalties(comp)
+    remove = request.POST.get("remove")
+    if remove is not None:
+        if remove.isdigit() and int(remove) < len(rows):
+            rows.pop(int(remove))
+            messages.success(request, "Penalità tolta: la classifica è aggiornata.")
+    else:
+        team = league.participants.filter(pk=form_int(request.POST.get("team"), 0)).first()
+        points = form_int(request.POST.get("points"), 0)
+        if team is None or not 1 <= points <= 200:
+            messages.error(request, "Penalità non salvata: scegli la squadra e scrivi i punti da togliere, un numero da 1 a 200.")
+        else:
+            rows.append({"team": team.id, "points": points, "note": (request.POST.get("note") or "").strip()[:120]})
+            messages.success(request, f"{team.display_name}: {points} punti in meno in «{comp.name}».")
+    comp.settings = {**(comp.settings or {}), "penalties": rows}
+    comp.save(update_fields=["settings"])
+    return redirect(back_to_page(request, "admin_competitions", f"?league={league.id}&comp={comp.id}"))
 
 
 @staff_member_required
@@ -135,6 +173,7 @@ def admin_competition_create(request):
             "start_giornata": start_giornata,
             "end_giornata": end_giornata,
             "two_legged": two_legged,
+            "final_single": two_legged and request.POST.get("final_single") == "1",
             "win_points": int(request.POST.get("win_points") or 3),
             "draw_points": int(request.POST.get("draw_points") or 1),
             "loss_points": int(request.POST.get("loss_points") or 0),
@@ -142,6 +181,10 @@ def admin_competition_create(request):
             "knockout_tiebreak": "casa" if request.POST.get("knockout_tiebreak") == "casa" else "fantapunti",
             "description": (request.POST.get("description") or "").strip(),
         }
+
+        if kind == Competition.Type.KNOCKOUT and request.POST.get("seed_mode") == "standings":
+            settings_payload["seed_after"] = form_int(request.POST.get("seed_after"), 8, min_value=1)
+            settings_payload["seed_teams"] = min(32, form_int(request.POST.get("seed_teams"), 8, min_value=2))
 
         comp = Competition.objects.create(
             season=season,
@@ -156,7 +199,8 @@ def admin_competition_create(request):
             messages.success(request, f"Competizione «{comp.name}» creata con successo ({len(fixtures)} partite generate).")
         elif kind == Competition.Type.KNOCKOUT:
             fixtures = setup_knockout_competition(comp, start_giornata=start_giornata, two_legged=two_legged)
-            messages.success(request, f"Torneo a eliminazione «{comp.name}» creato con successo ({len(fixtures)} sfide a tabellone).")
+            messages.success(request, f"Torneo a eliminazione «{comp.name}» creato con successo ({len(fixtures)} sfide a tabellone)."
+                             if fixtures or not settings_payload.get("seed_after") else _seed_wait(comp))
         elif kind == Competition.Type.GROUPS_KNOCKOUT:
             fixtures = setup_groups_knockout_competition(comp, start_giornata=start_giornata, end_giornata=end_giornata)
             messages.success(request, f"Coppa a gironi «{comp.name}» creata con successo ({len(fixtures)} partite a calendario).")
@@ -208,7 +252,8 @@ def admin_competition_regenerate(request, comp_id):
             messages.success(request, f"Calendario rigenerato per «{comp.name}» ({len(fixtures)} partite).")
         elif comp.kind == Competition.Type.KNOCKOUT:
             fixtures = setup_knockout_competition(comp, start_giornata=start_giornata, two_legged=two_legged)
-            messages.success(request, f"Tabellone rigenerato per «{comp.name}» ({len(fixtures)} sfide).")
+            messages.success(request, f"Tabellone rigenerato per «{comp.name}» ({len(fixtures)} sfide)."
+                             if fixtures or not (comp.settings or {}).get("seed_after") else _seed_wait(comp))
         else:
             messages.info(request, f"La competizione «{comp.name}» si calcola automaticamente sui punteggi fantavoto.")
     except Exception as e:

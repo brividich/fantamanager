@@ -1,6 +1,7 @@
 """Matchday calendar generation (round-robin) and championship standings."""
 from decimal import Decimal
 
+from .. import scoring
 from ..models import Fixture, Giornata, GiornataScore, Participant
 
 
@@ -85,8 +86,8 @@ def standings(season):
         if gs.participant_id in rows:
             rows[gs.participant_id]["fantapunti"] += gs.total
 
-    table = sorted(rows.values(), key=lambda r: (-r["points"], -(r["gf"] - r["ga"]),
-                                                 -float(r["fantapunti"])))
+    table = sorted(rows.values(), reverse=True, key=lambda r: scoring.table_key(
+        season.rules, r["points"], r["gf"] - r["ga"], r["gf"], r["ga"], r["fantapunti"]))
     for i, r in enumerate(table, 1):
         r["rank"] = i
     return table

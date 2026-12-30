@@ -367,6 +367,28 @@
     </div>
 </div>
 
+{% if competition_data.kind == "table" %}
+<!-- Penalità in classifica: scritte a mano dall'admin -->
+<details class="pn-more" id="penalita" style="margin-top:18px"{% if penalties %} open{% endif %}>
+    <summary>Penalità in classifica <small>{% if penalties %}{{ penalties|length }} assegnat{{ penalties|length|pluralize:"a,e" }}{% else %}nessuna{% endif %}</small></summary>
+    <p class="fc-note" style="margin:0 0 10px">Punti da togliere a una squadra (formazione non consegnata, quota non pagata). Scegli la squadra, scrivi punti e motivo, premi <b>Aggiungi</b>: la classifica cambia subito. <b>Togli</b> la annulla.</p>
+    {% if penalties %}<ul class="fc-rows" style="margin-bottom:12px">
+        {% for p in penalties %}
+        <li><span>{{ p.name }}: −{{ p.points }}<small>{{ p.note|default:"senza motivo" }}</small></span>
+            <form method="post" action="{% url 'admin_competition_penalty' selected_competition.id %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <input type="hidden" name="remove" value="{{ forloop.counter0 }}"><button type="submit" class="fm-btn fm-btn-ghost fm-btn-sm">Togli</button></form></li>
+        {% endfor %}
+    </ul>{% endif %}
+    <form method="post" action="{% url 'admin_competition_penalty' selected_competition.id %}" class="pn-line">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <select name="team" required aria-label="Squadra"><option value="">Squadra…</option>{% for t in teams %}<option value="{{ t.id }}">{{ t.display_name }}</option>{% endfor %}</select>
+        <input name="points" class="is-short" inputmode="numeric" placeholder="Punti" required aria-label="Punti da togliere">
+        <input name="note" maxlength="120" placeholder="Motivo" aria-label="Motivo">
+        <button type="submit" class="fm-btn fm-btn-secondary">Aggiungi</button>
+    </form>
+</details>
+{% endif %}
+
 <!-- Premi della competizione: fantamilioni (nel budget, tabellone) ed euro per posizione -->
 <div class="card-box cp-prizes" id="premi" style="margin-top:18px">
     <div class="card-title">
@@ -392,7 +414,7 @@
     </ol>
     <form method="post" action="{% url 'admin_competition_prizes' selected_competition.id %}" class="cp-form">
         {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="action" value="save">
-        <label>Fantamilioni per posizione<input name="credits" value="{{ prize_credits_raw }}" placeholder="es. {{ prize_example.0 }}" inputmode="numeric"></label>
+        <label>Fantamilioni per posizione<input name="credits" value="{{ prize_credits_raw }}" placeholder="{% if prize_example.0 %}es. {{ prize_example.0 }}{% else %}—{% endif %}" inputmode="numeric"></label>
         <label>Euro per posizione <small>(facoltativo)</small><input name="euro" value="{{ prize_euro_raw }}" placeholder="{% if prize_example.1 %}es. {{ prize_example.1 }}{% else %}—{% endif %}" inputmode="numeric"></label>
         <button type="submit" class="fm-btn fm-btn-secondary fm-btn-sm">Salva premi</button>
     </form>

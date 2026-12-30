@@ -12,6 +12,7 @@ import time
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from ..models import Giornata, Player, PlayerPerformance, Season
@@ -475,7 +476,12 @@ class LiveSyncManager:
         Una lega con il voto algoritmico definitivo chiude sui voti
         dell'algoritmo così come sono (restano ``live_source="algoritmico"``),
         senza aspettare un file."""
-        giornate = Giornata.objects.filter(number=giornata_num).select_related("season")
+        # Solo la stagione in corso (le giornate degli anni passati sono storico) e
+        # solo se è in corso o ha voti: senza, ogni squadra finirebbe a zero, anche
+        # sopra i punteggi scritti a mano.
+        giornate = (Giornata.objects.filter(number=giornata_num, season__is_current=True)
+                    .filter(Q(performances__isnull=False) | Q(status=Giornata.Status.LIVE))
+                    .distinct().select_related("season"))
         if leagues is not None:
             giornate = giornate.filter(season__league__in=leagues)
         count = 0

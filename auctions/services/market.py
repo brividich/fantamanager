@@ -523,10 +523,14 @@ class _Plan:
         for w in won:
             if w.get("release_pending"):
                 self.pending[w["winner_id"]][w["player_role"]] += 1
+                # Chi esce è ancora in rosa solo finché la squadra non lo
+                # sceglie: il suo posto non conta (come in ``_award``).
+                self.owned[w["winner_id"]][w["player_role"]] -= 1
         # Anche le sostituzioni ancora da scegliere di altre buste della
         # lega impegnano un pari ruolo, e i loro vinti restano.
         for w in _other_pending(session):
             self.pending[w["winner_id"]][w["player_role"]] += 1
+            self.owned[w["winner_id"]][w["player_role"]] -= 1
             won_ids.add(w["player_id"])
         # Chi potrebbe uscire più tardi al posto di un acquisto il cui taglio
         # indicato non c'è più (SWAP_LATER): (id, ruolo) per squadra.
@@ -2391,9 +2395,8 @@ def waiver_order(session, participants):
         season = session.league.seasons.order_by("-created_at").first()
         if season:
             try:
-                from .calendar import standings
-                std = standings(season)
-                order_ids = [r["participant_id"] for r in reversed(std) if r["participant_id"] in all_participants]
+                from .salary import app_ranking
+                order_ids = [pid for pid in reversed(app_ranking(session.league) or []) if pid in all_participants]
             except Exception:
                 order_ids = []
     elif order_type == "rolling":

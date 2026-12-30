@@ -9,6 +9,7 @@ from ..models import Formation, Giornata, MatchdayFormation, Participant, Player
 FORMATION_MODULES = {
     "3-4-3": (1, 3, 4, 3),
     "3-5-2": (1, 3, 5, 2),
+    "3-6-1": (1, 3, 6, 1),
     "4-3-3": (1, 4, 3, 3),
     "4-4-2": (1, 4, 4, 2),
     "4-5-1": (1, 4, 5, 1),
@@ -186,6 +187,16 @@ def _formation_saved(participant, giornata=None):
     return saved["module"], saved["starter_ids"]
 
 
+def bench_limits(participant):
+    """Quante riserve per ruolo contano nella lega (``{}``: tutta la rosa).
+    Solo Classic: nel Mantra i ruoli sono dodici e quasi tutti multipli."""
+    league = getattr(participant, "league", None)
+    if league is None or league.is_mantra:
+        return {}
+    season = Season.objects.filter(league=league, is_current=True).first()
+    return scoring.effective_rules(season.rules if season else None).get("bench_limits") or {}
+
+
 def _ordered_bench(owned, starter_ids, bench_ids):
     """La panchina: prima nell'ordine scelto, poi gli altri per ruolo e nome."""
     taken = {pid for pid in starter_ids if pid}
@@ -289,6 +300,7 @@ def formation_state(participant, giornata=None):
         "modules": _modules_for(is_mantra),
         "rows": rows,
         "bench": bench,
+        "bench_limits": bench_limits(participant),
         "owned_count": len(owned),
         "starters_count": len(assigned_ids),
         "starters_target": len(slots),
@@ -383,7 +395,11 @@ def lock_formations(giornata):
             owned = _owned(team)
             owned_ids = {p.id for p in owned}
             slots = [pid if pid in owned_ids else None for pid in saved["starter_ids"]]
-            bench = [p.id for p in _ordered_bench(owned, slots, saved["bench_ids"])]
+            bench = _ordered_bench(owned, slots, saved["bench_ids"])
+            # A giornata gia' calcolata la panchina resta quella di allora.
+            if giornata.status != Giornata.Status.SCORED:
+                bench = scoring.limit_bench(bench, bench_limits(team), role=lambda p: p.role)
+            bench = [p.id for p in bench]
             captain_id, vice_id = _clean_captains(slots, saved["captain_id"], saved["vice_id"])
             # A copy written late for a giornata already scored keeps the old
             # substitution rules: its score must not change on a recompute.
@@ -417,7 +433,14 @@ def admin_save_matchday_formation(participant, giornata, module, raw_ids, raw_be
     saved = _saved_lineup(participant, giornata)
     module, ordered, bench = _clean_lineup(participant, module, raw_ids, raw_bench_ids, pool=pool)
     taken = {pid for pid in ordered if pid} | set(bench)
-    bench += [p.id for p in pool if p.id not in taken]       # la panchina e' tutta la rosa che resta
+    bench += [p.id for p in pool if p.id not in taken]       # poi tutta la rosa che resta
+    # Il limite della panchina vale se la copia nasce con quella regola: una
+    # giornata giocata con la panchina intera la tiene anche quando si corregge.
+    limits, roles = bench_limits(participant), {p.id: p.role for p in pool}
+    old = [pid for pid in saved["bench_ids"] if pid in roles]
+    if limits and (is_editable(giornata) or (
+            saved["frozen"] and len(scoring.limit_bench(old, limits, role=roles.get)) == len(old))):
+        bench = scoring.limit_bench(bench, limits, role=roles.get)
     captain_id, vice_id = _clean_captains(ordered, captain, vice)
     mf, _ = MatchdayFormation.objects.update_or_create(
         giornata=giornata, participant=participant,

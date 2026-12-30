@@ -29,6 +29,9 @@ DEFAULTS = {
     "goal_C":        None,
     "goal_A":        None,
     "goal_penalty":  None,
+    # Gol decisivo, in più del gol: vittoria e pareggio (0 = non si contano).
+    "goal_win":      0,
+    "goal_draw":     0,
     "assist":        1,
     "own_goal":     -2,      # autorete
     "pen_missed":   -3,      # rigore sbagliato
@@ -41,6 +44,11 @@ DEFAULTS = {
     "conv_base":     66,     # fantapunti per il 1º gol
     "conv_step":     6,      # fantapunti per ogni gol successivo
     "max_subs":      3,      # sostituzioni dalla panchina
+    # Riserve che contano, per ruolo (Classic): {"P": 2, "D": 4…}; vuoto = tutta la rosa.
+    "bench_limits":  {},
+    # A pari punti: "diff" (differenza reti, gol fatti, fantapunti) o
+    # "total" (fantapunti, differenza reti, gol fatti, gol subiti).
+    "table_order":   "diff",
     "modificatore_difesa": False,
     # media (portiere + migliori 3 difensori) → bonus, applicata solo se attiva.
     "modif_table": [(6.5, 3), (6.0, 1)],
@@ -56,7 +64,7 @@ DEFAULTS = {
 
 
 # Voci che una lega puo' spegnere (``rules["off"]``): valgono 0 senza perdere il valore scelto.
-SWITCHABLE = ("goal", "assist", "own_goal", "pen_missed", "pen_saved", "yellow", "red",
+SWITCHABLE = ("goal", "goal_win", "goal_draw", "assist", "own_goal", "pen_missed", "pen_saved", "yellow", "red",
               "goal_conceded", "clean_sheet", "fair_play")
 
 
@@ -100,6 +108,8 @@ def player_fantavoto(perf, role, rules):
         total += per_goal * goals
     else:
         total += per_goal * (goals - pens) + _d(r["goal_penalty"]) * pens
+    total += _d(r["goal_win"])      * int(perf.get("goals_win", 0))
+    total += _d(r["goal_draw"])     * int(perf.get("goals_draw", 0))
     total += _d(r["assist"])        * int(perf.get("assists", 0))
     total += _d(r["own_goal"])      * int(perf.get("own_goals", 0))
     total += _d(r["pen_missed"])    * int(perf.get("pen_missed", 0))
@@ -264,6 +274,29 @@ def score_lineup(starters, bench, perf, rules=None, captain_id=None, vice_id=Non
         "subs": subs_done,
         "lines": lines,
     }
+
+
+def table_key(rules, points, goal_diff, goals_for, goals_against, fantapunti):
+    """Chiave d'ordine di una classifica a scontri diretti (dal più alto)."""
+    if (rules or {}).get("table_order") == "total":
+        return (points, fantapunti, goal_diff, goals_for, -goals_against)
+    return (points, goal_diff, goals_for, fantapunti)
+
+
+def limit_bench(bench, limits, role=lambda entry: entry["role"]):
+    """La panchina che conta: le prime riserve di ogni ruolo, nell'ordine scelto.
+    Un ruolo senza limite (o ``limits`` vuoto) resta intero."""
+    if not limits:
+        return list(bench)
+    left, kept = dict(limits), []
+    for entry in bench:
+        r = role(entry)
+        if r in left:
+            if left[r] <= 0:
+                continue
+            left[r] -= 1
+        kept.append(entry)
+    return kept
 
 
 def fixture_outcome(home_goals, away_goals, rules=None):

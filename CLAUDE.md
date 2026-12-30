@@ -141,6 +141,7 @@ stessi testi**.
   `GiornatePageTests` e `AdminFormationEditorTests` in `auctions/tests/test_voti.py`,
   `HistoryPageTests` in `auctions/tests/test_competitions.py`,
   `TabelloneTests` in `auctions/tests/test_tabellone.py`,
+  `RegolamentoPageTests` in `auctions/tests/test_regolamento.py`,
   `RosePanelParityTests` e `LeagueSettingsPageTests` in
   `auctions/tests/test_rose_settings.py`.
 
@@ -308,6 +309,30 @@ con `scoring.effective_rules(...)`: mette i default e azzera le voci spente
 view `admin_scoring_rules`); `recompute_season` le applica alle giornate già
 giocate. Un nuovo bonus si aggiunge a `DEFAULTS`, al motore e a `RULE_GROUPS`
 (`views/admin_voti.py`).
+
+## Regolamento della lega
+
+Il testo di riferimento è il Regolamento Lugnanese (agosto 2026). Le sue voci
+stanno in `services/regolamento.py` (`ITEMS`) e la pagina **Regolamento**
+(`admin_regolamento.html`, scheda accanto a Impostazioni lega, console e app)
+le confronta con quelle della lega: in vista solo le diverse, il resto in
+sezioni da aprire. «Applica» scrive il valore nella regola della lega; poi
+comanda la lega, che lo cambia a mano nella sua pagina. **Una nuova regola con
+un valore va in `ITEMS`; una che il programma non fa va in `BY_HAND`.** Le
+giornate giocate si ricalcolano solo con la spunta.
+
+- Gol vittoria e gol pareggio (`goal_win`, `goal_draw`): nessun file li porta,
+  l'admin li segna in Giornate → Voti (`admin_giornata_decisive`); un nuovo
+  import dei voti non li tocca.
+- Panchina (`bench_limits`, solo Classic): si taglia al blocco
+  (`scoring.limit_bench`); chi ha giocato con la panchina intera la tiene.
+- Classifica a pari punti: sempre `scoring.table_key` (`table_order`).
+- Penalità in classifica: `Competition.settings["penalties"]`, scritte a mano
+  in Competizioni; non passano alla stagione dopo.
+- Coppa dalla classifica: `seed_after` e `seed_teams` (il tabellone esce da
+  solo, `seed_cup`), `final_single` per la finale secca.
+- La classifica per tetto e Decreto è quella del campionato
+  (`salary.app_ranking`), mai le partite di coppa.
 
 ## Voto base: rating o voto algoritmico
 

@@ -1,0 +1,80 @@
+{% extends page_frame|default:"auctions/_frame_console.html" %}{% load fm_pages %}
+{% comment %}
+Regolamento: ogni articolo con un valore, com'è nella lega e com'è nel testo.
+Uguale in console e app. View: views/regolamento.py, voci: services/regolamento.py.
+{% endcomment %}
+{% block title %}Regolamento — {{ current_league.name }}{% endblock %}
+
+{% block page %}
+{% include "auctions/_page_tabs.html" with tabs="rules" active="regolamento" lg=current_league %}
+<div class="wk-head">
+    <div>
+        <h1>Regolamento</h1>
+        <p>{{ regolamento_name }}, a confronto con le regole di <b>{{ current_league.name }}</b>.</p>
+    </div>
+</div>
+
+<details class="howto noprint">
+    <summary><svg class="ic"><use href="#i-gear"/></svg> Cosa fare in questa pagina <span class="chev">▼</span></summary>
+    <div class="howto-body">
+        <ol>
+            <li>Guarda le voci <b>diverse</b>: sotto il nome c'è il valore della tua lega e quello del testo.</li>
+            <li>Lascia la spunta su quelle da allineare e premi <b>Applica le voci scelte</b>.</li>
+            <li>Una regola è cambiata negli anni? Premi <b>Cambia a mano</b> sulla sua riga: vale quello che scrivi tu, il testo qui è solo un confronto.</li>
+        </ol>
+    </div>
+</details>
+
+{% for m in messages %}
+<div class="msg {{ m.tags }}" role="status">{{ m }}</div>
+{% endfor %}
+
+{% if different %}
+<form method="post" action="{% url 'admin_regolamento_apply' %}">
+    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <input type="hidden" name="league_id" value="{{ current_league.id }}">
+    <p class="pn-note is-ask"><b>{{ different }} voc{{ different|pluralize:"e,i" }} divers{{ different|pluralize:"a,e" }} dal testo.</b> Lascia la spunta su quelle da allineare, poi premi il tasto in fondo.</p>
+    {% for g in groups %}{% if g.different %}
+    <section class="pn-sec">
+        <h2 class="fc-h">{{ g.title }}</h2>
+        <ul class="fc-rows">
+            {% for r in g.rows %}{% if not r.same %}
+            <li>
+                <label class="pn-check" style="margin:0"><input type="checkbox" name="item" value="{{ r.key }}" checked>
+                    <span><b>{{ r.label }}</b><small>Ora: {{ r.now }}</small><small>Testo ({{ r.article }}): <b style="display:inline">{{ r.wanted }}</b></small></span></label>
+                <a href="{% purl r.page %}?league={{ current_league.id }}{{ r.anchor }}" style="white-space:nowrap">Cambia a mano</a>
+            </li>
+            {% endif %}{% endfor %}
+        </ul>
+    </section>
+    {% endif %}{% endfor %}
+    {% if played %}<label class="pn-check"><input type="checkbox" name="recompute" value="1">
+        <span><b>Ricalcola anche le giornate già giocate ({{ played }})</b>Senza spunta i risultati già usciti restano com'erano.</span></label>{% endif %}
+    <p style="margin:14px 0 0"><button type="submit" class="fc-go">Applica le voci scelte</button></p>
+</form>
+{% else %}
+<p class="pn-note"><b>Tutto come nel testo.</b> Se una regola cambia, aprila qui sotto e premi «Cambia a mano».</p>
+{% endif %}
+
+<section class="pn-sec">
+    {% if equal %}
+    <details class="pn-more">
+        <summary>Già come nel testo <small>{{ equal }} voci</small></summary>
+        <ul class="fc-rows">
+            {% for g in groups %}{% for r in g.rows %}{% if r.same %}
+            <li><span>{{ r.label }}<small>Art. {{ r.article }}: {{ r.now }}</small></span>
+                <a href="{% purl r.page %}?league={{ current_league.id }}{{ r.anchor }}" style="white-space:nowrap">Cambia a mano</a></li>
+            {% endif %}{% endfor %}{% endfor %}
+        </ul>
+    </details>
+    {% endif %}
+    <details class="pn-more">
+        <summary>Da seguire a mano <small>quello che il programma non fa da solo</small></summary>
+        <ul class="fc-rows">
+            {% for article, rule, todo in by_hand %}
+            <li><span>{{ rule }}<small>Art. {{ article }}: {{ todo }}</small></span></li>
+            {% endfor %}
+        </ul>
+    </details>
+</section>
+{% endblock %}

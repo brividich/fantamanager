@@ -11,6 +11,7 @@ View: admin_league_settings (views/admin_config.py).
 
 {% block page %}
 {% include "auctions/_league_settings_assets.html" %}
+{% include "auctions/_page_tabs.html" with tabs="rules" active="settings" lg=current_league %}
 
 <div class="ls">
 <div class="wk-head">

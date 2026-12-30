@@ -22,6 +22,7 @@ FRAMED_PAGES = [
     ("admin_export", "app_regia_export"),
     ("admin_config", "app_regia_config"),
     ("admin_league_settings", "app_regia_league_settings"),
+    ("admin_regolamento", "app_regia_regolamento"),
     ("admin_competitions", "app_regia_competitions"),
     ("admin_market_dashboard", "app_regia_market"),
     ("admin_market_buste", "app_regia_buste"),
