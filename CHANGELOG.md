@@ -42,6 +42,14 @@ Prima versione numerata (prima l'etichetta era 1.2.0, senza rilasci).
 - Voti al quarto di punto (6,25) tenuti per intero; ammonizioni ed espulsioni
   lette anche dai vecchi .xls.
 
+### Corretto
+- «Chiudi la giornata» tocca solo la stagione in corso: prima ricalcolava anche
+  la giornata con lo stesso numero degli anni passati. Una giornata senza voti
+  non si chiude più a zero sopra i punteggi scritti a mano.
+- Punteggi scritti a mano su una giornata in corso: la coppa avanza.
+- Buste: allo spareggio, una squadra che deve ancora scegliere chi esce non
+  viene più scartata per «rosa piena».
+
 ### Aspetto
 - App e console rifatte come un album di figurine: rosa, svincolati e listone
   sono figurine con la maglia, i posti liberi si vedono vuoti; carattere più

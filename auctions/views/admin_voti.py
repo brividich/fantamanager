@@ -712,7 +712,11 @@ def admin_live_voti_consolidate(request):
         return HttpResponseForbidden("Non hai i permessi per gestire questa lega.")
     giornata_num = form_int(request.POST.get("giornata_number"), 1, min_value=1)
     res = LiveSyncManager.get_instance().consolidate_official(giornata_num, leagues=[league])
-    messages.success(request, f"Giornata {giornata_num} chiusa: punteggi e classifica sono definitivi.")
+    if res["giornate_count"]:
+        messages.success(request, f"Giornata {giornata_num} chiusa: punteggi e classifica sono definitivi.")
+    else:
+        messages.error(request, f"La giornata {giornata_num} non ha ancora voti: caricali in Voti, oppure scrivi "
+                       "i punteggi a mano, poi chiudila.")
     return redirect(_back(request, _giornate_url(request, giornata_num)))
 
 

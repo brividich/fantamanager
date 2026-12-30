@@ -239,10 +239,11 @@ def set_manual_scores(giornata, entries):
                               "lines": [], "subs": 0, "modificatore": 0},
             },
         )
-    _resolve_fixtures(giornata)
+    # Prima lo stato: a giornata in corso le coppe non avanzano.
     giornata.status = Giornata.Status.SCORED
     giornata.scored_at = timezone.now()
     giornata.save(update_fields=["status", "scored_at"])
+    _resolve_fixtures(giornata)
     return list(GiornataScore.objects.filter(giornata=giornata)
                 .select_related("participant").order_by("-total"))
 

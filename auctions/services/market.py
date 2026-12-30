@@ -523,10 +523,14 @@ class _Plan:
         for w in won:
             if w.get("release_pending"):
                 self.pending[w["winner_id"]][w["player_role"]] += 1
+                # Chi esce è ancora in rosa solo finché la squadra non lo
+                # sceglie: il suo posto non conta (come in ``_award``).
+                self.owned[w["winner_id"]][w["player_role"]] -= 1
         # Anche le sostituzioni ancora da scegliere di altre buste della
         # lega impegnano un pari ruolo, e i loro vinti restano.
         for w in _other_pending(session):
             self.pending[w["winner_id"]][w["player_role"]] += 1
+            self.owned[w["winner_id"]][w["player_role"]] -= 1
             won_ids.add(w["player_id"])
         # Chi potrebbe uscire più tardi al posto di un acquisto il cui taglio
         # indicato non c'è più (SWAP_LATER): (id, ruolo) per squadra.
