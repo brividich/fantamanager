@@ -27,7 +27,7 @@ def lineup_io(participant, giornata=None):
         by_id = {p.id: p for p in Player.objects.filter(id__in=ids)}
         vacant = set(saved["vacant"])
     else:
-        owned = _owned(participant)
+        owned = _owned(participant, giornata)
         by_id = {p.id: p for p in owned}
         # Una giornata gia' calcolata senza copia resta come fu calcolata.
         vacant = set(_vacant_slots(saved, set(by_id))) if is_editable(giornata) else set()

@@ -33,7 +33,8 @@ def lineup_states(league, giornata, teams=None):
         f = copies.get(team.id) or saved.get(team.id)
         ids = [pid for pid in (f.starter_ids if f else None) or [] if pid]
         if editable:
-            ids = [pid for pid in ids if owner.get(pid) == team.id]
+            former = getattr(f, "former_ids", None) or []
+            ids = [pid for pid in ids if owner.get(pid) == team.id or pid in former]
         missing = max(0, ELEVEN - len(ids))
         if not ids and not owned[team.id]:
             out[team.id] = {"missing": 0, "label": "rosa vuota", "ok": False, "empty": True}

@@ -8,7 +8,10 @@ from django.test import TestCase
 from django.urls import reverse
 
 from ..models import Giornata, GiornataScore, League, MatchdayFormation, Participant, Player, Season
-from ..services.lineup_import import read_lineups
+from ..services.formation import admin_save_matchday_formation, formation_state
+from ..services.lineup_import import read_lineups, save_lineups
+from ..services.scoring import compute_giornata
+from ..services.week import lineup_states
 
 A = ("P Maignan|D Theo Hernandez|D Bastoni|D Di Lorenzo|C Barella|C Koné|C Pellegrini Lorenzo|C Calhanoglu|"
      "A Martinez L.|A Leao|A Dybala|P Terracciano|D Pavlovic|C Fofana|A Pio Esposito")
@@ -186,14 +189,52 @@ class FantapazzPageTests(TestCase):
         self.assertEqual(rows[self.home]["starters"][3].name, "Vasquez J.")
         self.assertEqual(rows[self.home]["bench"][1].name, "Vasquez")
 
-    def test_a_starter_out_of_the_roster_is_named_and_a_reserve_does_not_stop_it(self):
-        Player.objects.filter(name="Paz").update(owner=self.away)
-        Player.objects.filter(name="Woltemade").delete()
+    def test_a_name_that_is_nowhere_is_said_and_a_reserve_does_not_stop_it(self):
+        Player.objects.filter(name__in=["Paz", "Woltemade"]).delete()
         rows, _rep = self.rows()
         self.assertEqual(rows[self.home]["state"], "problem")
-        self.assertIn("Paz (Com-Juv): è nella rosa di Borussia Panieretta", rows[self.home]["problem"])
+        self.assertIn("Paz (Com-Juv): non è nel listone", rows[self.home]["problem"])
         self.assertEqual(rows[self.away]["state"], "ready")
-        self.assertIn("Woltemade (Com-Juv): non è nella rosa", rows[self.away]["note"])
+        self.assertIn("Woltemade (Com-Juv): non è nel listone", rows[self.away]["note"])
+
+    def test_who_was_in_the_roster_that_day_plays_even_if_sold_since(self):
+        """Svincolato o passato a un'altra squadra: resta in campo in questa
+        giornata, anche quando i voti arrivano dopo; la rosa di oggi non cambia."""
+        starters = [n for t, n in self.spec if t == self.home][:11]
+        free = Player.objects.get(name=starters[1])
+        free.owner = None
+        free.save()
+        Player.objects.filter(name="Paz").update(owner=self.away)
+        rows, _rep = self.rows()
+        self.assertEqual(rows[self.home]["state"], "ready")
+        self.assertIn(free.name, rows[self.home]["note"])
+        self.assertIn("Paz (ora di Borussia Panieretta)", rows[self.home]["note"])
+        save_lineups(self.league, self.g, self.text, [self.home.id, self.away.id])
+        self.assertEqual(lineup_states(self.league, self.g)[self.home.id]["missing"], 0)
+        self.assertEqual(len(formation_state(self.home, self.g)["starters"]), 11)
+        admin_save_matchday_formation(self.home, self.g, "4-4-2", *self.lineup(self.home))    # ritocco a mano
+        for p in Player.objects.all():
+            self.g.performances.create(player=p, vote=Decimal("6"))
+        compute_giornata(self.g)
+        mf = MatchdayFormation.objects.get(participant=self.home)
+        self.assertIn(free.id, mf.starter_ids)
+        self.assertEqual((mf.vacant, None in mf.starter_ids), ([], False))
+        self.assertNotIn(Player.objects.get(name="Paz").id, MatchdayFormation.objects.get(participant=self.away).starter_ids)
+        score = GiornataScore.objects.get(participant=self.home)
+        self.assertEqual((score.total >= 66, score.breakdown["subs"]), (True, 0))
+        free.refresh_from_db()
+        self.assertIsNone(free.owner)
+
+    def lineup(self, team):
+        mf = MatchdayFormation.objects.get(participant=team)
+        return mf.starter_ids, mf.bench_ids
+
+    def test_a_namesake_of_another_club_is_not_taken_for_who_left(self):
+        Player.objects.filter(name="Paz").update(owner=None)
+        paz = Player.objects.get(name="Paz")
+        Player.objects.create(name="Paz", role=paz.role, team="Lecce", league=self.league, owner=self.home)
+        rows, _rep = self.rows()
+        self.assertIn("Paz (Com-Juv): più giocatori con questo nome", str(rows[self.home]["problem"] + rows[self.home]["note"]))
 
     def test_one_row_per_player_reads_the_same(self):
         flat, out = self.text.split("\n"), []

@@ -291,7 +291,10 @@ ricalcola.
 console e app): da un testo incollato o un file, per tutte le squadre. La
 squadra la dice il giocatore (sta in una rosa sola), l'ordine è quello del testo.
 Un nome che vale per due giocatori o non è in nessuna rosa non si indovina: la
-squadra resta da correggere. Nessun download da Fantapazz: il testo lo copia
+squadra resta da correggere. Chi quel giorno era in rosa e oggi no si cerca nel
+resto del listone (stesso nome, ruolo e club) e vale solo per quella giornata:
+`MatchdayFormation.former_ids`, che il blocco e i ricalcoli rispettano
+(`_owned(team, giornata)`); la rosa di oggi non cambia. Nessun download da Fantapazz: il testo lo copia
 l'admin. Una partita vera copiata dal sito è in
 `tests/data/formazioni_fantapazz.txt` (letta da `_blocks`): un formato nuovo si
 aggiunge con il suo esempio.

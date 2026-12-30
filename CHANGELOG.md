@@ -36,6 +36,9 @@ Prima versione numerata (prima l'etichetta era 1.2.0, senza rilasci).
   salva per tutte le squadre. I giocatori si riconoscono dalle rose, un nome
   incerto non viene indovinato. La pagina della partita di Fantapazz si legge
   così com'è: ruolo e squadra distinguono gli omonimi.
+- Una giornata passata vale con la rosa di allora: chi oggi è svincolato o in
+  un'altra squadra viene schierato lo stesso, e la pagina lo dice prima di salvare.
+  La rosa di oggi non cambia.
 
 ### Voti dal file
 - Giornate → Voti: un tasto apre la pagina dei voti di Fantapazz, il file
