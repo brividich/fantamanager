@@ -299,13 +299,16 @@ def _sync_players(rows, *, league, replace, prune):
             Auction.objects.exclude(player__isnull=True)
             .values_list("player_id", flat=True)
         )
+        # Con voti, buste o una formazione il giocatore serve allo storico.
+        from ..services.footballers import history_ids
+        history = history_ids(league) if prune else set()
         dropped = []
         for p in existing:
             if p.pk in claimed:
                 continue
             if p.owner_id:
                 owned_not_in_listone.append(p.name)
-            elif prune and p.pk not in on_block:
+            elif prune and p.pk not in on_block and p.pk not in history:
                 p.delete()
                 pruned += 1
                 continue
@@ -621,7 +624,9 @@ def import_rose_data(teams_data, replace=False, league=None, default_budget=None
     """
     _sala_guard(league)
     from ..models import Participant, Player
+    from ..services.roster_moves import log_import, owners_now
 
+    before = owners_now(league)
     existing = list(Player.objects.filter(league=league))
 
     if replace:
@@ -720,6 +725,7 @@ def import_rose_data(teams_data, replace=False, league=None, default_budget=None
     from ..services.footballers import link_players, merge_twins
     link_players(Player.objects.filter(league=league))
     merged = merge_twins(league)
+    log_import(league, before)
 
     return {
         "teams": teams_created,

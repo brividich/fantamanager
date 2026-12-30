@@ -7,10 +7,13 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
 
-from ..models import Giornata, GiornataScore, League, MatchdayFormation, Participant, Player, Season
+from ..models import (Giornata, GiornataScore, League, MatchdayFormation, Participant, Player, RosterLog,
+                      Season)
+from ..providers import importers
 from ..services.formation import admin_save_matchday_formation, formation_state
 from ..services.lineup_import import read_lineups, save_lineups
 from ..services.scoring import compute_giornata
+from ..services.voti import import_voti_giornata
 from ..services.week import lineup_states
 
 A = ("P Maignan|D Theo Hernandez|D Bastoni|D Di Lorenzo|C Barella|C Koné|C Pellegrini Lorenzo|C Calhanoglu|"
@@ -189,13 +192,54 @@ class FantapazzPageTests(TestCase):
         self.assertEqual(rows[self.home]["starters"][3].name, "Vasquez J.")
         self.assertEqual(rows[self.home]["bench"][1].name, "Vasquez")
 
-    def test_a_name_that_is_nowhere_is_said_and_a_reserve_does_not_stop_it(self):
-        Player.objects.filter(name__in=["Paz", "Woltemade"]).delete()
+    def test_who_left_the_listone_waits_for_the_admin_then_plays(self):
+        """Cancellato dal listone: la riga lo dice e arriva senza spunta; con la
+        spunta resta fuori listone, prende il voto e non si compra."""
+        Player.objects.filter(name="Paz").delete()
         rows, _rep = self.rows()
-        self.assertEqual(rows[self.home]["state"], "problem")
-        self.assertIn("Paz (Com-Juv): non è nel listone", rows[self.home]["problem"])
-        self.assertEqual(rows[self.away]["state"], "ready")
-        self.assertIn("Woltemade (Com-Juv): non è nel listone", rows[self.away]["note"])
+        self.assertEqual(rows[self.home]["state"], "ready")
+        self.assertIn("Nel listone non c'è: Paz", rows[self.home]["confirm"])
+        self.assertFalse(Player.objects.filter(name="Paz").exists())        # l'anteprima non scrive
+        self.client.force_login(self.league.owner)
+        data = {"league_id": self.league.id, "giornata": 13, "text": self.text}
+        html = self.client.post(reverse("admin_lineup_import"), {**data, "action": "check"}).content.decode()
+        self.assertInHTML(f'<input type="checkbox" name="team" value="{self.home.id}">', html)
+        self.assertInHTML(f'<input type="checkbox" name="team" value="{self.away.id}" checked>', html)
+        self.client.post(reverse("admin_lineup_import"), {**data, "action": "save", "team": [self.home.id]})
+        paz = Player.objects.get(name="Paz")
+        self.assertEqual((paz.in_listone, paz.owner, paz.is_free_agent), (False, None, False))
+        import_voti_giornata([{"name": p.name, "role": p.role, "team": p.team or "Como", "vote": Decimal("6")}
+                              for p in Player.objects.all()], self.g, league=self.league)
+        mf = MatchdayFormation.objects.get(participant=self.home)
+        self.assertIn(paz.id, mf.starter_ids)
+        self.assertEqual(GiornataScore.objects.get(participant=self.home).breakdown["subs"], 0)
+        self.assertEqual(self.rows()[0][self.home]["confirm"], "")          # confermato una volta
+        importers.sync_players([{"name": "Nuovo", "role": "A", "team": "Roma"}], league=self.league, prune=True)
+        self.assertTrue(Player.objects.filter(pk=paz.pk).exists())          # serve allo storico
+
+    def test_who_changed_club_is_confirmed_unless_the_moves_tell_it(self):
+        Player.objects.filter(name="Paz").update(owner=None, team="Lecce")
+        row = self.rows()[0][self.home]
+        self.assertEqual(row["state"], "ready")
+        self.assertIn("Paz (Lecce)", row["confirm"])
+        RosterLog.objects.create(participant=self.home, player_name="Paz", action=RosterLog.Action.RELEASE)
+        row = self.rows()[0][self.home]
+        self.assertEqual(row["confirm"], "")
+        self.assertIn("Paz", row["note"])
+
+    def test_a_new_roster_file_leaves_its_moves(self):
+        def rose(home, away):
+            importers.import_rose_data([{"name": t.display_name, "credits": 10, "players": [
+                {"name": n, "role": "C", "cost": 5} for n in names]} for t, names in ((self.home, home), (self.away, away))],
+                replace=True, league=self.league)
+        moves = lambda: sorted((m.participant.display_name[:1], m.player_name, m.action, m.credits_delta) for m in RosterLog.objects.all())      # noqa: E731
+        Player.objects.update(owner=None)
+        rose(["Paz", "Sala"], ["Modric"])
+        self.assertEqual(moves(), [])                             # il primo carico non è un movimento
+        rose(["Paz", "Sala"], ["Modric"])
+        self.assertEqual(moves(), [])
+        rose(["Sala"], ["Modric", "Paz"])
+        self.assertEqual(moves(), [("B", "Paz", "admin_assign", 0), ("M", "Paz", "admin_release", 0)])
 
     def test_who_was_in_the_roster_that_day_plays_even_if_sold_since(self):
         """Svincolato o passato a un'altra squadra: resta in campo in questa

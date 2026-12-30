@@ -43,10 +43,11 @@ View: views/lineup_import.py, lettura del testo: services/lineup_import.py.
     <ul class="fc-rows">
         {% for r in report.rows %}{% if r.state == "ready" %}
         <li>
-            <label class="pn-check" style="margin:0"><input type="checkbox" name="team" value="{{ r.team.id }}" checked>
+            <label class="pn-check" style="margin:0"><input type="checkbox" name="team" value="{{ r.team.id }}"{% if not r.confirm %} checked{% endif %}>
                 <span><b>{{ r.team.display_name }}, {{ r.module }}</b>
                     <small>{% for p in r.starters %}{{ p.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</small>
                     <small>Panchina: {% for p in r.bench %}{{ p.name }}{% if not forloop.last %}, {% endif %}{% empty %}nel testo non c'è, vale il resto della rosa{% endfor %}</small>
+                    {% if r.confirm %}<span class="pn-note is-ask" style="display:block;margin:6px 0">{{ r.confirm }}</span>{% endif %}
                     {% if r.note %}<small>{{ r.note }} Se va bene così, salva.</small>{% endif %}</span></label>
         </li>
         {% elif r.state == "problem" %}
@@ -56,7 +57,7 @@ View: views/lineup_import.py, lettura del testo: services/lineup_import.py.
         </li>
         {% endif %}{% endfor %}
     </ul>
-    {% if report.ready %}<p style="margin:14px 0 0"><button type="submit" name="action" value="save" class="fc-go">Salva {{ report.ready|length }} formazion{{ report.ready|length|pluralize:"e,i" }}</button></p>{% endif %}
+    {% if report.ready %}<p style="margin:14px 0 0"><button type="submit" name="action" value="save" class="fc-go">Salva le formazioni con la spunta</button></p>{% endif %}
 </form>
 {% if missing or report.unknown %}
 <section class="pn-sec">

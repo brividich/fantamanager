@@ -2142,7 +2142,7 @@ def execute_buyout(session_id, buyer_id, player_id, release_player_id=None):
                 participant=seller,
                 player_name=player.name,
                 action__in=[RosterLog.Action.ASSIGN, RosterLog.Action.ADMIN_ASSIGN, RosterLog.Action.TRADE]
-            ).order_by("-created_at").first()
+            ).exclude(note__startswith="Import rose").order_by("-created_at").first()
             if last_assign is not None:
                 days_held = (timezone.now() - last_assign.created_at).total_seconds() / 86400.0
                 if days_held < hold_days:

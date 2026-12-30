@@ -20,7 +20,8 @@ from collections import defaultdict
 
 from django.db import transaction
 
-from ..models import Giornata, MatchdayFormation, Participant, Player
+from .. import mantra
+from ..models import Giornata, MatchdayFormation, Participant, Player, RosterLog
 from .formation import (_is_mantra, _module_slots, _modules_for, _saved_lineup, _slot_accepts,
                         admin_save_matchday_formation, is_editable)
 from .voti import _sheet_rows
@@ -222,17 +223,34 @@ def _narrow(players, role, match):
     return players
 
 
-def _former(names, team, name, role, match):
-    """Chi, fuori dalla rosa di oggi, porta quel nome, ruolo e club: a quel
-    tempo giocava per ``team``."""
+def _former(names, team, name, role, match, left):
+    """``(giocatori, sicuro)``: chi, fuori dalla rosa di oggi, porta quel nome e
+    ruolo: a quel tempo giocava per ``team``. È sicuro se ha il club della riga o
+    se i movimenti (``left``) dicono che è passato di lì; se no ha cambiato club,
+    o è un omonimo: lo conferma l'admin."""
     clubs = [_plain(c).strip() for c in match.split("-")]
     found, _unsure = names.read(name)
     players = set.intersection(*found) if found else set()
-    return {p for p in players if (p.owner_id != team.id or p.abroad_list) and _plays_for(p, clubs)
-            and (p.role == role[0] or role in p.role_list)}
+    players = {p for p in players if (p.owner_id != team.id or p.abroad_list)
+               and (p.role == role[0] or role in p.role_list)}
+    for sure in (lambda p: _plays_for(p, clubs), lambda p: (team.id, p.name) in left,
+                 lambda p: not p.in_listone and not p.team):        # già confermato in un'altra giornata
+        if any(sure(p) for p in players):
+            return {p for p in players if sure(p)}, True
+    return players, False
 
 
-def _read_block(block, names, owner, everyone):
+def _absent(league, name, role):
+    """Chi non è più da nessuna parte: un giocatore fuori listone, da salvare
+    solo se l'admin conferma che non è scritto in un altro modo. Il club resta
+    vuoto: la riga dice la partita, non da che parte stava."""
+    code = re.split(r"[;,/ ]+", role)[0]
+    classic = code if code in "PDCA" else mantra.ROLES.get(code, ("", "", "A"))[2]
+    return Player(league=league, name=name[:120], role=classic, in_listone=False,
+                  mantra_roles=role if league.is_mantra else "")
+
+
+def _read_block(block, names, owner, everyone, left):
     """Riconosce un blocco: la squadra è quella della maggioranza dei suoi
     giocatori; chi non torna finisce in ``missing`` col perché."""
     picked = {}
@@ -249,7 +267,7 @@ def _read_block(block, names, owner, everyone):
         return None, {}, {}
     team = max(votes, key=votes.get)
     mine = [p for p in owner if owner[p] == team]
-    out, missing, used = {"starters": [], "bench": [], "former": []}, {"starters": [], "bench": []}, set()
+    out, missing, used = {"starters": [], "bench": [], "former": [], "doubtful": [], "absent": []}, {"starters": [], "bench": []}, set()
     for part in ("starters", "bench"):
         for entry in block[part]:
             role, name, match = entry
@@ -264,10 +282,17 @@ def _read_block(block, names, owner, everyone):
                 if not any(_plays_for(p, clubs) for p in players):
                     # Oggi non c'è, ma quel giorno sì. Se in rosa c'è anche un
                     # omonimo di un altro club, non si sceglie.
-                    gone = {p for p in _former(everyone, team, name, role, match) if p.id not in used}
+                    gone, sure = _former(everyone, team, name, role, match, left)
+                    gone = {p for p in gone if p.id not in used}
                     if len(gone) == 1 and not players:
-                        out["former"] += gone
-                    players = players | gone
+                        out["former" if sure else "doubtful"] += gone
+                    if sure or not players:
+                        players = players | gone
+                    if not players and not picked[entry]:
+                        player = _absent(team.league, name, role)
+                        out["absent"].append(player)
+                        out[part].append(player)
+                        continue
             if len(players) == 1:
                 player = next(iter(players))
                 used.add(player.id)
@@ -320,15 +345,17 @@ def read_lineups(league, giornata, text):
     ``problem`` (cosa non va e cosa fare, vuoto se si può salvare)."""
     teams, owner = _owners(league, giornata)
     names = _Names(owner)
-    everyone = None
+    everyone, left = None, set()
     team_names = {_plain(t.display_name).strip() for t in teams}
     lineups = {t.id: {"team": t, "starters": [], "bench": [], "marked": False, "unsure": []} for t in teams}
     seen, unknown, waiting = set(), [], []
     text = str(text or "")[:MAX_TEXT]
     blocks = _blocks(text)
     for block in blocks:
-        everyone = everyone or _Names(dict.fromkeys(Player.objects.filter(league=league).select_related("owner")))
-        team, found, missing = _read_block(block, names, owner, everyone)
+        if everyone is None:
+            everyone = _Names(dict.fromkeys(Player.objects.filter(league=league).select_related("owner")))
+            left = set(RosterLog.objects.filter(participant__in=teams).values_list("participant_id", "player_name"))
+        team, found, missing = _read_block(block, names, owner, everyone, left)
         if team is None:
             unknown.append(", ".join(name for _r, name, _m in block["starters"]))
             continue
@@ -336,7 +363,7 @@ def read_lineups(league, giornata, text):
         if row["starters"]:
             continue                    # la stessa squadra due volte: vale la prima
         row.update(found, missing=missing)
-        seen.update(p.id for p in found["starters"] + found["bench"])
+        seen.update(p.id for p in found["starters"] + found["bench"] if p.id)
 
     def put(player):
         if player.id in seen:
@@ -394,6 +421,15 @@ def read_lineups(league, giornata, text):
             row["note"] = ("Oggi non in rosa, ma quel giorno sì: " + ", ".join(
                 p.name + (f" (ora di {p.owner.display_name})" if p.owner and p.owner_id != t.id else "")
                 for p in row["former"]) + ". " + row["note"]).strip()
+        # Da confermare: la riga arriva senza la spunta, col perché.
+        row["confirm"] = ""
+        if row.get("doubtful"):
+            row["confirm"] += ("Oggi ha un altro club: " + ", ".join(
+                f"{p.name} ({p.team or 'senza club'})" for p in row["doubtful"]) + ". Se è lui, metti la spunta. ")
+        if row.get("absent"):
+            row["confirm"] += ("Nel listone non c'è: " + ", ".join(p.name for p in row["absent"])
+                               + ". Se è uscito dalla Serie A metti la spunta: resta fuori listone, solo per lo storico. "
+                               "Se nel listone è scritto in un altro modo, correggi il testo.")
         if missing.get("starters"):
             problem = ("Non trovo " + "; ".join(missing["starters"]) + ". Correggilo in Calciatori, Listone (o qui nel testo) "
                        "e premi di nuovo «Controlla», oppure schiera a mano.")
@@ -421,18 +457,27 @@ def read_lineups(league, giornata, text):
 @transaction.atomic
 def save_lineups(league, giornata, text, team_ids):
     """Salva per questa giornata le formazioni complete delle squadre scelte.
-    Ritorna ``(squadre salvate, punteggi ricalcolati)``."""
+    Ritorna ``(squadre salvate, punteggi ricalcolati)``. Chi non è più nel
+    listone (``absent``, confermato dalla spunta) si crea fuori listone."""
     chosen = {str(t) for t in team_ids}
     saved = []
     for row in read_lineups(league, giornata, text)["ready"]:
         team = row["team"]
         if str(team.id) not in chosen:
             continue
+        for p in row.get("absent", ()):
+            # Lo stesso giocatore in due squadre dello stesso testo è uno solo.
+            twin = Player.objects.filter(league=league, name=p.name, role=p.role, in_listone=False, owner=None).first()
+            if twin is not None:
+                p.pk = twin.pk
+            else:
+                p.save()
         before = _saved_lineup(team, giornata)
         admin_save_matchday_formation(
             team, giornata, row["module"], [p.id for p in row["starters"]], [p.id for p in row["bench"]],
             captain=before["captain_id"], vice=before["vice_id"],
-            recompute=False, fill_bench=not row["bench"], former=row.get("former", ()))
+            recompute=False, fill_bench=not row["bench"], former=[
+                p for part in ("former", "doubtful", "absent") for p in row.get(part, ())])
         saved.append(team)
     recomputed = False
     if saved and giornata.status in (Giornata.Status.LIVE, Giornata.Status.SCORED) and giornata.performances.exists():
