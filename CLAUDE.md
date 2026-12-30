@@ -294,7 +294,12 @@ Un nome che vale per due giocatori o non è in nessuna rosa non si indovina: la
 squadra resta da correggere. Chi quel giorno era in rosa e oggi no si cerca nel
 resto del listone (stesso nome, ruolo e club) e vale solo per quella giornata:
 `MatchdayFormation.former_ids`, che il blocco e i ricalcoli rispettano
-(`_owned(team, giornata)`); la rosa di oggi non cambia. Nessun download da Fantapazz: il testo lo copia
+(`_owned(team, giornata)`); la rosa di oggi non cambia. Se ha cambiato club (e i
+movimenti non dicono che è passato di lì) o non è più nel listone, la riga arriva
+**senza spunta**: con la spunta dell'admin chi manca si crea fuori listone. Chi ha
+voti, buste o una formazione non si cancella dal listone (`history_ids`). Un import
+delle rose scrive le differenze nel registro (`services/roster_moves.py`, crediti a
+zero): **chi cambia `owner` lascia sempre una riga `RosterLog`**. Nessun download da Fantapazz: il testo lo copia
 l'admin. Una partita vera copiata dal sito è in
 `tests/data/formazioni_fantapazz.txt` (letta da `_blocks`): un formato nuovo si
 aggiunge con il suo esempio.

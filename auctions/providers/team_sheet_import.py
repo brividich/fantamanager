@@ -1002,6 +1002,7 @@ def apply_team_sheets(sheets, league, *, mapping=None, replace=True, dry_run=Fal
     from .. import team_sheets as ts
     from ..models import Participant, Player
     from ..services.sala import ensure_unlocked
+    from ..services.roster_moves import log_import, owners_now
     ensure_unlocked(league)
 
     mapping = mapping or {}
@@ -1012,12 +1013,14 @@ def apply_team_sheets(sheets, league, *, mapping=None, replace=True, dry_run=Fal
         participants = list(Participant.objects.filter(league=league))
         pool = list(Player.objects.filter(league=league).select_related("owner", "loan_from"))
         claimed = set()
+        before = owners_now(league)
         for index, sheet in enumerate(sheets):
             choice = str(mapping.get(str(index), mapping.get(index, "")) or "")
             entry = _apply_one(sheet, index, choice, league, participants, pool, claimed,
                                replace=replace, dry_run=dry_run, overwrite_images=overwrite_images,
                                now=now, season_start=season_start)
             report["sheets"].append(entry)
+        log_import(league, before, releases=False)      # gli svincoli li ha già scritti _release
         if dry_run:
             transaction.set_rollback(True)
     report["teams"] = [{"id": p.pk, "name": p.display_name}

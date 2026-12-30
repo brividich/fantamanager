@@ -18,7 +18,7 @@ from django.db import connection
 from django.db.models import F, Q
 from django.utils import timezone
 
-from ..models import Footballer, Player
+from ..models import Footballer, MatchdayFormation, Player
 from ..providers.apifootball import _ascii
 from ..providers import importers
 from .sala import ensure_unlocked as _sala_guard
@@ -286,6 +286,16 @@ def link_players(players=None):
 def _has_history():
     """I giocatori con voti, buste o liste: non si cancellano (lo storico)."""
     return Q(performances__isnull=False) | Q(market_bids__isnull=False) | Q(release_intents__isnull=False)
+
+
+def history_ids(league):
+    """I giocatori della lega che servono allo storico: voti, buste, liste o
+    una formazione in cui c'erano."""
+    ids = set(Player.objects.filter(league=league).filter(_has_history()).values_list("id", flat=True))
+    for starters, bench in MatchdayFormation.objects.filter(
+            participant__league=league).values_list("starter_ids", "bench_ids"):
+        ids.update(pid for pid in list(starters or []) + list(bench or []) if pid)
+    return ids
 
 
 def find_twins(league):

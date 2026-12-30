@@ -38,7 +38,11 @@ Prima versione numerata (prima l'etichetta era 1.2.0, senza rilasci).
   così com'è: ruolo e squadra distinguono gli omonimi.
 - Una giornata passata vale con la rosa di allora: chi oggi è svincolato o in
   un'altra squadra viene schierato lo stesso, e la pagina lo dice prima di salvare.
-  La rosa di oggi non cambia.
+  La rosa di oggi non cambia. Chi ha cambiato club o non è più nel listone si
+  conferma con una spunta.
+- Importare di nuovo le rose lascia i movimenti (chi arriva, chi parte) in
+  Mercato → Movimenti; il primo carico no.
+- Pulendo il listone non si cancella più chi è stato in una formazione.
 
 ### Voti dal file
 - Giornate → Voti: un tasto apre la pagina dei voti di Fantapazz, il file
