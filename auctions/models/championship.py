@@ -230,6 +230,9 @@ class MatchdayFormation(models.Model):
     # Mantra: substitutes must fit the slot. False on the copies made before
     # this rule existed, so recomputing an old giornata never changes it.
     slot_subs   = models.BooleanField(default=False)
+    # Chi quel giorno era in rosa e oggi no (formazioni caricate dopo): vale
+    # per questa giornata anche se il blocco arriva quando è già ceduto.
+    former_ids  = models.JSONField(default=list, blank=True)
     updated_at  = models.DateTimeField(auto_now=True)
 
     class Meta:

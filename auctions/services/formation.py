@@ -216,15 +216,25 @@ def _by_role(players):
     return sorted(players, key=lambda p: ("PDCA".find(p.role) % 5, p.name))
 
 
-def _owned(participant):
-    return _by_role(Player.objects.filter(owner=participant, abroad_list=False))
+def _owned(participant, giornata=None):
+    """La rosa di adesso; con ``giornata`` anche chi non c'è più ma quel giorno
+    c'era, come dice la formazione caricata (``MatchdayFormation.former_ids``)."""
+    owned = list(Player.objects.filter(owner=participant, abroad_list=False))
+    if giornata is not None:
+        have = {p.id for p in owned}
+        former = MatchdayFormation.objects.filter(
+            giornata=giornata, participant=participant).values_list("former_ids", flat=True).first()
+        extra = [pid for pid in former or [] if pid not in have]
+        if extra:
+            owned += Player.objects.filter(id__in=extra, league_id=participant.league_id)
+    return _by_role(owned)
 
 
 def _pool(participant, giornata):
     """Chi puo' stare nella formazione di ``giornata``: la rosa di adesso piu'
     chi c'era nella sua copia (un giocatore ceduto dopo il blocco quel giorno
     giocava per questa squadra)."""
-    owned = _owned(participant)
+    owned = _owned(participant, giornata)
     mf = MatchdayFormation.objects.filter(giornata=giornata, participant=participant).first() if giornata else None
     if mf is None:
         return owned
@@ -246,7 +256,7 @@ def formation_state(participant, giornata=None):
     saved = _saved_lineup(participant, giornata)
     module, starter_ids = saved["module"], saved["starter_ids"]
     slots = _module_slots(module, is_mantra)
-    owned = _pool(participant, giornata) if saved["frozen"] else _owned(participant)
+    owned = _pool(participant, giornata) if saved["frozen"] else _owned(participant, giornata)
     by_id = {p.id: p for p in owned}
 
     # Assegnazione posizionale, con una rete per le formazioni salvate in
@@ -358,10 +368,11 @@ def save_formation(participant, module, raw_ids, raw_bench_ids=None, giornata=No
     """
     if not is_editable(giornata):
         return None
-    module, ordered, bench = _clean_lineup(participant, module, raw_ids, raw_bench_ids)
+    owned = _owned(participant, giornata)
+    module, ordered, bench = _clean_lineup(participant, module, raw_ids, raw_bench_ids, pool=owned)
     captain_id, vice_id = _clean_captains(ordered, captain, vice)
     vacant = _still_vacant(_saved_lineup(participant, giornata), module, ordered,
-                           {p.id for p in _owned(participant)})
+                           {p.id for p in owned})
     values = {"module": module, "starter_ids": ordered, "bench_ids": bench,
               "captain_id": captain_id, "vice_id": vice_id, "vacant": vacant}
     formation, _ = Formation.objects.update_or_create(participant=participant, defaults=values)
@@ -392,7 +403,7 @@ def lock_formations(giornata):
             if not editable and team.id in have:
                 continue
             saved = _saved_lineup(team, giornata if team.id in have else None)
-            owned = _owned(team)
+            owned = _owned(team, giornata)
             owned_ids = {p.id for p in owned}
             slots = [pid if pid in owned_ids else None for pid in saved["starter_ids"]]
             bench = _ordered_bench(owned, slots, saved["bench_ids"])
@@ -420,17 +431,20 @@ def lock_formations(giornata):
 
 
 def admin_save_matchday_formation(participant, giornata, module, raw_ids, raw_bench_ids=None,
-                                  captain=None, vice=None, recompute=True, fill_bench=True):
+                                  captain=None, vice=None, recompute=True, fill_bench=True, former=()):
     """L'admin della lega scrive la formazione di una squadra per una giornata
     qualsiasi, anche gia' bloccata o calcolata: una correzione (un manager che
     non ha schierato, un errore). Tocca solo la copia di quella giornata, non
     l'ultima formazione salvata dal manager. Se la giornata ha gia' punteggi
     (live o calcolata) li ricalcola subito (``recompute``). ``fill_bench``
-    mette in coda alla panchina il resto della rosa.
+    mette in coda alla panchina il resto della rosa. ``former``: giocatori che
+    quel giorno erano in rosa e oggi no.
 
     Ritorna ``(formazione, ricalcolata)``.
     """
     pool = _pool(participant, giornata)
+    have = {p.id for p in pool}
+    pool = _by_role(pool + [p for p in former if p.id not in have])
     saved = _saved_lineup(participant, giornata)
     module, ordered, bench = _clean_lineup(participant, module, raw_ids, raw_bench_ids, pool=pool)
     taken = {pid for pid in ordered if pid} | set(bench)
@@ -444,10 +458,12 @@ def admin_save_matchday_formation(participant, giornata, module, raw_ids, raw_be
             saved["frozen"] and len(scoring.limit_bench(old, limits, role=roles.get)) == len(old))):
         bench = scoring.limit_bench(bench, limits, role=roles.get)
     captain_id, vice_id = _clean_captains(ordered, captain, vice)
+    kept = MatchdayFormation.objects.filter(giornata=giornata, participant=participant).values_list("former_ids", flat=True).first()
+    kept = ({p.id for p in former} | set(kept or [])) & ({pid for pid in ordered if pid} | set(bench))
     mf, _ = MatchdayFormation.objects.update_or_create(
         giornata=giornata, participant=participant,
         defaults={"module": module, "starter_ids": ordered, "bench_ids": bench,
-                  "captain_id": captain_id, "vice_id": vice_id,
+                  "captain_id": captain_id, "vice_id": vice_id, "former_ids": sorted(kept),
                   "vacant": (_still_vacant(saved, module, ordered, {p.id for p in pool})
                              if saved["frozen"] or is_editable(giornata) else [])},
     )

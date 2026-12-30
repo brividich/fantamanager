@@ -11,7 +11,8 @@ resta fuori e lo si dice.
 La pagina della partita di Fantapazz si copia sempre allo stesso modo: ruolo,
 nome, partita («Rom-Mon») e voto su righe diverse, una squadra dopo l'altra. Lì
 (``_blocks``) ruolo e partita distinguono gli omonimi e si sa a quale squadra
-manca un giocatore. I gol e gli assist nel testo non ci sono: arrivano dai voti.
+manca un giocatore. Chi quel giorno era in rosa e oggi no (ceduto, svincolato) si
+trova nel resto del listone e vale per quella giornata (``former``). I gol e gli assist nel testo non ci sono: arrivano dai voti.
 """
 import re
 import unicodedata
@@ -221,7 +222,17 @@ def _narrow(players, role, match):
     return players
 
 
-def _read_block(block, names, owner):
+def _former(names, team, name, role, match):
+    """Chi, fuori dalla rosa di oggi, porta quel nome, ruolo e club: a quel
+    tempo giocava per ``team``."""
+    clubs = [_plain(c).strip() for c in match.split("-")]
+    found, _unsure = names.read(name)
+    players = set.intersection(*found) if found else set()
+    return {p for p in players if (p.owner_id != team.id or p.abroad_list) and _plays_for(p, clubs)
+            and (p.role == role[0] or role in p.role_list)}
+
+
+def _read_block(block, names, owner, everyone):
     """Riconosce un blocco: la squadra è quella della maggioranza dei suoi
     giocatori; chi non torna finisce in ``missing`` col perché."""
     picked = {}
@@ -235,10 +246,10 @@ def _read_block(block, names, owner):
         if len(players) == 1:
             votes[owner[next(iter(players))]] += 1
     if not votes:
-        return None, {}, []
+        return None, {}, {}
     team = max(votes, key=votes.get)
     mine = [p for p in owner if owner[p] == team]
-    out, missing, used = {"starters": [], "bench": []}, {"starters": [], "bench": []}, set()
+    out, missing, used = {"starters": [], "bench": [], "former": []}, {"starters": [], "bench": []}, set()
     for part in ("starters", "bench"):
         for entry in block[part]:
             role, name, match = entry
@@ -250,6 +261,13 @@ def _read_block(block, names, owner):
                 words = {w for w, initial in _words(name) if not initial and len(w) > 2}
                 players = {p for p in mine if p.id not in used and words & set(p._names) and p.role == role[0]
                            and _plays_for(p, clubs)} or players
+                if not any(_plays_for(p, clubs) for p in players):
+                    # Oggi non c'è, ma quel giorno sì. Se in rosa c'è anche un
+                    # omonimo di un altro club, non si sceglie.
+                    gone = {p for p in _former(everyone, team, name, role, match) if p.id not in used}
+                    if len(gone) == 1 and not players:
+                        out["former"] += gone
+                    players = players | gone
             if len(players) == 1:
                 player = next(iter(players))
                 used.add(player.id)
@@ -257,7 +275,7 @@ def _read_block(block, names, owner):
                 continue
             other = {owner[p].display_name for p in picked[entry] if owner[p] != team}
             why = ("più giocatori con questo nome" if players else
-                   f"è nella rosa di {', '.join(sorted(other))}" if other else "non è nella rosa")
+                   f"è nella rosa di {', '.join(sorted(other))}" if other else "non è nel listone con questo nome, ruolo e club")
             missing[part].append(f"{name} ({match}): {why}")
     return team, out, missing
 
@@ -302,13 +320,15 @@ def read_lineups(league, giornata, text):
     ``problem`` (cosa non va e cosa fare, vuoto se si può salvare)."""
     teams, owner = _owners(league, giornata)
     names = _Names(owner)
+    everyone = None
     team_names = {_plain(t.display_name).strip() for t in teams}
     lineups = {t.id: {"team": t, "starters": [], "bench": [], "marked": False, "unsure": []} for t in teams}
     seen, unknown, waiting = set(), [], []
     text = str(text or "")[:MAX_TEXT]
     blocks = _blocks(text)
     for block in blocks:
-        team, found, missing = _read_block(block, names, owner)
+        everyone = everyone or _Names(dict.fromkeys(Player.objects.filter(league=league).select_related("owner")))
+        team, found, missing = _read_block(block, names, owner, everyone)
         if team is None:
             unknown.append(", ".join(name for _r, name, _m in block["starters"]))
             continue
@@ -370,8 +390,12 @@ def read_lineups(league, giornata, text):
         missing = row.get("missing") or {}
         row["note"] = ("In panchina non trovo " + "; ".join(missing["bench"]) + "."
                        if missing.get("bench") else "")
+        if row.get("former"):
+            row["note"] = ("Oggi non in rosa, ma quel giorno sì: " + ", ".join(
+                p.name + (f" (ora di {p.owner.display_name})" if p.owner and p.owner_id != t.id else "")
+                for p in row["former"]) + ". " + row["note"]).strip()
         if missing.get("starters"):
-            problem = ("Non trovo " + "; ".join(missing["starters"]) + ". Sistema la rosa (o il nome nel listone) "
+            problem = ("Non trovo " + "; ".join(missing["starters"]) + ". Correggilo in Calciatori, Listone (o qui nel testo) "
                        "e premi di nuovo «Controlla», oppure schiera a mano.")
         elif row["unsure"]:
             problem = ("Nome che vale per più giocatori: " + ", ".join(row["unsure"])
@@ -408,7 +432,7 @@ def save_lineups(league, giornata, text, team_ids):
         admin_save_matchday_formation(
             team, giornata, row["module"], [p.id for p in row["starters"]], [p.id for p in row["bench"]],
             captain=before["captain_id"], vice=before["vice_id"],
-            recompute=False, fill_bench=not row["bench"])
+            recompute=False, fill_bench=not row["bench"], former=row.get("former", ()))
         saved.append(team)
     recomputed = False
     if saved and giornata.status in (Giornata.Status.LIVE, Giornata.Status.SCORED) and giornata.performances.exists():
