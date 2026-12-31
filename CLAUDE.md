@@ -304,6 +304,13 @@ l'admin. Una partita vera copiata dal sito è in
 `tests/data/formazioni_fantapazz.txt` (letta da `_blocks`): un formato nuovo si
 aggiunge con il suo esempio.
 
+**Carica calendario** (`admin_calendar_import.html`, `services/calendar_import.py`,
+console e app, da Competizioni): stesso modo, per un campionato a scontri diretti.
+Una giornata entra solo se è completa (ogni squadra una volta); le partite
+prendono il posto di quelle create dal programma. Totali e gol del testo entrano
+come punteggi a mano solo dove non ce ne sono. Il calendario vero di Fantapazz è in
+`tests/data/calendario_fantapazz.txt`.
+
 ## Tetto salariale, Decreto e premi
 
 Tetto (`League.salary_cap_enabled`, fasi e voci in `services/salary.py`) e

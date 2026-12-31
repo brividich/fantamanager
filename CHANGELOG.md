@@ -44,6 +44,12 @@ Prima versione numerata (prima l'etichetta era 1.2.0, senza rilasci).
   Mercato → Movimenti; il primo carico no.
 - Pulendo il listone non si cancella più chi è stato in una formazione.
 
+### Calendario da un testo
+- Competizioni → «Carica calendario»: si incolla il calendario copiato da
+  Fantapazz e gli accoppiamenti prendono il posto di quelli creati dal programma.
+  Le giornate già giocate portano anche totali e gol, così la classifica è subito
+  giusta. Il calendario di adesso si può aprire come testo e correggere a mano.
+
 ### Voti dal file
 - Giornate → Voti: un tasto apre la pagina dei voti di Fantapazz, il file
   scaricato si trascina sulla pagina (o si sceglie dal telefono) e si carica da

@@ -69,6 +69,7 @@ from .admin_competitions import (
     admin_competition_penalty,
     admin_competition_prizes,
 )
+from .calendar_import import admin_calendar_import
 from .lineup_import import admin_lineup_import
 from .regolamento import admin_regolamento, admin_regolamento_apply
 from .admin_voti import admin_formation_edit, admin_giornata_lock, admin_giornata_decisive, admin_giornata_manual_scores, admin_scoring_rules, admin_giornate, admin_upload_voti, admin_voti_import, admin_live_voti_sync, admin_live_voti_consolidate
@@ -567,6 +568,7 @@ __all__ = [
     "admin_competition_penalty",
     "admin_competition_prizes",
     "admin_giornata_decisive",
+    "admin_calendar_import",
     "admin_lineup_import",
     "admin_regolamento",
     "admin_regolamento_apply",

@@ -25,6 +25,7 @@ FRAMED_PAGES = [
     ("admin_regolamento", "app_regia_regolamento"),
     ("admin_lineup_import", "app_regia_lineup_import"),
     ("admin_competitions", "app_regia_competitions"),
+    ("admin_calendar_import", "app_regia_calendar_import"),
     ("admin_market_dashboard", "app_regia_market"),
     ("admin_market_buste", "app_regia_buste"),
     ("admin_market_repair", "app_regia_market_auction"),

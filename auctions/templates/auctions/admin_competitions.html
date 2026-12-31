@@ -135,6 +135,7 @@
             <li>Scegli una competizione dai pulsanti in alto: vedi la sua <b>Classifica & Punteggi</b> e il <b>Calendario Incontri</b>.</li>
             <li>Su una partita premi <b>Tabellino</b> per vedere formazioni e voti delle due squadre.</li>
             {% if selected_competition and selected_competition.kind in "ROUND_ROBIN KNOCKOUT SEASON_SPLIT" %}
+            <li>Il calendario c'è già su Fantapazz? <b>Carica calendario</b>: lo copi, lo incolli e prende il posto di questo.</li>
             <li>Se sono cambiate le squadre, <b>Rigenera Calendario</b> rifà gli accoppiamenti: le partite già registrate di questo torneo si cancellano.</li>
             {% endif %}
             <li>Premi in fantamilioni o euro (Coppa, Champions, Supercoppa…): in fondo alla competizione, riquadro <b>Premi</b>,
@@ -181,8 +182,11 @@
             </div>
         </div>
         <div class="fm-onerow" style="gap:8px">
+            {% if selected_competition.kind in "ROUND_ROBIN SEASON_SPLIT" and not selected_competition.settings.europe %}
+            <a class="fm-btn fm-btn-primary fm-btn-sm" href="{% purl 'admin_calendar_import' %}?league={{ current_league.id }}&amp;comp={{ selected_competition.id }}"><svg class="ic"><use href="#i-calendar"/></svg> Carica calendario</a>
+            {% endif %}
             {% if selected_competition.kind in "ROUND_ROBIN KNOCKOUT SEASON_SPLIT" %}
-            <form method="post" action="{% url 'admin_competition_regenerate' selected_competition.id %}" onsubmit="return confirm('Rigenerare gli accoppiamenti cancellerà le partite correnti di questo torneo. Continuare?');" style="margin:0">
+            <form method="post" action="{% url 'admin_competition_regenerate' selected_competition.id %}" onsubmit="return confirm('Rigenerare gli accoppiamenti cancellerà le partite correnti di questo torneo, anche il calendario che hai caricato. Continuare?');" style="margin:0">
                 {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
                 <button type="submit" class="fm-btn fm-btn-secondary fm-btn-sm" title="Rigenera calendario con le squadre correnti">
                     <svg class="ic"><use href="#i-refresh"/></svg> Rigenera Calendario
