@@ -1,0 +1,91 @@
+{% extends page_frame|default:"auctions/_frame_console.html" %}{% load fm_calcio %}
+{% comment %}
+Carica calendario: incolla o carica, controlla, salva. Uguale in console e app.
+View: views/calendar_import.py, lettura del testo: services/calendar_import.py.
+{% endcomment %}
+{% block title %}Carica calendario — {{ current_league.name }}{% endblock %}
+
+{% block page %}
+<div class="wk-head">
+    <div>
+        <h1>Carica calendario</h1>
+        <p><a href="{{ competitions_url }}">Torna a Competizioni</a></p>
+    </div>
+</div>
+
+<details class="howto noprint">
+    <summary><svg class="ic"><use href="#i-gear"/></svg> Cosa fare in questa pagina <span class="chev">▼</span></summary>
+    <div class="howto-body">
+        <ol>
+            <li>Su Fantapazz apri il calendario del campionato, seleziona dalla prima all'ultima giornata e copia.</li>
+            <li>Incolla qui e premi <b>Controlla</b>: non si salva ancora nulla.</li>
+            <li>Guarda le giornate riconosciute e premi <b>Salva</b>: prendono il posto degli accoppiamenti creati dal programma.</li>
+        </ol>
+        <p>In ogni partita la prima squadra gioca in casa. Per cambiare una sola partita premi <b>Correggi quello di adesso</b>, scambia le squadre nel testo e ricontrolla.</p>
+    </div>
+</details>
+
+{% for m in messages %}
+<div class="msg {{ m.tags }}" role="status">{{ m }}</div>
+{% endfor %}
+
+{% if not comp %}
+<p class="pn-note is-ask"><b>Non c'è ancora un campionato a scontri diretti.</b> Apri <a href="{{ competitions_url }}">Competizioni</a>, crealo con «Nuova Competizione», poi torna qui.</p>
+{% else %}
+
+{% if report %}
+<h2 class="fc-h">{{ comp.name }}: {{ report.ready|length }} giornat{{ report.ready|length|pluralize:"a,e" }} pront{{ report.ready|length|pluralize:"a,e" }}</h2>
+{% if problems %}
+<ul class="fc-rows">
+    {% for r in problems %}<li><span>Giornata {{ r.number }}<small>{{ r.problem }}</small></span></li>{% endfor %}
+</ul>
+<p class="pn-note is-ask">Queste giornate non si salvano finché non sono a posto. Le altre sì.</p>
+{% endif %}
+{% if report.ready %}
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="league_id" value="{{ current_league.id }}">
+    <input type="hidden" name="comp" value="{{ comp.id }}">
+    <textarea name="text" hidden>{{ text }}</textarea>
+    {% if report.played %}
+    <label class="pn-check"><input type="checkbox" name="results" value="1" checked>
+        <span><b>Carica anche i risultati di {{ report.played|length }} giornat{{ report.played|length|pluralize:"a,e" }}</b>
+            <small>Totali e gol come nel testo, così la classifica è subito giusta. Quando carichi i voti di una giornata, si ricalcola da quelli.</small></span></label>
+    {% endif %}
+    {% if report.missing %}
+    <label class="pn-check"><input type="checkbox" name="clear_rest" value="1"{% if report.tail %} checked{% endif %}>
+        <span><b>Togli le partite delle giornate che nel testo non ci sono</b>
+            <small>Sono {{ report.missing|length }}: {{ report.missing|join:", " }}. Senza la spunta tengono gli accoppiamenti di adesso.</small></span></label>
+    {% endif %}
+    <p style="margin:14px 0"><button type="submit" name="action" value="save" class="fc-go">Salva il calendario</button></p>
+</form>
+<details class="pn-more" open>
+    <summary>Le partite riconosciute <small>{{ report.ready|length }} giornat{{ report.ready|length|pluralize:"a,e" }}</small></summary>
+    <ul class="fc-rows">
+        {% for r in report.ready %}
+        <li><span>Giornata {{ r.number }}{% if r.has_scores %} <small>ha già i punteggi: restano, cambiano solo gli accoppiamenti</small>{% endif %}
+            {% for p in r.pairs %}<small>{{ p.home.display_name }}{% if p.away %} – {{ p.away.display_name }}{% if p.home_result %}, <b>{{ p.home_result.1 }}-{{ p.away_result.1 }}</b> ({{ p.home_result.0|punti }} a {{ p.away_result.0|punti }}){% endif %}{% else %} riposa{% endif %}</small>{% endfor %}</span></li>
+        {% endfor %}
+    </ul>
+</details>
+{% endif %}
+{% endif %}
+
+<section class="pn-sec">
+    {% if report %}<details class="pn-more"{% if not report.ready %} open{% endif %}><summary>Correggi il testo</summary>{% endif %}
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="league_id" value="{{ current_league.id }}">
+        <p class="pn-line" style="margin-bottom:10px"><label for="ci-c">Campionato</label>
+            <select name="comp" id="ci-c">{% for c in comps %}<option value="{{ c.id }}"{% if c.id == comp.id %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></p>
+        <label for="ci-text">Calendario</label>
+        <textarea name="text" id="ci-text" rows="12" style="width:100%" placeholder="Incolla qui il calendario: Giornata 1 e sotto le partite, poi Giornata 2…">{{ text }}</textarea>
+        {% if not text %}<p style="margin:6px 0 0"><a href="{{ here }}?league={{ current_league.id }}&amp;comp={{ comp.id }}&amp;testo=attuale">Correggi quello di adesso</a></p>{% endif %}
+        <p class="pn-line" style="margin:10px 0"><label for="ci-file">Oppure un file</label>
+            <input type="file" name="file" id="ci-file" accept=".xlsx,.xls,.csv,.txt"></p>
+        <p style="margin:0"><button type="submit" name="action" value="check" class="{% if report.ready %}fm-btn fm-btn-secondary{% else %}fc-go{% endif %}">Controlla</button></p>
+    </form>
+    {% if report %}</details>{% endif %}
+</section>
+{% endif %}
+{% endblock %}
