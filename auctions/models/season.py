@@ -123,3 +123,21 @@ class UefaClubRank(models.Model):
 
     class Meta:
         ordering = ["position"]
+
+
+class PastWinner(models.Model):
+    """Albo d'oro scritto a mano: un titolo vinto prima di FantaManager, o su un
+    altro sito. La squadra può non esserci più: resta il nome."""
+
+    league = models.ForeignKey(League, on_delete=models.CASCADE, related_name="past_winners")
+    season = models.CharField(max_length=9)               # «2024/25» (services.history.season_key)
+    competition = models.CharField(max_length=80)
+    winner_name = models.CharField(max_length=120)
+    team = models.ForeignKey("Participant", null=True, blank=True, on_delete=models.SET_NULL, related_name="past_titles")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-season", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["league", "season", "competition"], name="uniq_past_winner"),
+        ]

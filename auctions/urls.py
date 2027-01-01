@@ -336,6 +336,7 @@ urlpatterns = [
     path("dashboard/season/action/", views.admin_season_action, name="admin_season_action"),
     path("dashboard/competizioni/", views.admin_competitions, name="admin_competitions"),
     path("dashboard/storico/", views.admin_storico, name="admin_storico"),
+    path("dashboard/storico/vincitore/", views.past_winner_save, name="past_winner_save"),
     path("dashboard/tabellone/", views.admin_tabellone, name="admin_tabellone"),
     path("dashboard/cerca/", views.league_search, name="league_search"),
     path("dashboard/competizioni/carica-calendario/", views.admin_calendar_import, name="admin_calendar_import"),

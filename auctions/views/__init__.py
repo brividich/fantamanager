@@ -251,7 +251,7 @@ from .auth import (
     portal_view,
     register_view,
 )
-from .history import admin_storico, app_storico
+from .history import admin_storico, app_storico, past_winner_save
 from .economy import admin_tabellone, app_tabellone
 from .search import league_search
 from .images import remote_image
@@ -297,6 +297,7 @@ __all__ = [
     "login_view",
     "admin_storico",
     "app_storico",
+    "past_winner_save",
     "admin_tabellone",
     "app_tabellone",
     "league_search",

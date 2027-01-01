@@ -159,7 +159,7 @@ def merge_teams(dup, keep, *, budget="keep"):
     ``keep`` (quello di chi resta), ``dup`` (quello dell'altra) o ``sum``.
     Ritorna un riassunto per l'admin."""
     from ..models import (AuctionCycleResult, CapEntry, ContractEvent, Formation, LeagueRanking,
-                          MarketReleaseIntent, MatchdayFormation, Watch)
+                          MarketReleaseIntent, MatchdayFormation, PastWinner, Watch)
 
     keep = Participant.objects.select_for_update().get(pk=keep.pk)
     dup = Participant.objects.select_for_update().get(pk=dup.pk)
@@ -210,6 +210,7 @@ def merge_teams(dup, keep, *, budget="keep"):
         if fields:
             session.save(update_fields=fields)
     AuctionCycleResult.objects.filter(winner=dup).update(winner=keep)
+    PastWinner.objects.filter(team=dup).update(team=keep)
     Bid.objects.filter(participant=dup).update(participant=keep)
     SealedBid.objects.filter(participant=dup).update(participant=keep)
     MarketBid.objects.filter(participant=dup).update(participant=keep)

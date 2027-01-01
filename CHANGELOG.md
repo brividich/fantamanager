@@ -50,6 +50,11 @@ Prima versione numerata (prima l'etichetta era 1.2.0, senza rilasci).
   Le giornate già giocate portano anche totali e gol, così la classifica è subito
   giusta. Il calendario di adesso si può aprire come testo e correggere a mano.
 
+### Albo d'oro
+- Storico → «Vincitori degli anni passati»: l'admin scrive i titoli vinti prima
+  di FantaManager (stagione, competizione, squadra), anche di squadre che non ci
+  sono più. Entrano nell'albo d'oro e nei titoli della classifica di sempre.
+
 ### Voti dal file
 - Giornate → Voti: un tasto apre la pagina dei voti di Fantapazz, il file
   scaricato si trascina sulla pagina (o si sceglie dal telefono) e si carica da

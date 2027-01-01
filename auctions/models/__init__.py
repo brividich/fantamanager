@@ -31,7 +31,7 @@ from .league import (
 )
 from .trade import Trade, TradeWindow
 from .contract import ContractEvent
-from .season import CapEntry, CapPhase, DecreeAward, LeagueRanking, PrizeAward, UefaClubRank
+from .season import CapEntry, CapPhase, DecreeAward, LeagueRanking, PastWinner, PrizeAward, UefaClubRank
 from .mail import MailSettings
 from .market import (
     MarketBid,
@@ -58,6 +58,7 @@ __all__ = [
     "generate_public_token",
     "League",
     "LeagueConfig",
+    "PastWinner",
     "RosterLog",
     "Player",
     "Footballer",
