@@ -84,7 +84,9 @@ stessi testi**.
 - Lo storico della lega (albo d'oro e classifica di sempre), che vedono anche i
   manager: `_season_history.html`, in `admin_storico.html` (console) e
   `app_storico.html` (app, dalla pagina Lega); dati da `league_history`
-  (`services/history.py`).
+  (`services/history.py`). I titoli di prima del programma li scrive l'admin in
+  fondo alla stessa pagina (`PastWinner`, `save_past_winner`): una competizione
+  che si gioca qui resta del programma.
 - Il tabellone del budget (per squadra: budget a disposizione, tetto
   iniziale e spendibile, totale spesa, voci e movimenti della stagione), che
   vedono tutti i membri della lega: `_tabellone.html`, in `admin_tabellone.html`

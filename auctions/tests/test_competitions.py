@@ -581,6 +581,59 @@ class HistoryPageTests(TestCase):
         self.assertEqual((top["team"], top["titles"]), (self.teams[2], 1))
         self.assertEqual(history["seasons"][0]["season"].name, "Stagione 2026/27")     # current first
 
+    def test_season_key(self):
+        from auctions.services.history import season_key
+        for text in ("2024/25", "2024-2025", "24/25", "Stagione 2024/25", "2024", " 2024 – 25 "):
+            self.assertEqual(season_key(text), "2024/25", text)
+        for text in ("", None, "boh", "2024/28", "12345"):
+            self.assertEqual(season_key(text), "", text)
+        self.assertEqual(season_key("1999/2000"), "1999/00")
+
+    def test_titles_won_before_the_program(self):
+        from django.contrib.auth.models import User
+        from django.urls import reverse
+        from auctions.services.history import league_history
+        from auctions.services.teams import merge_teams
+        url = reverse("past_winner_save")
+        data = {"league_id": self.league.id, "next": reverse("app_storico")}
+        add = lambda season, comp, who: self.client.post(url, {**data, "season": season, "competition": comp, "winner": who})
+        self.assertEqual(add("2023/24", "Campionato", "Club 1").status_code, 403)
+        self.client.force_login(User.objects.create_user("estraneo", password="pw", is_staff=True))
+        self.assertEqual(add("2023/24", "Campionato", "Club 1").status_code, 403)
+        self.client.force_login(self.owner)
+        self.assertEqual(add("2023-24", "Campionato", "CLUB 3")["Location"], reverse("app_storico") + "?stagione=2023%2F24#passati")
+        add("23/24", "campionato", "club 1")                 # stessa stagione e competizione: si corregge
+        add("2023/24", "Coppa", "Vecchia Gloria")
+        add("2025/26", "Supercoppa", "Club 1")               # una stagione che c'è già
+        add("2025/26", "Campionato", "Club 1")               # la conta il programma: rifiutato
+        add("boh", "Coppa", "Club 1")
+        self.assertEqual(self.league.past_winners.count(), 3)
+        history = league_history(self.league)
+        self.assertEqual([s["name"] for s in history["seasons"]], ["Stagione 2026/27", "Stagione 2025/26", "2023/24"])
+        self.assertEqual([p.competition for p in history["seasons"][1]["past"]], ["Supercoppa"])
+        titles = {r["name"]: r["titles"] for r in history["alltime"]}
+        self.assertEqual((titles["Club 1"], titles["Club 2"], titles["Vecchia Gloria"]), (2, 1, 1))
+        page = self.client.get(reverse("admin_storico"), {"league": self.league.id, "stagione": "2023/24"})
+        self.assertContains(page, "Vecchia Gloria")
+        self.assertContains(page, 'value="2023/24"')
+        # Chi non gestisce la lega vede l'albo ma non il riquadro per scriverlo.
+        self.client.logout()
+        session = self.client.session
+        session["participant_id"] = self.teams[0].id
+        session.save()
+        app = self.client.get(reverse("app_storico"))
+        self.assertContains(app, "Vecchia Gloria")
+        self.assertNotContains(app, url)
+        # Una squadra nuova senza giornate compare coi suoi titoli; unita a un'altra glieli passa.
+        twin = Participant.objects.create(display_name="Vecchia Gloria", league=self.league)
+        self.assertIn((twin, 1), [(r["team"], r["titles"]) for r in league_history(self.league)["alltime"]])
+        self.league.past_winners.filter(competition="Coppa").update(team=twin)
+        merge_teams(twin, self.teams[3])
+        self.assertEqual(self.league.past_winners.get(competition="Coppa").team, self.teams[3])
+        self.client.force_login(self.owner)
+        self.client.post(url, {**data, "remove": self.league.past_winners.get(competition="Coppa").id})
+        self.assertEqual(self.league.past_winners.count(), 2)
+
 
 class FixtureModalXssTests(TestCase):
     """Tabellino della partita: i nomi arrivano dai dati della lega (listone

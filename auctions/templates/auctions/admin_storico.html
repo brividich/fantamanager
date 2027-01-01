@@ -14,5 +14,6 @@ Storico della lega nella console. Il contenuto è lo stesso partial dell'app
     <div style="font-size:13px;color:var(--fm-text-secondary)">Albo d'oro e classifica di sempre di {{ current_league.name }}</div>
 </div>
 {% include "auctions/_page_tabs.html" with tabs="season" active="storico" lg=current_league %}
+{% for m in messages %}<div class="msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
 {% include "auctions/_season_history.html" %}
 {% endblock %}
